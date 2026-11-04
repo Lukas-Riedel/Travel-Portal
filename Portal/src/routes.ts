@@ -19,6 +19,7 @@ export default [
             route("category/:categoryId/highlight", "pages/CategoryHighlightsPage.tsx"),
             route("label/:labelId", "pages/LabelPage.tsx"),
             route("label/:labelId/highlight", "pages/LabelHighlightsPage.tsx"),
+            route("label/:labelId/assign", "pages/LabelAssignPage.tsx"),
             route("flight", "pages/FlightsPage.tsx"),
             route("airport/:airportId", "pages/AirportPage.tsx"),
             route("airline/:airlineId", "pages/AirlinePage.tsx"),
