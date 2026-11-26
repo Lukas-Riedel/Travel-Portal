@@ -122,6 +122,26 @@
                 ->execute() === 1;
         }
 
+        public function deleteStaleNoteIdentifiers() : int {
+            $sql = <<<'SQL'
+                DELETE
+                FROM note_identifier ni
+                WHERE NOT EXISTS (
+                        SELECT 1
+                        FROM note_trip nt
+                        WHERE nt.note_id = ni.id
+                    ) AND NOT EXISTS (
+                        SELECT 1
+                        FROM note_place np
+                        WHERE np.note_id = ni.id
+                    )
+            SQL;
+
+            return $this->databaseClient
+                ->statementBuilder($sql)
+                ->execute();
+        }
+
         public function deleteNoteIdentifier(NoteType $noteType, string $noteId, string $entityId) : int {
             $sql = <<<SQL
                 DELETE

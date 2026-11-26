@@ -23,6 +23,8 @@
         }
 
         public function getTripNotes(string $tripId) : array {
+            $this->noteMapper->deleteStaleNoteIdentifiers();
+
             return $this->noteMapper->selectNotes(NoteType::Trip, $tripId);
         }
 
@@ -31,6 +33,8 @@
         }
 
         public function getPlaceNotes(string $placeId) : array {
+            $this->noteMapper->deleteStaleNoteIdentifiers();
+
             return $this->noteMapper->selectNotes(NoteType::Place, $placeId);
         }
 
