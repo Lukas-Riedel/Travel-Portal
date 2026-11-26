@@ -8,7 +8,10 @@ metadata:
 spec:
   replicas: {{ .Values.agent.replicas }}
   strategy:
-    type: Recreate # Two Agent instances cannot run at the same time (shared device ID and queue, duplicated scheduled jobs).
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: {{ max 0 (sub (int .Values.agent.replicas) 1) }}
   selector:
     matchLabels:
       app: {{ .Release.Name }}
