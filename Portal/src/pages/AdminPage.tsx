@@ -193,7 +193,11 @@ export default function AdminPage() {
 
     const handleVoucherCreated = () => {
         showCreateVoucherToast((code, issuer, value, currency, expiration) => {
-            if (!expiration || !isTodayOrFutureDay(expiration)) {
+            if (!expiration) {
+                return createVoucher(code, issuer, value, currency, undefined)
+            }
+
+            if (!isTodayOrFutureDay(expiration)) {
                 return Promise.reject("Expiration must be in the future.")
             }
 
