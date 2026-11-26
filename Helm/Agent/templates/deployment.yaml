@@ -8,7 +8,7 @@ metadata:
 spec:
   replicas: {{ .Values.agent.replicas }}
   strategy:
-    type: Recreate # Rolling update is not possible because of the H2 file lock.
+    type: Recreate # Two Agent instances cannot run at the same time (shared device ID and queue, duplicated scheduled jobs, RWO PVC).
   selector:
     matchLabels:
       app: {{ .Release.Name }}
@@ -63,6 +63,9 @@ spec:
             periodSeconds: 30
             failureThreshold: 3
             timeoutSeconds: 5
+          envFrom:
+            - configMapRef:
+                name: {{ .Release.Name }}-configmap
           env:
             - name: VERSION_TAG
               value: "{{ .Values.agent.tag }}"
@@ -74,6 +77,16 @@ spec:
               value: {{ printf "http://%s:%d" .Values.agent.iam.host (int .Values.agent.iam.port) | quote }}
             - name: AGENT_CLIENT_ID
               value: "{{ .Values.agent.iam.client.agent.id }}"
+            - name: SPRING_DATASOURCE_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-secret
+                  key: postgres-username
+            - name: SPRING_DATASOURCE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-secret
+                  key: postgres-password
             - name: AGENT_PHOTO_FOLDER_DEFAULT
               value: "{{ .Values.agent.photo.folder }}"
             - name: AGENT_CLIENT_SECRET

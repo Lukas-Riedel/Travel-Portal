@@ -11,6 +11,7 @@ import org.springframework.core.env.ConfigurableEnvironment;
 import org.springframework.core.env.MapPropertySource;
 import org.springframework.core.env.MutablePropertySources;
 import org.springframework.core.env.PropertySource;
+import org.springframework.core.env.StandardEnvironment;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.web.client.RestTemplate;
@@ -59,11 +60,13 @@ public class AgentApplicationContextInitializer implements ApplicationContextIni
         IamClient iamClient = new IamClient(iamRestTemplate, objectMapper);
 
         MutablePropertySources sources = environment.getPropertySources();
-        sources.addFirst(createPropertySource(USER_CONFIGURATION_PROPERTY_SOURCE, coreUrl,
-                () -> iamClient.createUserToken(DEFAULT_USERNAME, DEFAULT_PASSWORD).getAccessToken(),
-                properties -> (Map<String, Object>) properties.get(AGENT_CONFIGURATION_KEY)));
-        sources.addFirst(createPropertySource(INTERNAL_CONFIGURATION_PROPERTY_SOURCE, coreUrl,
-                () -> iamClient.createClientToken(agentClientId, agentClientSecret).getAccessToken(), UnaryOperator.identity()));
+        sources.addAfter(StandardEnvironment.SYSTEM_ENVIRONMENT_PROPERTY_SOURCE_NAME,
+                createPropertySource(USER_CONFIGURATION_PROPERTY_SOURCE, coreUrl,
+                        () -> iamClient.createUserToken(DEFAULT_USERNAME, DEFAULT_PASSWORD).getAccessToken(),
+                        properties -> (Map<String, Object>) properties.get(AGENT_CONFIGURATION_KEY)));
+        sources.addAfter(StandardEnvironment.SYSTEM_ENVIRONMENT_PROPERTY_SOURCE_NAME,
+                createPropertySource(INTERNAL_CONFIGURATION_PROPERTY_SOURCE, coreUrl,
+                        () -> iamClient.createClientToken(agentClientId, agentClientSecret).getAccessToken(), UnaryOperator.identity()));
     }
 
     private PropertySource<?> createPropertySource(String name, String coreBaseUrl, Supplier<String> tokenSupplier,

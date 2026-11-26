@@ -12,6 +12,10 @@ agent:
   core:
     host: core
     port: 8080
+  db:
+    hostname: postgres
+    port: 5432
+    database: agent
   grafana:
     client:
       name: travel-portal-service
