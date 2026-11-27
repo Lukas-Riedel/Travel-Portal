@@ -1,4 +1,4 @@
-import { FingerprintPattern, Plus } from "lucide-react"
+import { Backpack, CircleDollarSign, FileText, FingerprintPattern, ListChecks, MapIcon, MapPin, Plane, Plus, Settings, Smartphone, Ticket, TicketsPlane, TriangleAlert } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
 import {
@@ -83,61 +83,73 @@ export default function AdminPage() {
         {
             name: AdminMenuTabName.Trip,
             label: t("menu.tab.label.trip"),
+            icon: Backpack,
             enabled: upcomingOrCurrentTrip !== null && hasRole(UserRole.TripRead) && hasRole(UserRole.PortalFutureRead)
         },
         {
             name: AdminMenuTabName.Flights,
             label: t("menu.tab.label.flights"),
+            icon: TicketsPlane,
             enabled: hasRole(UserRole.TripFlightRead) && hasRole(UserRole.PortalFutureRead)
         },
         {
             name: AdminMenuTabName.Airlines,
             label: t("menu.tab.label.airlines"),
+            icon: Plane,
             enabled: hasRole(UserRole.AirlineEdit)
         },
         {
             name: AdminMenuTabName.DataConsistencyIssues,
             label: t("menu.tab.label.issues"),
+            icon: TriangleAlert,
             enabled: hasRole(UserRole.MonitoringRead)
         },
         {
             name: AdminMenuTabName.Configuration,
             label: t("menu.tab.label.configuration"),
+            icon: Settings,
             enabled: configuration !== null && hasRole(UserRole.ConfigurationEdit)
         },
         {
             name: AdminMenuTabName.Devices,
             label: t("menu.tab.label.devices"),
+            icon: Smartphone,
             enabled: !!(devices && devices.length > 0 && hasRole(UserRole.DeviceRead))
         },
         {
             name: AdminMenuTabName.PermanentPlaces,
             label: t("menu.tab.label.places"),
+            icon: MapPin,
             enabled: hasRole(UserRole.PlaceEdit)
         },
         {
             name: AdminMenuTabName.ActiveSubscriptions,
             label: t("menu.tab.label.subscriptions"),
+            icon: CircleDollarSign,
             enabled: hasRole(UserRole.SubscriptionEdit)
         },
         {
             name: AdminMenuTabName.Regions,
             label: t("menu.tab.label.regions"),
+            icon: MapIcon,
             enabled: hasRole(UserRole.RegionEdit)
         },
         {
             name: AdminMenuTabName.Documents,
             label: t("menu.tab.label.documents"),
+            icon: FileText,
             enabled: hasRole(UserRole.DocumentEdit)
         },
         {
             name: AdminMenuTabName.Vouchers,
             label: t("menu.tab.label.vouchers"),
+            icon: Ticket,
             enabled: hasRole(UserRole.VoucherEdit)
         },
         {
             name: AdminMenuTabName.Tasks,
             label: t("menu.tab.label.tasks"),
+            icon: ListChecks,
             enabled: hasRole(UserRole.TripTaskEdit)
         }
     ]

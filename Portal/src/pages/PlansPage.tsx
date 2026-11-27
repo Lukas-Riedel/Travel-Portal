@@ -1,5 +1,5 @@
 import type { Feature, GeoJSON } from "geojson"
-import { Plus } from "lucide-react"
+import { Bookmark, Map as MapIcon, MapPinCheck, Plus, Route } from "lucide-react"
 import { useCallback, useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
 
@@ -122,21 +122,25 @@ export default function PlansPage() {
         {
             name: PlansMenuTabName.ConsideredPlaces,
             label: t("menu.tab.label.consideredPlaces"),
+            icon: Bookmark,
             enabled: hasRole(UserRole.PlaceRead)
         },
         {
             name: PlansMenuTabName.VisitedPlaces,
             label: t("menu.tab.label.visitedPlaces"),
+            icon: MapPinCheck,
             enabled: hasRole(UserRole.PlaceRead) && hasRole(UserRole.PortalFutureRead)
         },
         {
             name: PlansMenuTabName.VisitedRegions,
             label: t("menu.tab.label.visitedRegions"),
+            icon: MapIcon,
             enabled: hasRole(UserRole.RegionRead) && hasRole(UserRole.PortalFutureRead)
         },
         {
             name: PlansMenuTabName.ConsideredTrips,
             label: t("menu.tab.label.consideredTrips"),
+            icon: Route,
             enabled: hasRole(UserRole.TripRead) && hasRole(UserRole.PortalFutureRead)
         }
     ]
