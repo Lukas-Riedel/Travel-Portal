@@ -31,6 +31,9 @@
 
         private const CREATE_PENDING_PHOTOS_BATCH_SIZE = 50;
 
+        private const UPDATE_ALBUM_LOCK_FORMAT = "PhotoService:Lock:UpdateAlbum:%s";
+        private const UPDATE_ALBUM_LOCK_TTL = 120;
+
         private readonly PhotoMapper $photoMapper;
         private readonly EmbeddingClient $embeddingClient;
         private readonly GoogleClient $googleClient;        
@@ -117,7 +120,15 @@
             $this->pruneUnusedObjects($objectKeys);
         }
 
-        public function updateAlbum(string $albumId, string | int | null $mainPhotoIdOrPosition = null, ?string $batchId = null) : void {            
+        public function updateAlbum(string $albumId, string | int | null $mainPhotoIdOrPosition = null, ?string $batchId = null) : void {
+            // Updates of the same album must not run concurrently. Otherwise, one update may read the album from Google
+            // while another one is changing its main photo and then store a stale main photo in the database.
+            $this->distributedCacheClient->lock(sprintf(self::UPDATE_ALBUM_LOCK_FORMAT, $albumId), self::UPDATE_ALBUM_LOCK_TTL, function() use(&$albumId, &$mainPhotoIdOrPosition, &$batchId) {
+                $this->doUpdateAlbum($albumId, $mainPhotoIdOrPosition, $batchId);
+            });
+        }
+
+        private function doUpdateAlbum(string $albumId, string | int | null $mainPhotoIdOrPosition, ?string $batchId) : void {            
             if ($batchId !== null) {
                 $this->createPendingPhotos($albumId, $batchId);
             }

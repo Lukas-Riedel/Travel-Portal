@@ -13,7 +13,7 @@
         private const PHOTO_REPLACING_TRIGGERED_EVENT_NAME = "PhotoReplacingTriggered";
         
         private const UPLOADING_COMPLETING_LOCK_FORMAT = "PhotoServiceListener:Lock:UploadingCompleting:%s";
-        private const UPLOADING_COMPLETING_LOCK_TTL = 900;
+        private const UPLOADING_COMPLETING_LOCK_TTL = 120;
 
         private const FETCH_ALBUMS_ACTION_NAME = "FETCH_ALBUMS";
         private const FETCH_ALBUMS_ACTION_INTERVAL = 6 * CommonConstants::ONE_HOUR_SECONDS;
