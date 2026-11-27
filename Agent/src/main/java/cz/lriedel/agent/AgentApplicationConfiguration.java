@@ -107,8 +107,8 @@ public class AgentApplicationConfiguration {
     }
 
     @Bean
-    public static RetryTemplate retryTemplate(@Value("${agent.core.retry.attempts:5}") int maxAttempts,
-            @Value("${agent.core.retry.interval:2000}") long initialInterval, @Value("${agent.core.retry.multiplier:2}") int backoffMultiplier) {
+    public static RetryTemplate retryTemplate(@Value("${agent.core.retry.attempts}") int maxAttempts,
+            @Value("${agent.core.retry.interval}") long initialInterval, @Value("${agent.core.retry.multiplier}") int backoffMultiplier) {
         RetryTemplate retryTemplate = new RetryTemplate();
 
         SimpleRetryPolicy retryPolicy = new SimpleRetryPolicy(maxAttempts);
