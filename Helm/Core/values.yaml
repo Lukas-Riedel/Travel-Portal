@@ -186,9 +186,9 @@ core:
   openlineage:
     producer:
       ibmCloud:
-        enabled: true
+        enabled: false
       googleDrive:
-        enabled: true
+        enabled: false
   backup:
     location: /var/tmp/db.sql.gz
     limit: "8"
