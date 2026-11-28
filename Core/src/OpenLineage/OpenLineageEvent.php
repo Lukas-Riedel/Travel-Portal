@@ -5,8 +5,6 @@
 
     class OpenLineageEvent implements \JsonSerializable {
 
-        private const UNKNOWN_COLUMN_PLACEHOLDER = "UNKNOWN";
-
         private readonly string $eventTime;
         private readonly string $jobName;
         private readonly string $jobType;
@@ -72,25 +70,23 @@
 
         private static function createDataset(string $namespace, string $name, array $hierarchy, mixed $data, ?array $datasetType) : mixed {
             $convertedData = json_decode(json_encode($data), true);
-            $columns = is_array($convertedData) && (empty($convertedData)
-                || array_keys($convertedData) !== range(0, count($convertedData) - 1))
-                ? array_keys($convertedData) : array(self::UNKNOWN_COLUMN_PLACEHOLDER);
-            $dataset = array(
+            $columns = is_array($convertedData) && (empty($convertedData) || array_keys($convertedData) !== range(0, count($convertedData) - 1)) ? array_keys($convertedData) : null;
+            
+            $facets = array("hierarchy" => array("hierarchy" => $hierarchy));
+
+            if ($columns !== null) {
+                $facets["schema"] = array("fields" => array_map(fn($column) => array("name" => $column), $columns));
+            }
+
+            if ($datasetType !== null) {
+                $facets["datasetType"] = $datasetType;
+            }
+
+            return array(
                 "namespace" => $namespace,
                 "name" => $name,
-                "facets" => array(
-                    "schema" => array(
-                        "fields" => array_map(fn($column) => array("name" => $column), $columns)
-                    ),
-                    "hierarchy" => array(
-                        "hierarchy" => $hierarchy
-                    )
-                )
+                "facets" => $facets
             );
-            if ($datasetType !== null) {
-                $dataset["facets"]["datasetType"] = $datasetType;
-            }
-            return $dataset;
         }
     }
 ?>
