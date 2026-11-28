@@ -16,7 +16,7 @@
         private const DEFAULT_SCHEMA_NAME = "public";
         private const WHERE_CLAUSE_PLACEHOLDER = "WHERE :CONDITIONS";
         
-        private const OPENLINEAGE_DATASET_NAMESPACE_FORMAT = "postgres://%s";
+        private const OPENLINEAGE_DATASET_NAMESPACE_FORMAT = "postgres://%s:%s";
         private const OPENLINEAGE_DATASET_NAME_FORMAT = "%s.%s.%s";
 
         private const TABLE_COLUMNS_CACHE_KEY_FORMAT = "PostgreSQLDatabaseClient:TableColumns:%s";
@@ -27,6 +27,7 @@
 
         private readonly Connection $connection;
         private readonly string $host;
+        private readonly int $port;
         private readonly string $database;
 
         private ?ProgressReporter $progressReporter;
@@ -38,6 +39,7 @@
         public function __construct(string $host, int $port, string $user, string $password, string $database, CacheClient $distributedCacheClient, Logger $logger) {
             $this->connection = \pg_connect(sprintf(self::CONNECTION_CONFIGURATION_STRING_FORMAT, $host, $port, $database, $user, $password));
             $this->host = $host;
+            $this->port = $port;
             $this->database = $database;
             $this->distributedCacheClient = $distributedCacheClient;
             $this->logger = $logger;
@@ -189,7 +191,7 @@
                 }
             }
 
-            $namespace = sprintf(self::OPENLINEAGE_DATASET_NAMESPACE_FORMAT, $this->host);
+            $namespace = sprintf(self::OPENLINEAGE_DATASET_NAMESPACE_FORMAT, $this->host, $this->port);
 
             foreach ($inputTables as $table) {
                 $name = sprintf(self::OPENLINEAGE_DATASET_NAME_FORMAT, $this->database, self::DEFAULT_SCHEMA_NAME, $table);
