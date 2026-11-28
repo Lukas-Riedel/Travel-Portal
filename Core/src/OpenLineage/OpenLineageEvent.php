@@ -9,14 +9,16 @@
 
         private readonly string $eventTime;
         private readonly string $jobName;
+        private readonly string $jobType;
         private readonly string $coreBaseUrl;
         
         private array $inputs;
         private array $outputs;
 
-        public function __construct(string $eventTime, string $jobName, array $inputs, array $outputs, string $coreBaseUrl) {
+        public function __construct(string $eventTime, string $jobName, string $jobType, array $inputs, array $outputs, string $coreBaseUrl) {
             $this->eventTime = $eventTime;
             $this->jobName = $jobName;
+            $this->jobType = $jobType;
             $this->inputs = $inputs;
             $this->outputs = $outputs;
             $this->coreBaseUrl = $coreBaseUrl;
@@ -53,7 +55,7 @@
                         "jobType" => array(
                             "processingType" => "BATCH",
                             "integration" => "TRAVEL_PORTAL",
-                            "jobType" => "EVENT",
+                            "jobType" => $this->jobType,
                             "emissionPattern" => array(
                                 "eventTrigger" => "EVENT_BASED",
                                 "eventContentMode" => "ACCUMULATIVE"

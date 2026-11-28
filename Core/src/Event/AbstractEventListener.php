@@ -11,6 +11,7 @@
 
         private const EVENT_HANDLER_METHOD_PREFIX = "on";
         private const OPENLINEAGE_EVENT_PUBLISHED_EVENT_NAME = "OpenLineageEventPublished";
+        private const OPENLINEAGE_JOB_TYPE = "EVENT";
 
         private readonly MessagingClient $messagingClient;
         private readonly LoggingContext $loggingContext;
@@ -49,7 +50,7 @@
                 $record["extra"]["transaction_id"] = $this->loggingContext->getTransactionId();
                 return $record;
             });
-            $this->openLineageEventManager?->initializeEvent($this->workerQueueName . "/" . $event["name"]);
+            $this->openLineageEventManager?->initializeEvent($this->workerQueueName . "/" . $event["name"], self::OPENLINEAGE_JOB_TYPE);
             $this->messagingClient->consume($this->workerQueueName, $event);
             $this->logger->debug("Received the '" . $event["name"] . "' event...", $event);
             try {

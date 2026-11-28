@@ -20,8 +20,8 @@
             $this->coreBaseUrl = $coreBaseUrl;
         }
 
-        public function initializeEvent(string $jobName) : void {
-            $this->event = new OpenLineageEvent((new \DateTime("now", new \DateTimeZone("UTC")))->format("Y-m-d\TH:i:s\Z"), $jobName, array(), array(), $this->coreBaseUrl);
+        public function initializeEvent(string $jobName, string $jobType) : void {
+            $this->event = new OpenLineageEvent((new \DateTime("now", new \DateTimeZone("UTC")))->format("Y-m-d\TH:i:s\Z"), $jobName, $jobType, array(), array(), $this->coreBaseUrl);
         }
 
         public function getCurrentEvent() : ?OpenLineageEvent {

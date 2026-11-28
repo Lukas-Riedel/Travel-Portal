@@ -14,7 +14,7 @@
 
         public function onOpenLineageEventPublished(mixed $message) : void {
             $this->openLineageEventManager?->publishEvent(new OpenLineageEvent($message["event"]["eventTime"], $message["event"]["job"]["name"],
-                $message["event"]["inputs"], $message["event"]["outputs"], $this->coreBaseUrl));
+                $message["event"]["job"]["facets"]["jobType"]["jobType"], $message["event"]["inputs"], $message["event"]["outputs"], $this->coreBaseUrl));
         }
     }
 ?>
