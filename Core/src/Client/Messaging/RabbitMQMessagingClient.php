@@ -22,6 +22,7 @@
 
         private const OPENLINEAGE_DATASET_NAMESPACE_FORMAT = "rmq://%s:%s/%s";
         private const OPENLINEAGE_DATASET_NAME_FORMAT = "%s/%s";
+        private const OPENLINEAGE_TEMPORARY_DATASET_TYPE = array("datasetType" => "JOB_OUTPUT", "subType" => "TEMPORARY");
 
         private readonly TransactionManager $transactionManager;
         private readonly LoggingContext $loggingContext;
@@ -116,6 +117,10 @@
             }
         }
 
+        public function consume(string $queueName, array $event) : void {
+            $this->addOpenLineageDataset($queueName, $event["name"], $event["args"] ?? array(), false);
+        }
+
         private function doPublish(string $queueName, Event $event, ?EventPriority $eventPriority = null) : void {
             $this->init();
 
@@ -131,11 +136,7 @@
                 $messageHeaders["application_headers"] = new AMQPTable(array(CommonConstants::TRANSACTION_ID_HEADER => $transactionId));
             }
 
-            if ($this->openLineageEventManager !== null) {
-                $namespace = sprintf(self::OPENLINEAGE_DATASET_NAMESPACE_FORMAT, $this->host, $this->port, $this->vhost);
-                $name = sprintf(self::OPENLINEAGE_DATASET_NAME_FORMAT, $queueName, $event->getName());
-                $this->openLineageEventManager?->getCurrentEvent()?->addOutput($namespace, $name, $this->getHierarchy($queueName, $event), $event->getArgs());
-            }
+            $this->addOpenLineageDataset($queueName, $event->getName(), $event->getArgs(), true);
 
             $this->logger->debug("Publishing the '" . $event->getName() . "' event to RabbitMQ...", json_decode($json, true));
 
@@ -148,10 +149,25 @@
             return $this->consumerChannel;
         }
 
-        private function getHierarchy(string $queueName, Event $event) : array {
+        private function addOpenLineageDataset(string $queueName, string $eventName, array $args, bool $isOutput) : void {
+            if ($this->openLineageEventManager !== null) {
+                $namespace = sprintf(self::OPENLINEAGE_DATASET_NAMESPACE_FORMAT, $this->host, $this->port, $this->vhost);
+                $name = sprintf(self::OPENLINEAGE_DATASET_NAME_FORMAT, $queueName, $eventName);
+                $openLineageEvent = $this->openLineageEventManager->getCurrentEvent();
+                
+                if ($isOutput) {
+                    $openLineageEvent?->addOutput($namespace, $name, $this->getHierarchy($queueName, $eventName), $args, self::OPENLINEAGE_TEMPORARY_DATASET_TYPE);
+                }
+                else {
+                    $openLineageEvent?->addInput($namespace, $name, $this->getHierarchy($queueName, $eventName), $args, self::OPENLINEAGE_TEMPORARY_DATASET_TYPE);
+                }
+            }
+        }
+
+        private function getHierarchy(string $queueName, string $eventName) : array {
             return array(
                 array("type" => "Queue", "name" => $queueName),
-                array("type" => "Event", "name" => $event->getName())
+                array("type" => "Event", "name" => $eventName)
             );
         }
 

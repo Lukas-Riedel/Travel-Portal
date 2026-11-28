@@ -2,6 +2,7 @@
     namespace Core\Event;
 
     use Common\LoggingContext;
+    use Core\Client\Messaging\MessagingClient;
     use Core\OpenLineage\OpenLineageEventManager;
     use Monolog\Handler\BufferHandler;
     use Monolog\Logger;
@@ -11,6 +12,7 @@
         private const EVENT_HANDLER_METHOD_PREFIX = "on";
         private const OPENLINEAGE_EVENT_PUBLISHED_EVENT_NAME = "OpenLineageEventPublished";
 
+        private readonly MessagingClient $messagingClient;
         private readonly LoggingContext $loggingContext;
         private readonly Logger $logger;
         private readonly ?OpenLineageEventManager $openLineageEventManager;
@@ -18,7 +20,8 @@
         private readonly array $eventHandlers;
         private readonly string $workerQueueName;
         
-        public function __construct(LoggingContext $loggingContext, Logger $logger, ?OpenLineageEventManager $openLineageEventManager, array $listeners, string $workerQueueName) {
+        public function __construct(MessagingClient $messagingClient, LoggingContext $loggingContext, Logger $logger, ?OpenLineageEventManager $openLineageEventManager, array $listeners, string $workerQueueName) {
+            $this->messagingClient = $messagingClient;
             $this->loggingContext = $loggingContext;
             $this->logger = $logger;
             $this->openLineageEventManager = $openLineageEventManager;
@@ -47,6 +50,7 @@
                 return $record;
             });
             $this->openLineageEventManager?->initializeEvent($this->workerQueueName . "/" . $event["name"]);
+            $this->messagingClient->consume($this->workerQueueName, $event);
             $this->logger->debug("Received the '" . $event["name"] . "' event...", $event);
             try {
                 $handlerMethod = self::EVENT_HANDLER_METHOD_PREFIX . $event["name"];

@@ -6,5 +6,6 @@
 
     interface MessagingClient extends ProgressReporter {
         public function publish(string $queueName, Event $event, ?EventPriority $eventPriority = null) : void;
+        public function consume(string $queueName, array $event) : void;
     }
 ?>

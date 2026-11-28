@@ -23,7 +23,7 @@
 
         public function __construct(RabbitMQMessagingClient $messagingClient, LoggingContext $loggingContext, Logger $logger,
             ?OpenLineageEventManager $openLineageEventManager, array $listeners, string $workerQueueName, int $heartbeatSeconds) {
-            parent::__construct($loggingContext, $logger, $openLineageEventManager, $listeners, $workerQueueName);
+            parent::__construct($messagingClient, $loggingContext, $logger, $openLineageEventManager, $listeners, $workerQueueName);
             $this->messagingClient = $messagingClient;
             $this->workerQueueName = $workerQueueName;
             $this->consumerTag = Uuid::uuid4()->toString();

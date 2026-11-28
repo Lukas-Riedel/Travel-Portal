@@ -22,15 +22,15 @@
             $this->coreBaseUrl = $coreBaseUrl;
         }
 
-        public function addInput(string $namespace, string $name, array $hierarchy, mixed $data) : void {
+        public function addInput(string $namespace, string $name, array $hierarchy, mixed $data, ?array $datasetType = null) : void {
             if (!array_filter($this->inputs, fn($dataset) => $dataset["namespace"] === $namespace && $dataset["name"] === $name)) {
-                $this->inputs[] = self::createDataset($namespace, $name, $hierarchy, $data);
+                $this->inputs[] = self::createDataset($namespace, $name, $hierarchy, $data, $datasetType);
             }
         }
 
-        public function addOutput(string $namespace, string $name, array $hierarchy, mixed $data) : void {
+        public function addOutput(string $namespace, string $name, array $hierarchy, mixed $data, ?array $datasetType = null) : void {
             if (!array_filter($this->outputs, fn($dataset) => $dataset["namespace"] === $namespace && $dataset["name"] === $name)) {
-                $this->outputs[] = self::createDataset($namespace, $name, $hierarchy, $data);
+                $this->outputs[] = self::createDataset($namespace, $name, $hierarchy, $data, $datasetType);
             }
         }
 
@@ -48,7 +48,18 @@
                 ),
                 "job" => array(
                     "namespace" => $this->coreBaseUrl,
-                    "name" => $this->jobName
+                    "name" => $this->jobName,
+                    "facets" => array(
+                        "jobType" => array(
+                            "processingType" => "BATCH",
+                            "integration" => "TRAVEL_PORTAL",
+                            "jobType" => "EVENT",
+                            "emissionPattern" => array(
+                                "eventTrigger" => "EVENT_BASED",
+                                "eventContentMode" => "ACCUMULATIVE"
+                            )
+                        )
+                    )
                 ),
                 "inputs" => $this->inputs,
                 "outputs" => $this->outputs,
@@ -57,12 +68,12 @@
             );
         }
 
-        private static function createDataset(string $namespace, string $name, array $hierarchy, mixed $data) : mixed {
+        private static function createDataset(string $namespace, string $name, array $hierarchy, mixed $data, ?array $datasetType) : mixed {
             $convertedData = json_decode(json_encode($data), true);
             $columns = is_array($convertedData) && (empty($convertedData)
                 || array_keys($convertedData) !== range(0, count($convertedData) - 1))
                 ? array_keys($convertedData) : array(self::UNKNOWN_COLUMN_PLACEHOLDER);
-            return array(
+            $dataset = array(
                 "namespace" => $namespace,
                 "name" => $name,
                 "facets" => array(
@@ -74,6 +85,10 @@
                     )
                 )
             );
+            if ($datasetType !== null) {
+                $dataset["facets"]["datasetType"] = $datasetType;
+            }
+            return $dataset;
         }
     }
 ?>
