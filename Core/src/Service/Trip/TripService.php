@@ -7,6 +7,7 @@
     use Core\Client\Database\TransactionManager;
     use Core\Client\GenerativeContent\GenerativeContentClient;
     use Core\Client\Google\GoogleClient;
+    use Core\Common\CommonConstants;
     use Core\Event\Event;
     use Core\Event\EventPublisher;
     use Core\Service\CarRental\CarRentalService;
@@ -27,6 +28,7 @@
 
     class TripService {
 
+        private const UTC_TIMEZONE = "UTC";
         private const OLD_TRIP_EVENT_TEMPORARY_TABLE = "old_trip_event";
 
         private const KEYWORDS_RESPONSE_SCHEMA = array(
@@ -186,7 +188,7 @@
             }
 
             $this->transactionManager->executeAtomically(function() use(&$candidateTripId, &$targetTrip, &$targetTripId) {
-                $this->placeService->loadPlaces($candidateTripId, $targetTrip->getStart());
+                $this->placeService->loadPlaces($candidateTripId, $this->getUtcMidnightOfTripStart($targetTrip->getStart()));
                 $this->noteService->updateTripNoteOwner($candidateTripId, $targetTripId);
             });
 
@@ -206,7 +208,7 @@
 
             $this->transactionManager->executeAtomically(function() use(&$tripId, &$trip, &$archivedTripIdentifier) {
                 $this->tripMapper->insertCandidateTrip($archivedTripIdentifier->getId());
-                $this->placeService->archivePlaces($tripId, $trip->getStart(), $archivedTripIdentifier);
+                $this->placeService->archivePlaces($tripId, $this->getUtcMidnightOfTripStart($trip->getStart()), $archivedTripIdentifier);
                 $this->removeTripEvent($tripId);
                 $this->noteService->updateTripNoteOwner($tripId, $archivedTripIdentifier->getId());
             });
@@ -292,6 +294,14 @@
             $this->tripMapper->insertTripIdentifier($tripIdentifier);
             
             return $tripIdentifier;
+        }
+
+        // Candidate place dates are stored as offsets from the UTC midnight of the trip start day (in the home timezone),
+        // so they don't depend on the home timezone offset from UTC (which also changes with DST).
+        private function getUtcMidnightOfTripStart(int $tripStart) : int {
+            $homeTimezone = new \DateTimeZone($this->configurationService->getConfigurationEntry("homeLocation")["timezone"]);
+            $tripStartDate = (new \DateTimeImmutable())->setTimestamp($tripStart)->setTimezone($homeTimezone)->format(CommonConstants::YMD_DATE_FORMAT);
+            return (new \DateTimeImmutable($tripStartDate, new \DateTimeZone(self::UTC_TIMEZONE)))->getTimestamp();
         }
 
         private function getTripEventId(string $tripId) : ?string {
