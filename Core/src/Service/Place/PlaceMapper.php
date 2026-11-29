@@ -165,7 +165,7 @@
                     return new CategoryPlaces($this->categoryService->getCategoryIdentifierById($categoryRow["category_id"]),
                         array_filter(array_map(function($placeId) use(&$start, &$end, &$placesCache) {
                             if (!isset($placesCache[$placeId])) {
-                                $places = $this->selectRegularPlaces($placeId, null, null, null, null, null, null, null, null, $start, $end, null, PHP_INT_MAX,
+                                $places = $this->selectRegularPlaces($placeId, null, null, null, null, null, null, null, $start, $end, null, PHP_INT_MAX,
                                     array(PlaceIncludedEntity::Dates->value), PlaceSortingStrategy::OldestAscending);
                                 $placesCache[$placeId] = count($places) === 0 ? null : $places[0];                                
                             }
@@ -1006,7 +1006,7 @@
                 ->withParameters($placeId, $longitude, $latitude, $limit)
                 ->getMappedResultSet(function($placeIdentifierRow) use(&$includedEntities) {
                     return $this->selectRegularPlaces($placeIdentifierRow["id"], null, null, null, null,
-                        null, null, null, null, null, time(), null, null, $includedEntities, PlaceSortingStrategy::OldestAscending)[0];
+                        null, null, null, null, time(), null, null, $includedEntities, PlaceSortingStrategy::OldestAscending)[0];
                 });
         }
 

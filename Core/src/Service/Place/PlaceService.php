@@ -123,7 +123,7 @@
         }
 
         public function getRegularPlace(string $placeId, ?int $nearbyPlaces = null) : ?Place {
-            $regularPlaces = $this->doGetRegularPlaces($placeId, null, null, null, null, null, null, null, null, null, null, $nearbyPlaces, null, PlaceIncludedEntity::values(), PlaceSortingStrategy::OldestAscending);
+            $regularPlaces = $this->doGetRegularPlaces($placeId, null, null, null, null, null, null, null, null, null, $nearbyPlaces, null, PlaceIncludedEntity::values(), PlaceSortingStrategy::OldestAscending);
             return count($regularPlaces) === 1 ? $regularPlaces[0] : null;
         }
 
@@ -136,7 +136,7 @@
         }
 
         public function getRegularPlaceForAlbum(string $albumId) : ?Place {
-            $regularPlaces = $this->doGetRegularPlaces(null, null, null, null, null, $albumId, null, null, null, null, null, null, null, PlaceIncludedEntity::values(), PlaceSortingStrategy::OldestAscending);
+            $regularPlaces = $this->doGetRegularPlaces(null, null, null, null, null, $albumId, null, null, null, null, null, null, PlaceIncludedEntity::values(), PlaceSortingStrategy::OldestAscending);
             return count($regularPlaces) === 1 ? $regularPlaces[0] : null;
         }
 
