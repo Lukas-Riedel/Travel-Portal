@@ -6,7 +6,7 @@ import HighlightCarousel from "../components/HighlightCarousel.tsx"
 import { useAuth } from "../contexts/AuthContext.tsx"
 import { useCategory } from "../hooks/useCategory.ts"
 import { useRegularPlaces } from "../hooks/useRegularPlaces.ts"
-import { type Photo,PlaceIncludedEntity, PlaceSortingStrategy, UserRole } from "../types/CoreSwaggerTypes.ts"
+import { HighlightTier, type Photo,PlaceIncludedEntity, PlaceSortingStrategy, UserRole } from "../types/CoreSwaggerTypes.ts"
 
 export default function CategoryHighlightsPage() {
     const { categoryId } = useParams()
@@ -40,7 +40,7 @@ export default function CategoryHighlightsPage() {
         <>
             {currentPhotos && (
                 <HighlightCarousel
-                    highlights={currentPhotos?.map(currentHighlightCandidate => ({ id: currentHighlightCandidate.id, photo: currentHighlightCandidate, url: { full: currentHighlightCandidate.url, thumbnail: currentHighlightCandidate.url }, attributes: {} }))}
+                    highlights={currentPhotos?.map(currentHighlightCandidate => ({ id: currentHighlightCandidate.id, photo: currentHighlightCandidate, url: { full: currentHighlightCandidate.url, thumbnail: currentHighlightCandidate.url }, tier: HighlightTier.S }))}
                     onHighlightCreated={hasRole(UserRole.CategoryHighlightEdit) ? handleHighlightCreated : undefined}
                     onHighlightRemoved={hasRole(UserRole.CategoryHighlightEdit) ? handleHighlightRemoved : undefined} />
             )}

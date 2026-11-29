@@ -31,7 +31,7 @@ export default function YearPage() {
     const { publishPhotoReplacingTriggeredEvent, publishPhotosUploadingTriggeredEvent } = useEvents()
     const { configuration } = useConfiguration()
 
-    const { year, removeYearHighlight, updateYearMainHighlight, updateYearHighlightQualityAttributes, refreshYearHighlights } = useYear(Number(yearParameter))
+    const { year, removeYearHighlight, updateYearMainHighlight, updateYearHighlightTier, refreshYearHighlights } = useYear(Number(yearParameter))
     const { places } = useTimeFilteredRegularPlaces({ year: Number(yearParameter), include: [PlaceIncludedEntity.Dates, PlaceIncludedEntity.Categories, PlaceIncludedEntity.Notes] })
     const { trips: yearTrips } = useRegularTrips({ year: Number(yearParameter), include: [TripIncludedEntity.Expenses, TripIncludedEntity.Flights] })
     const countryCategoriesMap = useCountryCategoriesMap()
@@ -76,7 +76,7 @@ export default function YearPage() {
                 onPhotoCorrected={hasRole(UserRole.PlaceAlbumEdit) ? handlePhotoCorrected : undefined}
                 onHighlightRemoved={hasRole(UserRole.YearHighlightEdit) ? removeYearHighlight : undefined}
                 onMainHighlightUpdated={hasRole(UserRole.YearEdit) ? updateYearMainHighlight : undefined}
-                onHighlightQualityAttributesUpdated={hasRole(UserRole.HighlightEdit) ? updateYearHighlightQualityAttributes : undefined} />
+                onHighlightTierUpdated={hasRole(UserRole.HighlightEdit) ? updateYearHighlightTier : undefined} />
             <StatisticsPanel statistics={year ? (year.statistics ?? []) : null} />
             {hasRole(UserRole.PortalFutureRead) && (
                 <TripTable trips={yearTrips?.filter(trip => isFutureTrip(trip)) ?? null} />

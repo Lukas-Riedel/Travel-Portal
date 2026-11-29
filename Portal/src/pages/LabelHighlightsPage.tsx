@@ -6,7 +6,7 @@ import HighlightCarousel from "../components/HighlightCarousel.tsx"
 import { useAuth } from "../contexts/AuthContext.tsx"
 import { useLabel } from "../hooks/useLabel.ts"
 import { useRegularPlaces } from "../hooks/useRegularPlaces.ts"
-import { type Photo, PlaceIncludedEntity, PlaceSortingStrategy, UserRole } from "../types/CoreSwaggerTypes.ts"
+import { HighlightTier, type Photo, PlaceIncludedEntity, PlaceSortingStrategy, UserRole } from "../types/CoreSwaggerTypes.ts"
 
 export default function LabelHighlightsPage() {
     const { labelId } = useParams()
@@ -40,7 +40,7 @@ export default function LabelHighlightsPage() {
         <>
             {currentPhotos && (
                 <HighlightCarousel
-                    highlights={currentPhotos?.map(currentHighlightCandidate => ({ id: currentHighlightCandidate.id, photo: currentHighlightCandidate, url: { full: currentHighlightCandidate.url, thumbnail: currentHighlightCandidate.url }, attributes: {} }))}
+                    highlights={currentPhotos?.map(currentHighlightCandidate => ({ id: currentHighlightCandidate.id, photo: currentHighlightCandidate, url: { full: currentHighlightCandidate.url, thumbnail: currentHighlightCandidate.url }, tier: HighlightTier.S }))}
                     onHighlightCreated={hasRole(UserRole.LabelHighlightEdit) ? handleHighlightCreated : undefined}
                     onHighlightRemoved={hasRole(UserRole.LabelHighlightEdit) ? handleHighlightRemoved : undefined} />
             )}

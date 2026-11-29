@@ -15,9 +15,9 @@ import { usePredefinedUserInput } from "../hooks/usePredefinedUserInput.ts"
 import { useTimeFilteredRegularPlaces } from "../hooks/useTimeFilteredRegularPlaces.ts"
 import { AppLinkTarget } from "../types/AppLinkTarget.ts"
 import type { Category, Place } from "../types/CoreSwaggerTypes.ts"
-import { CategoryCategory, PlaceIncludedEntity, type PlaceQualityTier, PlaceSortingStrategy, UserRole } from "../types/CoreSwaggerTypes.ts"
+import { CategoryCategory, PlaceIncludedEntity, PlaceSortingStrategy, UserRole } from "../types/CoreSwaggerTypes.ts"
 import { InternalCategoryCategory } from "../types/InternalCategoryCategory.ts"
-import { getPlaceCategory as doGetPlaceCategory, PLACE_QUALITY_TIER_ORDER } from "../utils/placeUtils.ts"
+import { getPlaceCategory as doGetPlaceCategory } from "../utils/placeUtils.ts"
 
 export default function CategoryPage() {
     const { categoryId } = useParams()
@@ -27,7 +27,7 @@ export default function CategoryPage() {
     const { hasRole } = useAuth()
 
     const { category, updateCategoryName, updateCategoryCategory, updateCategoryMetadata, removeCategory, refreshCategoryHighlights,
-        removeCategoryHighlight, updateCategoryMainHighlight, updateCategoryHighlightQualityAttributes } = useCategory(categoryId)
+        removeCategoryHighlight, updateCategoryMainHighlight, updateCategoryHighlightTier } = useCategory(categoryId)
     const { places } = useTimeFilteredRegularPlaces({ categoryId, include: [PlaceIncludedEntity.Categories], sort: PlaceSortingStrategy.ValueScore })
 
     const countryCategoriesMap = new Map(places?.map(place => doGetPlaceCategory(place, CategoryCategory.Country))
@@ -35,18 +35,13 @@ export default function CategoryPage() {
 
     const totalScore = places?.map(place => place.score)?.filter((s): s is NonNullable<typeof s> => s != null)
         ?.reduce((acc, score) => acc + score, 0)
-    const totalQuality = places?.map(place => place.quality?.rating)?.filter((q): q is NonNullable<typeof q> => q != null)
+    const totalQuality = places?.map(place => place.quality)?.filter((q): q is NonNullable<typeof q> => q != null)
         ?.reduce((acc, quality) => acc + quality, 0)
-    const placesWithQualityCount = places?.map(place => place.quality?.rating)?.filter((q): q is NonNullable<typeof q> => q != null)?.length
-
-    const lowestTier = places?.map(place => place.quality?.tier)
-        ?.filter((tier): tier is PlaceQualityTier => tier != null)
-        ?.reduce<PlaceQualityTier | undefined>((min, tier) => !min || PLACE_QUALITY_TIER_ORDER.indexOf(tier) > PLACE_QUALITY_TIER_ORDER.indexOf(min) ? tier : min, undefined)
+    const placesWithQualityCount = places?.map(place => place.quality)?.filter((q): q is NonNullable<typeof q> => q != null)?.length
 
     const attributes: Record<string, string | number | undefined> = {
         [t("category.attribute.category")]: category?.category && t(`category.category.${category?.category}`),
         [t("category.attribute.averageQuality")]: totalQuality && placesWithQualityCount && `${Math.round(totalQuality / placesWithQualityCount)}%`,
-        [t("category.attribute.tier")]: lowestTier,
         [t("category.attribute.totalScore")]: totalScore ?? undefined,
         [t("category.attribute.highlightsCount")]: category?.highlights?.length
     }
@@ -89,7 +84,7 @@ export default function CategoryPage() {
                 onPhotoCorrected={hasRole(UserRole.PlaceAlbumEdit) ? handlePhotoCorrected : undefined}
                 onHighlightRemoved={hasRole(UserRole.CategoryHighlightEdit) ? removeCategoryHighlight : undefined}
                 onMainHighlightUpdated={hasRole(UserRole.CategoryEdit) ? updateCategoryMainHighlight : undefined}
-                onHighlightQualityAttributesUpdated={hasRole(UserRole.HighlightEdit) ? updateCategoryHighlightQualityAttributes : undefined} />
+                onHighlightTierUpdated={hasRole(UserRole.HighlightEdit) ? updateCategoryHighlightTier : undefined} />
             <StatisticsPanel statistics={category ? (category.statistics ?? []) : null} />
             <PlaceTileGrid
                 places={places}

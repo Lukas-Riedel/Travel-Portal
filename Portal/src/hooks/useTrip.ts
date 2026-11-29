@@ -5,8 +5,8 @@ removeTrip, removeTripExpense,
 removeTripHighlight,
 removeTripNote,
     removeTripTask,
-replaceTrip, updateHighlightQualityAttributes,     updateTripExpenseDescription, updateTripExpenseValue,     updateTripMainHighlight, updateTripName,     updateTripNoteContent, updateTripStart,         updateTripTaskPriority,updateTripTaskTitle} from "../clients/coreClient.ts"
-import type { ExpenseCurrency, ExpenseType, TaskPriority } from "../types/CoreSwaggerTypes.ts"
+replaceTrip, updateHighlightTier,     updateTripExpenseDescription, updateTripExpenseValue,     updateTripMainHighlight, updateTripName,     updateTripNoteContent, updateTripStart,         updateTripTaskPriority,updateTripTaskTitle} from "../clients/coreClient.ts"
+import type { ExpenseCurrency, ExpenseType, HighlightTier, TaskPriority } from "../types/CoreSwaggerTypes.ts"
 import type { UseTripResult } from "../types/UseTripResult.ts"
 import { ONE_HOUR_SECONDS } from "../utils/timeUtils.ts"
 import { useQuery } from "./useQuery.ts"
@@ -28,8 +28,8 @@ export const useTrip = (tripId?: string): UseTripResult => {
         createTripHighlight: (photoId: string) => createTripHighlight(tripId!, photoId).then(refetchResponse),
         removeTripHighlight: (highlightId: string) => removeTripHighlight(tripId!, highlightId).then(refetchResponse),
         updateTripMainHighlight: (highlightId: string) => updateTripMainHighlight(tripId!, highlightId).then(setResponse),
-        updateTripHighlightQualityAttributes: (highlightId: string, composition: number | null, sky: number | null, shadows: number | null, circumstances: number | null, atmosphere: number | null, impression: number | null) =>
-            updateHighlightQualityAttributes(highlightId, composition, sky, shadows, circumstances, atmosphere, impression).then(refetchResponse),
+        updateTripHighlightTier: (highlightId: string, tier: HighlightTier) =>
+            updateHighlightTier(highlightId, tier).then(refetchResponse),
         createTripExpense: (type: ExpenseType, description: string, value: number, currency: ExpenseCurrency, subscriptionId?: string) => createTripExpense(tripId!, type, description, value, currency, subscriptionId).then(refetchResponse),
         removeTripExpense: (expenseId: string) => removeTripExpense(tripId!, expenseId).then(refetchResponse),
         updateTripExpenseDescription: (expenseId: string, description: string) => updateTripExpenseDescription(tripId!, expenseId, description).then(refetchResponse),

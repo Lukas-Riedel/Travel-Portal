@@ -88,35 +88,6 @@
         ]
     )]
     #[OA\Schema(
-        schema: "HighlightConfiguration",
-        type: "object",
-        description: "The highlight configuration",
-        properties: [
-            new OA\Property(
-                property: "attribute",
-                type: "object",
-                properties: [
-                    new OA\Property(property: "sky", type: "array", items: new OA\Items(ref: "#/components/schemas/HighlightAttributeConfigurationOption")),
-                    new OA\Property(property: "shadows", type: "array", items: new OA\Items(ref: "#/components/schemas/HighlightAttributeConfigurationOption")),
-                    new OA\Property(property: "atmosphere", type: "array", items: new OA\Items(ref: "#/components/schemas/HighlightAttributeConfigurationOption")),
-                    new OA\Property(property: "impression", type: "array", items: new OA\Items(ref: "#/components/schemas/HighlightAttributeConfigurationOption")),
-                    new OA\Property(property: "composition", type: "array", items: new OA\Items(ref: "#/components/schemas/HighlightAttributeConfigurationOption")),
-                    new OA\Property(property: "circumstances", type: "array", items: new OA\Items(ref: "#/components/schemas/HighlightAttributeConfigurationOption"))
-                ]
-            )
-        ]
-    )]
-    #[OA\Schema(
-        schema: "HighlightAttributeConfigurationOption",
-        type: "object",
-        required: ["id", "value"],
-        properties: [
-            new OA\Property(property: "id", type: "string", example: "good"),
-            new OA\Property(property: "text", type: "string", example: "Photo with a clear bright blue sky."),
-            new OA\Property(property: "value", type: "integer", example: 100)
-        ]
-    )]
-    #[OA\Schema(
         schema: "EphemeralTasksConfiguration",
         type: "array",
         description: "The ephemeral tasks configuration",
@@ -206,7 +177,6 @@
             new OA\Property(property: "calendar", ref: "#/components/schemas/CalendarConfiguration"),
             new OA\Property(property: "timeTracking", ref: "#/components/schemas/TimeTrackingConfiguration"),
             new OA\Property(property: "generativeContentPrompt", ref: "#/components/schemas/GenerativeContentPromptConfiguration"),
-            new OA\Property(property: "highlight", ref: "#/components/schemas/HighlightConfiguration"),
             new OA\Property(property: "ephemeralTasks", ref: "#/components/schemas/EphemeralTasksConfiguration"),
             new OA\Property(property: "agent", ref: "#/components/schemas/AgentConfiguration"),
             new OA\Property(property: "agenticAi", ref: "#/components/schemas/AgenticAiConfiguration"),

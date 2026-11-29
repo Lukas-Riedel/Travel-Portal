@@ -1,5 +1,5 @@
-import { createCategoryHighlight, getCategory, refreshCategoryHighlights,removeCategory, removeCategoryHighlight, updateCategoryCategory, updateCategoryMainHighlight, updateCategoryMetadata, updateCategoryName, updateHighlightQualityAttributes } from "../clients/coreClient.ts"
-import type { CategoryCategory, CategoryMetadata } from "../types/CoreSwaggerTypes.ts"
+import { createCategoryHighlight, getCategory, refreshCategoryHighlights,removeCategory, removeCategoryHighlight, updateCategoryCategory, updateCategoryMainHighlight, updateCategoryMetadata, updateCategoryName, updateHighlightTier } from "../clients/coreClient.ts"
+import type { CategoryCategory, CategoryMetadata, HighlightTier } from "../types/CoreSwaggerTypes.ts"
 import type { UseCategoryResult } from "../types/UseCategoryResult.ts"
 import { ONE_DAY_SECONDS } from "../utils/timeUtils.ts"
 import { useQuery } from "./useQuery.ts"
@@ -20,8 +20,8 @@ export const useCategory = (categoryId?: string): UseCategoryResult => {
         createCategoryHighlight: (photoId: string) => createCategoryHighlight(categoryId!, photoId).then(refetchResponse),
         removeCategoryHighlight: (highlightId: string) => removeCategoryHighlight(categoryId!, highlightId).then(refetchResponse),
         updateCategoryMainHighlight: (highlightId: string) => updateCategoryMainHighlight(categoryId!, highlightId).then(setResponse),
-        updateCategoryHighlightQualityAttributes: (highlightId: string, composition: number | null, sky: number | null, shadows: number | null, circumstances: number | null, atmosphere: number | null, impression: number | null) =>
-            updateHighlightQualityAttributes(highlightId, composition, sky, shadows, circumstances, atmosphere, impression).then(refetchResponse),
+        updateCategoryHighlightTier: (highlightId: string, tier: HighlightTier) =>
+            updateHighlightTier(highlightId, tier).then(refetchResponse),
         removeCategory: () => removeCategory(categoryId!),
         refreshCategoryHighlights: (count: number) => refreshCategoryHighlights(categoryId!, count).then(refetchResponse)
     }

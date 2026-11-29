@@ -40,7 +40,7 @@
             foreach ($this->configurationService->getConfigurationEntry("dynamicLabels") as &$dynamicLabel) {
                 $labelId = $this->labelService->getOrCreateLabelId($dynamicLabel["name"]);
 
-                $labeledPlaces = $this->placeService->getRegularPlaces(null, null, null, null, null, null, null, null,
+                $labeledPlaces = $this->placeService->getRegularPlaces(null, null, null, null, null, null, null,
                     time() - $dynamicLabel["interval"], time(), null, null, array(), PlaceSortingStrategy::OldestAscending);
 
                 $this->labelService->reassignLabelForPlaces($labelId, array_map(fn($place) => $place->getId(), $labeledPlaces));

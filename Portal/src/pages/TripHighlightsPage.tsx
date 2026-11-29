@@ -9,7 +9,7 @@ import { useAuth } from "../contexts/AuthContext.tsx"
 import { useConfiguration } from "../contexts/ConfigContext.tsx"
 import { useRegularPlaces } from "../hooks/useRegularPlaces"
 import { useTrip } from "../hooks/useTrip"
-import { type Photo, PlaceIncludedEntity, PlaceSortingStrategy, UserRole } from "../types/CoreSwaggerTypes.ts"
+import { HighlightTier, type Photo, PlaceIncludedEntity, PlaceSortingStrategy, UserRole } from "../types/CoreSwaggerTypes.ts"
 import { InternalCategoryCategory } from "../types/InternalCategoryCategory.ts"
 import { getPlaceCategory } from "../utils/placeUtils.ts"
 import { formatDateRange } from "../utils/timeUtils.ts"
@@ -74,7 +74,7 @@ export default function TripHighlightsPage() {
             {currentPhotos && (
                 <HighlightCarousel
                     // TODO: Create a class with the method to obtain the full/thumbnail URL.
-                    highlights={currentPhotos?.map(currentHighlightCandidate => ({ id: currentHighlightCandidate.id, photo: currentHighlightCandidate, url: { full: currentHighlightCandidate.url + "=w1200-h800", thumbnail: currentHighlightCandidate.url + "=w350-h233" }, attributes: {} }))}
+                    highlights={currentPhotos?.map(currentHighlightCandidate => ({ id: currentHighlightCandidate.id, photo: currentHighlightCandidate, url: { full: currentHighlightCandidate.url + "=w1200-h800", thumbnail: currentHighlightCandidate.url + "=w350-h233" }, tier: HighlightTier.S }))}
                     onHighlightCreated={hasRole(UserRole.TripHighlightEdit) ? handleHighlightCreated : undefined}
                     onHighlightRemoved={hasRole(UserRole.TripHighlightEdit) ? handleHighlightRemoved : undefined} />
             )}

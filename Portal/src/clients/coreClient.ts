@@ -10,8 +10,8 @@ import type {
     Address, Airline, Airport, Album, Category, CategoryCategory, CategoryIncludedEntity, CategoryMetadata,
 ChatResponse,
     CompositeRegion, DataConsistencyIssue, Device, Document, Expense, ExpenseCurrency, ExpenseType, Fitness,
-    Flight, GeographicalRegion, Highlight, IndexableEntityType, Label, LabelIncludedEntity, LabelMetadata, LifestyleEvent, LifestyleEventType, Location, Note, PendingPhoto, Photo,
-    Place, PlaceIncludedEntity, PlaceQualityTier, PlaceSortingStrategy, SearchResult, Statistics, Subscription, Task,     TaskPriority, TimeTrackingEvent, TimeTrackingEventType, Trip, TripIncludedEntity, Voucher, Year, YearIncludedEntity
+    Flight, GeographicalRegion, Highlight, HighlightTier, IndexableEntityType, Label, LabelIncludedEntity, LabelMetadata, LifestyleEvent, LifestyleEventType, Location, Note, PendingPhoto, Photo,
+    Place, PlaceIncludedEntity, PlaceSortingStrategy, SearchResult, Statistics, Subscription, Task,     TaskPriority, TimeTrackingEvent, TimeTrackingEventType, Trip, TripIncludedEntity, Voucher, Year, YearIncludedEntity
 } from "../types/CoreSwaggerTypes.ts"
 import { DeviceType, FlightType, PlaceType, RegionType, SpecialPlaceType, TripType } from "../types/CoreSwaggerTypes.ts"
 import { GUEST_CREDENTIALS } from "../utils/authenticationUtils.ts"
@@ -196,17 +196,10 @@ export const getHighlight = async (highlightId: string): Promise<Highlight> =>
     coreClient.get<Highlight>(`highlights/${highlightId}`)
         .then(extractData)
 
-export const updateHighlightQualityAttributes = async (highlightId: string, composition: number | null, sky: number | null, shadows: number | null, circumstances: number | null, atmosphere: number | null, impression: number | null): Promise<Highlight> =>
+export const updateHighlightTier = async (highlightId: string, tier: HighlightTier): Promise<Highlight> =>
     coreClient.patch<Highlight>(`highlights/${highlightId}`,
         {
-            attributes: {
-                composition,
-                sky,
-                shadows,
-                circumstances,
-                atmosphere,
-                impression
-            }
+            tier
         }
     ).then(extractData)
 
@@ -408,8 +401,8 @@ export const createPermanentPlace = async (name: string, address: string): Promi
         }
     ).then(extractData)
 
-export const listRegularPlaces = async ({ tripId, categoryId, labelId, year, albumId, photoId, minStart, maxEnd, maxQuality, maxTier, nearbyPlaces, limit, include, sort }:
-    { tripId?: string, categoryId?: string, labelId?: string, year?: number, albumId?: string, photoId?: string, minStart?: number, maxEnd?: number, maxQuality?: number, maxTier?: PlaceQualityTier, nearbyPlaces?: number, limit?: number, include?: PlaceIncludedEntity[], sort?: PlaceSortingStrategy } = {}): Promise<Place[]> =>
+export const listRegularPlaces = async ({ tripId, categoryId, labelId, year, albumId, photoId, minStart, maxEnd, maxQuality, nearbyPlaces, limit, include, sort }:
+    { tripId?: string, categoryId?: string, labelId?: string, year?: number, albumId?: string, photoId?: string, minStart?: number, maxEnd?: number, maxQuality?: number, nearbyPlaces?: number, limit?: number, include?: PlaceIncludedEntity[], sort?: PlaceSortingStrategy } = {}): Promise<Place[]> =>
     coreClient.get<Place[]>(createQueryPath("places",
         {
             type: PlaceType.Regular,
@@ -422,7 +415,6 @@ export const listRegularPlaces = async ({ tripId, categoryId, labelId, year, alb
             minStart,
             maxEnd,
             maxQuality,
-            maxTier,
             nearbyPlaces,
             limit,
             include: include?.join(","),

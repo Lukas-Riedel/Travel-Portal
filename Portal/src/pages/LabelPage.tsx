@@ -24,7 +24,7 @@ export default function LabelPage() {
     const { showUpdateLabelToast } = usePredefinedUserInput()
 
     const { label, removeLabel, updateLabelName, updateLabelMetadata, refreshLabelHighlights,
-        removeLabelHighlight, updateLabelMainHighlight, updateLabelHighlightQualityAttributes } = useLabel(labelId)
+        removeLabelHighlight, updateLabelMainHighlight, updateLabelHighlightTier } = useLabel(labelId)
     const { places } = useTimeFilteredRegularPlaces({ labelId, include: [PlaceIncludedEntity.Categories], sort: PlaceSortingStrategy.ValueScore })
 
     const countryCategoriesMap = new Map(places?.map(place => getPlaceCategory(place, CategoryCategory.Country))
@@ -65,7 +65,7 @@ export default function LabelPage() {
                 onPhotoCorrected={hasRole(UserRole.PlaceAlbumEdit) ? handlePhotoCorrected : undefined}
                 onHighlightRemoved={hasRole(UserRole.LabelHighlightEdit) ? removeLabelHighlight : undefined}
                 onMainHighlightUpdated={hasRole(UserRole.LabelEdit) ? updateLabelMainHighlight : undefined}
-                onHighlightQualityAttributesUpdated={hasRole(UserRole.HighlightEdit) ? updateLabelHighlightQualityAttributes : undefined} />
+                onHighlightTierUpdated={hasRole(UserRole.HighlightEdit) ? updateLabelHighlightTier : undefined} />
             <PlaceTileGrid
                 places={places}
                 placeMainCategorySelector={place => countryCategoriesMap.get(place.country ?? "") ?? null} />

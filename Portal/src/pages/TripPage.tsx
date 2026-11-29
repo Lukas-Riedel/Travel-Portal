@@ -31,7 +31,7 @@ export default function TripPage() {
 
     const { trip, removeTrip, moveTrip, loadTrip, updateTripName, removeTripHighlight, updateTripMainHighlight,
         createTripExpense, updateTripExpenseDescription, updateTripExpenseValue, updateTripNoteContent,
-        removeTripExpense, createTripNote, removeTripNote, updateTripHighlightQualityAttributes, refreshTripHighlights } = useTrip(tripId)
+        removeTripExpense, createTripNote, removeTripNote, updateTripHighlightTier, refreshTripHighlights } = useTrip(tripId)
     const { trips: candidateTrips } = useCandidateTrips()
     const { places } = useRegularPlaces({ tripId, include: [PlaceIncludedEntity.Categories, PlaceIncludedEntity.Dates, PlaceIncludedEntity.Notes], sort: PlaceSortingStrategy.ValueScore })
     const { candidatePlaces } = useCandidatePlaces({ tripId, include: [PlaceIncludedEntity.Categories, PlaceIncludedEntity.Dates, PlaceIncludedEntity.Notes], sort: PlaceSortingStrategy.ValueScore })
@@ -79,7 +79,7 @@ export default function TripPage() {
                 onPhotoCorrected={hasRole(UserRole.PlaceAlbumEdit) ? handlePhotoCorrected : undefined}
                 onHighlightRemoved={hasRole(UserRole.TripHighlightEdit) ? removeTripHighlight : undefined}
                 onMainHighlightUpdated={hasRole(UserRole.TripEdit) ? updateTripMainHighlight : undefined}
-                onHighlightQualityAttributesUpdated={hasRole(UserRole.HighlightEdit) ? updateTripHighlightQualityAttributes : undefined} />
+                onHighlightTierUpdated={hasRole(UserRole.HighlightEdit) ? updateTripHighlightTier : undefined} />
             <StatisticsPanel statistics={trip ? (trip.statistics ?? []) : null} />
             <TripCalendar
                 trip={trip}

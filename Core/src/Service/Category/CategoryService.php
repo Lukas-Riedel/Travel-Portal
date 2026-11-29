@@ -67,7 +67,7 @@
                 return;
             }
 
-            $places = $placeService->getRegularPlaces($categoryId, null, null, null, null, null, null, null,
+            $places = $placeService->getRegularPlaces($categoryId, null, null, null, null, null, null,
                 null, time(), null, null, array(), PlaceSortingStrategy::ScoreDescending);
 
             $prompt = $this->configurationService->getConfigurationEntry("generativeContentPrompt")["categoryKeywords"];

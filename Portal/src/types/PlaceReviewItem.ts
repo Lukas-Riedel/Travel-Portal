@@ -5,6 +5,6 @@ export enum PlaceReviewItem {
     Categories = "categories",
     Labels = "labels",
     Highlights = "highlights",
-    HighlightAttributes = "highlightAttributes",
+    HighlightTier = "highlightTier",
     AlbumMainPhotos = "albumMainPhotos"
 }

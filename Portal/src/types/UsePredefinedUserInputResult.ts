@@ -1,7 +1,7 @@
 import type { GeoJSON, Geometry } from "geojson"
 
 import type { AppConfiguration } from "./CoreSwaggerTypes.ts"
-import type { Airline, Airport, Album, Category, CategoryCategory, CategoryMetadata, CompositeRegion, Device, Document, Expense, ExpenseCurrency, Fitness, Flight, FlightType, GeographicalRegion, Highlight, HighlightAttributes, Label, LabelMetadata, LifestyleEvent, Note, Photo, Place, Subscription, Task, TaskPriority, TimeTrackingEvent, TimeTrackingEventType, Trip, Voucher } from "./CoreSwaggerTypes.ts"
+import type { Airline, Airport, Album, Category, CategoryCategory, CategoryMetadata, CompositeRegion, Device, Document, Expense, ExpenseCurrency, Fitness, Flight, FlightType, GeographicalRegion, Highlight, HighlightTier, Label, LabelMetadata, LifestyleEvent, Note, Photo, Place, Subscription, Task, TaskPriority, TimeTrackingEvent, TimeTrackingEventType, Trip, Voucher } from "./CoreSwaggerTypes.ts"
 import type { Highlightable } from "./Highlightable.ts"
 
 export interface UsePredefinedUserInputResult {
@@ -63,7 +63,7 @@ export interface UsePredefinedUserInputResult {
     showAssignLabelToast: (createLabel: () => Promise<Label>) => Promise<boolean>
     showUnassignLabelToast: (removeLabel: () => Promise<void>) => Promise<boolean>
     showUploadPhotosToast: (agents: Device[], uploadPhotos: ((path: string, agentId: string, sendNotification: boolean, mainPhotoPosition?: number) => Promise<void>) | ((date: string, path: string, agentId: string, sendNotification: boolean, mainPhotoPosition?: number) => Promise<void>), sendNotification?: boolean, defaultPath?: string) => Promise<boolean>
-    showUpdateHighlightAttributesToast: (updateHighlightAttributes: (composition: number | null, sky: number | null, shadows: number | null, circumstances: number | null, atmosphere: number | null, impression: number | null) => Promise<Highlight>, highlightAttributes?: HighlightAttributes, timestamp?: number, focalLength?: number) => Promise<boolean>
+    showUpdateHighlightTierToast: (updateHighlightTier: (tier: HighlightTier) => Promise<Highlight>, highlightTier?: HighlightTier, timestamp?: number, focalLength?: number) => Promise<boolean>
     showOverwriteGeographicalRegionToast: (region: GeographicalRegion, overwriteGeographicalRegion: (radius: number, geoJson: GeoJSON) => Promise<GeographicalRegion>) => Promise<boolean>
     showOverwriteCompositeRegionToast: (region: CompositeRegion, overwriteCompositeRegion: (includedCategoryNames: string[], excludedCategoryNames: string[]) => Promise<CompositeRegion>) => Promise<boolean>
     showSubtractVoucherValueToast: (subtractVoucherValue: (value: number) => Promise<Voucher>) => Promise<boolean>

@@ -6,11 +6,9 @@
     use Core\Client\CloudStorage\CloudStorageClient;
     use Core\Client\Database\DatabaseClient;
     use Core\Client\Database\TransactionManager;
-    use Core\Client\Embedding\EmbeddingClient;
     use Core\Common\CommonConstants;
     use Core\Event\Event;
     use Core\Event\EventPublisher;
-    use Core\Service\Configuration\ConfigurationService;
     use Core\Service\Photo\PhotoService;
     use Core\Service\Place\PlaceIncludedEntity;
     use Core\Service\Place\PlaceSortingStrategy;
@@ -22,8 +20,6 @@
 
         private readonly HighlightMapper $highlightMapper;
         private readonly PhotoService $photoService;
-        private readonly EmbeddingClient $embeddingClient;
-        private readonly ConfigurationService $configurationService;
         private readonly EventPublisher $eventPublisher;
         private readonly CloudStorageClient $cloudStorageClient;
         private readonly HttpClient $httpClient;
@@ -31,12 +27,9 @@
         private readonly Logger $logger;
 
         public function __construct(DatabaseClient $databaseClient, PhotoService $photoService,
-            EmbeddingClient $embeddingClient, ConfigurationService $configurationService, EventPublisher $eventPublisher,
-            CloudStorageClient $cloudStorageClient, HttpClient $httpClient, Logger $logger) {
+            EventPublisher $eventPublisher, CloudStorageClient $cloudStorageClient, HttpClient $httpClient, Logger $logger) {
             $this->highlightMapper = new HighlightMapper($databaseClient, $photoService);
             $this->photoService = $photoService;
-            $this->embeddingClient = $embeddingClient;
-            $this->configurationService = $configurationService;
             $this->cloudStorageClient = $cloudStorageClient;
             $this->eventPublisher = $eventPublisher;
             $this->transactionManager = $databaseClient;
@@ -72,7 +65,7 @@
             $deletedHighlightIds = array_map(fn($highlight) => $highlight->getId(),
                 $this->highlightMapper->selectHighlightsForEntity(HighlightType::Category, $categoryId));
 
-            foreach ($placeService->getRegularPlaces($categoryId, null, null, null, null, null, null, null, null, null, null, null,
+            foreach ($placeService->getRegularPlaces($categoryId, null, null, null, null, null, null, null, null, null, null,
                 array(PlaceIncludedEntity::Highlights->value), PlaceSortingStrategy::OldestAscending) as &$categoryPlace) {
                     foreach ($categoryPlace->getHighlights() as &$categoryHighlightCandidate) {
                         if (!in_array($categoryHighlightCandidate->getId(), $deletedHighlightIds)) {
@@ -242,7 +235,7 @@
             $deletedHighlightIds = array_map(fn($highlight) => $highlight->getId(),
                 $this->highlightMapper->selectHighlightsForEntity(HighlightType::Label, $labelId));
 
-            foreach ($placeService->getRegularPlaces(null, $labelId, null, null, null, null, null, null, null, null, null, null,
+            foreach ($placeService->getRegularPlaces(null, $labelId, null, null, null, null, null, null, null, null, null,
                 array(PlaceIncludedEntity::Highlights->value), PlaceSortingStrategy::OldestAscending) as &$labelPlace) {
                     foreach ($labelPlace->getHighlights() as &$labelHighlightCandidate) {
                         if (!in_array($labelHighlightCandidate->getId(), $deletedHighlightIds)) {
@@ -327,138 +320,16 @@
             }
         }
 
-        public function updateHighlightComposition(string $highlightId, ?int $composition) : bool {
+        public function updateHighlightTier(string $highlightId, HighlightTier $tier) : bool {
             $wasUpdated = true;
-            $this->transactionManager->executeAtomically(function() use(&$highlightId, &$composition, &$wasUpdated) {
-                $wasUpdated &= $this->highlightMapper->updateHighlightComposition($highlightId, $composition);
+            $this->transactionManager->executeAtomically(function() use(&$highlightId, &$tier, &$wasUpdated) {
+                $wasUpdated &= $this->highlightMapper->updateHighlightTier($highlightId, $tier);
                 if ($wasUpdated) {
                     $this->publishHighlightUpdatedEvents($highlightId);
                 }
             });
             return $wasUpdated;
         }
-
-        public function updateHighlightSky(string $highlightId, ?int $sky) : bool {
-            $wasUpdated = true;
-            $this->transactionManager->executeAtomically(function() use(&$highlightId, &$sky, &$wasUpdated) {
-                $wasUpdated &= $this->highlightMapper->updateHighlightSky($highlightId, $sky);
-                if ($wasUpdated) {
-                    $this->publishHighlightUpdatedEvents($highlightId);
-                }
-            });
-            return $wasUpdated;
-        }
-
-        public function updateHighlightShadows(string $highlightId, ?int $shadows) : bool {
-            $wasUpdated = true;
-            $this->transactionManager->executeAtomically(function() use(&$highlightId, &$shadows, &$wasUpdated) {
-                $wasUpdated &= $this->highlightMapper->updateHighlightShadows($highlightId, $shadows);
-                if ($wasUpdated) {
-                    $this->publishHighlightUpdatedEvents($highlightId);
-                }
-            });
-            return $wasUpdated;
-        }
-
-        public function updateHighlightCircumstances(string $highlightId, ?int $circumstances) : bool {
-            $wasUpdated = true;
-            $this->transactionManager->executeAtomically(function() use(&$highlightId, &$circumstances, &$wasUpdated) {
-                $wasUpdated &= $this->highlightMapper->updateHighlightCircumstances($highlightId, $circumstances);
-                if ($wasUpdated) {
-                    $this->publishHighlightUpdatedEvents($highlightId);
-                }
-            });
-            return $wasUpdated;
-        }
-
-        public function updateHighlightAtmosphere(string $highlightId, ?int $atmosphere) : bool {
-            $wasUpdated = true;
-            $this->transactionManager->executeAtomically(function() use(&$highlightId, &$atmosphere, &$wasUpdated) {
-                $wasUpdated &= $this->highlightMapper->updateHighlightAtmosphere($highlightId, $atmosphere);
-                if ($wasUpdated) {
-                    $this->publishHighlightUpdatedEvents($highlightId);
-                }
-            });
-            return $wasUpdated;
-        }
-
-        public function updateHighlightImpression(string $highlightId, ?int $impression) : bool {
-            $wasUpdated = true;
-            $this->transactionManager->executeAtomically(function() use(&$highlightId, &$impression, &$wasUpdated) {
-                $wasUpdated &= $this->highlightMapper->updateHighlightImpression($highlightId, $impression);
-                if ($wasUpdated) {
-                    $this->publishHighlightUpdatedEvents($highlightId);
-                }
-            });
-            return $wasUpdated;
-        }
-        
-        public function updateHighlightsComposition(int $oldComposition, ?int $newComposition) : array {
-            $highlightIds = array();
-            $this->transactionManager->executeAtomically(function() use(&$oldComposition, &$newComposition, &$highlightIds) {
-                $highlightIds = $this->highlightMapper->updateHighlightsComposition($oldComposition, $newComposition);
-                    foreach ($highlightIds as $highlightId) {
-                        $this->publishHighlightUpdatedEvents($highlightId);
-                }
-            });
-            return $highlightIds;
-        }
-
-        public function updateHighlightsSky(int $oldSky, ?int $newSky) : array {
-            $highlightIds = array();
-            $this->transactionManager->executeAtomically(function() use(&$oldSky, &$newSky, &$highlightIds) {
-                $highlightIds = $this->highlightMapper->updateHighlightsSky($oldSky, $newSky);
-                foreach ($highlightIds as $highlightId) {
-                    $this->publishHighlightUpdatedEvents($highlightId);
-                }
-            });
-            return $highlightIds;
-        }
-
-        public function updateHighlightsShadows(int $oldShadows, ?int $newShadows) : array {
-            $highlightIds = array();
-            $this->transactionManager->executeAtomically(function() use(&$oldShadows, &$newShadows, &$highlightIds) {
-                $highlightIds = $this->highlightMapper->updateHighlightsShadows($oldShadows, $newShadows);
-                foreach ($highlightIds as $highlightId) {
-                    $this->publishHighlightUpdatedEvents($highlightId);
-                }
-            });
-            return $highlightIds;
-        }
-
-        public function updateHighlightsCircumstances(int $oldCircumstances, ?int $newCircumstances) : array {
-            $highlightIds = array();
-            $this->transactionManager->executeAtomically(function() use(&$oldCircumstances, &$newCircumstances, &$highlightIds) {
-                $highlightIds = $this->highlightMapper->updateHighlightsCircumstances($oldCircumstances, $newCircumstances);
-                foreach ($highlightIds as $highlightId) {
-                    $this->publishHighlightUpdatedEvents($highlightId);
-                }
-            });
-            return $highlightIds;
-        }
-
-        public function updateHighlightsAtmosphere(int $oldAtmosphere, ?int $newAtmosphere) : array {
-            $highlightIds = array();
-            $this->transactionManager->executeAtomically(function() use(&$oldAtmosphere, &$newAtmosphere, &$highlightIds) {
-                $highlightIds = $this->highlightMapper->updateHighlightsAtmosphere($oldAtmosphere, $newAtmosphere);
-                foreach ($highlightIds as $highlightId) {
-                    $this->publishHighlightUpdatedEvents($highlightId);
-                }
-            });
-            return $highlightIds;
-        }
-
-        public function updateHighlightsImpression(int $oldImpression, ?int $newImpression) : array {
-            $highlightIds = array();
-            $this->transactionManager->executeAtomically(function() use(&$oldImpression, &$newImpression, &$highlightIds) {
-                $highlightIds = $this->highlightMapper->updateHighlightsImpression($oldImpression, $newImpression);
-                foreach ($highlightIds as $highlightId) {
-                    $this->publishHighlightUpdatedEvents($highlightId);
-                }
-            });
-            return $highlightIds;
-        }
-
         public function deleteStaleHighlightIdentifiers() : void {
             $this->highlightMapper->deleteStaleHighlightIdentifiers();
         }
@@ -506,47 +377,9 @@
                 return $highlightId;
             }
 
-            $computedHighlightAttributes = $this->computeHighlightAttributes($photoId);
-            $this->highlightMapper->insertHighlightId($photoId, $computedHighlightAttributes);
+            $this->highlightMapper->insertHighlightId($photoId);
 
             return $this->highlightMapper->selectHighlightId($photoId);
-        }
-
-        private function computeHighlightAttributes(string $photoId) : HighlightAttributes {
-            $photoEmbedding = $this->photoService->getPhotoEmbedding($photoId);
-            if ($photoEmbedding === null) {
-                $this->logger->error("The embedding for the photo '$photoId' does not exist. Unable to compute highlight attributes.");
-                return new HighlightAttributes(0, 0, 0, 0, 0, 0);
-            }
-            
-            $computedAttributes = array();
-            foreach (HighlightAttributeKey::cases() as $key) {
-                $bestOption = null;
-                $maxSimilarity = -1.0;
-
-                foreach ($key->getOptions($this->configurationService) as &$option) {
-                    if (!isset($option["text"])) {
-                        continue;
-                    }
-
-                    // TODO: Do not harcode the language here. The value depends on language that the configuration is written in.
-                    $optionEmbedding = $this->embeddingClient->getTextEmbedding($option["text"], "cs");
-                    $optionSimilarity = $this->embeddingClient->getEmbeddingSimilarity($photoEmbedding->getEmbedding(), $optionEmbedding);
-
-                    if ($bestOption === null || $optionSimilarity > $maxSimilarity) {
-                        $bestOption = $option;
-                        $maxSimilarity = $optionSimilarity;
-                    }
-                }
-
-                if ($bestOption !== null) {
-                    $computedAttributes[$key->name] = $bestOption["value"];
-                }
-            }
-            
-            $this->logger->debug("Setting the '$photoId' photo attributes to '" . json_encode($computedAttributes) . "'...");
-
-            return HighlightAttributeKey::createHighlightAttributes($computedAttributes);
         }
 
         private function doUpdateHighlights(HighlightSize $highlightSize, ?string $highlightId, ?string $photoId, bool $overwrite) : array {

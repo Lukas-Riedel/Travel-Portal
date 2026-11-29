@@ -493,7 +493,6 @@
                 "tasks": "Úkoly",
                 "consideredPlaces": "Zvažovaná místa",
                 "visitedPlaces": "Navštívená místa",
-                "visitedRegions": "Navštívené regiony",
                 "consideredTrips": "Návrhy výletů"
             }
         }
@@ -1106,7 +1105,6 @@
     "place": {
         "attribute": {
             "quality": "Kvalita",
-            "tier": "Tier",
             "score": "Skóre",
             "highlightsCount": "Počet highlightů",
             "elevation": "Nadmořská výška"
@@ -1126,7 +1124,7 @@
                 "categories": "Zkontrolovat kategorie",
                 "labels": "Nastavit štítky",
                 "highlights": "Nastavit highlighty",
-                "highlightAttributes": "Nastavit atributy highlightů",
+                "highlightTier": "Nastavit tier highlightů",
                 "albumMainPhotos": "Nastavit úvodní fotky alb"
             }
         },
@@ -1200,7 +1198,6 @@
             "category": "Kategorie",
             "averageQuality": "Průměrná kvalita",
             "totalScore": "Celkové skóre",
-            "tier": "Tier",
             "highlightsCount": "Počet highlightů"
         },
         "category": {
@@ -1349,57 +1346,15 @@
                 "failed": "Nepodařilo se upravit highlight"
             },
             "update": {
-                "attribute": {
-                    "message": "Zadej nové hodnoty atributů:",
+                "tier": {
+                    "message": "Vyber tier highlightu:",
                     "label": {
-                        "composition": "Kompozice",
-                        "sky": "Obloha",
-                        "shadows": "Stíny",
-                        "circumstances": "Okolnosti",
-                        "atmosphere": "Atmosféra",
-                        "impression": "Osobní dojem",
+                        "tier": "Tier",
                         "date": "Datum pořízení",
                         "focalLength": "Ohnisková vzdálenost"
                     },
-                    "option": {
-                        "composition": {
-                            "bad": "Nedostatečná",
-                            "average": "Průměrná",
-                            "good": "Kvalitní"
-                        },
-                        "sky": {
-                            "terrible": "Jednolitá šedá",
-                            "bad": "Zataženo s výraznou strukturou mraků",
-                            "average": "Oblačná s prosvítajícím sluncem",
-                            "good": "Jasná",
-                            "great": "Fotogenní mraky"
-                        },
-                        "shadows": {
-                            "terrible": "Silné protisvětlo (špatná denní doba)",
-                            "bad": "Ploché (zataženo nebo polední světlo)",
-                            "good": "Mírné (lehké modelování scény)",
-                            "great": "Výrazné (boční světlo, plastika)"
-                        },
-                        "circumstances": {
-                            "terrible": "Výrazně rušivé (lešení, davy, nepořádek)",
-                            "bad": "Rušivé (něco narušuje celkový dojem)",
-                            "good": "Minimálně rušivé (drobná rušení)",
-                            "great": "Bez rušivých prvků (čistá scéna)"
-                        },
-                        "atmosphere": {
-                            "terrible": "Znečištěný nebo zakalený vzduch (opar, smog, inverze)",
-                            "bad": "Mírný opar (snížená čirost, ale přijatelná)",
-                            "good": "Čistý vzduch (dobrá viditelnost, přirozené barvy)",
-                            "great": "Křišťálově čistý vzduch (výjimečně fotogenické podmínky)"
-                        },
-                        "impression": {
-                            "bad": "Nepatří do portfolia (je tu jen z nouze, protože jiná není)",
-                            "average": "Patří do portfolia, ale má své rezervy (šlo by to lépe)",
-                            "good": "Výkladní skříň portfolia, maximum možného"
-                        }
-                    },
-                    "confirmed": "Atributy highlightu byly úspěšně aktualizovány",
-                    "failed": "Nepodařilo se aktualizovat atributy highlightu"
+                    "confirmed": "Tier highlightu byl úspěšně aktualizován",
+                    "failed": "Nepodařilo se aktualizovat tier highlightu"
                 }
             },
             "remove": {

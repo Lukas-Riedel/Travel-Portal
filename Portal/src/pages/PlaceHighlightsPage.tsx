@@ -7,7 +7,7 @@ import HighlightCandidateTileGrid from "../components/HighlightCandidateTileGrid
 import HighlightCarousel from "../components/HighlightCarousel.tsx"
 import { useAuth } from "../contexts/AuthContext.tsx"
 import { usePlace } from "../hooks/usePlace"
-import { type Photo,UserRole } from "../types/CoreSwaggerTypes.ts"
+import { HighlightTier, type Photo,UserRole } from "../types/CoreSwaggerTypes.ts"
 import { InternalCategoryCategory } from "../types/InternalCategoryCategory.ts"
 import { getPlaceCategory } from "../utils/placeUtils.ts"
 import { formatTimestamp, getCurrentTimestamp } from "../utils/timeUtils.ts"
@@ -49,7 +49,7 @@ export default function PlaceHighlightsPage() {
             {currentPhotos && (
                 <HighlightCarousel
                     // TODO: Create a class with the method to obtain the full/thumbnail URL.
-                    highlights={currentPhotos?.map(currentHighlightCandidate => ({ id: currentHighlightCandidate.id, photo: currentHighlightCandidate, url: { full: currentHighlightCandidate.url + "=w1200-h800", thumbnail: currentHighlightCandidate.url + "=w350-h233" }, attributes: {} }))}
+                    highlights={currentPhotos?.map(currentHighlightCandidate => ({ id: currentHighlightCandidate.id, photo: currentHighlightCandidate, url: { full: currentHighlightCandidate.url + "=w1200-h800", thumbnail: currentHighlightCandidate.url + "=w350-h233" }, tier: HighlightTier.S }))}
                     onHighlightCreated={hasRole(UserRole.PlaceHighlightEdit) ? handleHighlightCreated : undefined}
                     onHighlightRemoved={hasRole(UserRole.PlaceHighlightEdit) ? handleHighlightRemoved : undefined} />
             )}

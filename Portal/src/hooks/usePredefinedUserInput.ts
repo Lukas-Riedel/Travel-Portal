@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next"
 
 import { useConfiguration } from "../contexts/ConfigContext.tsx"
 import type { AppConfiguration } from "../types/CoreSwaggerTypes.ts"
-import { type Airline, type Airport, type Album, type Category, CategoryCategory, type CategoryMetadata, type CompositeRegion, type Device, type Document, type Expense, ExpenseCurrency, type Fitness, type Flight, FlightType, type GeographicalRegion, type Highlight, type HighlightAttributes, type Label, type LabelMetadata, type LifestyleEvent, type Note, type Photo, type Place, type Subscription, type Task, TaskPriority, type TimeTrackingEvent, type TimeTrackingEventType, type Trip, type Voucher } from "../types/CoreSwaggerTypes.ts"
+import { type Airline, type Airport, type Album, type Category, CategoryCategory, type CategoryMetadata, type CompositeRegion, type Device, type Document, type Expense, ExpenseCurrency, type Fitness, type Flight, FlightType, type GeographicalRegion, type Highlight, HighlightTier, type Label, type LabelMetadata, type LifestyleEvent, type Note, type Photo, type Place, type Subscription, type Task, TaskPriority, type TimeTrackingEvent, type TimeTrackingEventType, type Trip, type Voucher } from "../types/CoreSwaggerTypes.ts"
 import type { Highlightable } from "../types/Highlightable.ts"
 import type { UsePredefinedUserInputResult } from "../types/UsePredefinedUserInputResult.ts"
 import { formatTimestamp } from "../utils/timeUtils.ts"
@@ -891,95 +891,38 @@ export const usePredefinedUserInput = (): UsePredefinedUserInputResult => {
                 t("photo.prompt.upload.failed")
             )
 
-    const showUpdateHighlightAttributesToast = (updateHighlightAttributes: (composition: number | null, sky: number | null, shadows: number | null, circumstances: number | null, atmosphere: number | null, impression: number | null) => Promise<Highlight>, highlightAttributes?: HighlightAttributes, timestamp?: number, focalLength?: number) =>
+    const showUpdateHighlightTierToast = (updateHighlightTier: (tier: HighlightTier) => Promise<Highlight>, highlightTier?: HighlightTier, timestamp?: number, focalLength?: number) =>
         showFormToast(
-            t("highlight.prompt.update.attribute.message"),
+            t("highlight.prompt.update.tier.message"),
             [
                 {
                     type: "select",
-                    label: t("highlight.prompt.update.attribute.label.composition"),
-                    defaultValue: highlightAttributes?.composition,
+                    label: t("highlight.prompt.update.tier.label.tier"),
+                    defaultValue: highlightTier,
                     required: true,
-                    options: configuration?.highlight?.attribute?.composition?.map(({ id, value }) => ({
-                        id: value,
-                        name: t(`highlight.prompt.update.attribute.option.composition.${id}`)
-                    }))
-                },
-                {
-                    type: "select",
-                    label: t("highlight.prompt.update.attribute.label.sky"),
-                    defaultValue: highlightAttributes?.sky,
-                    required: false,
-                    options: configuration?.highlight?.attribute?.sky?.map(({ id, value }) => ({
-                        id: value,
-                        name: t(`highlight.prompt.update.attribute.option.sky.${id}`)
-                    }))
-                },
-                {
-                    type: "select",
-                    label: t("highlight.prompt.update.attribute.label.shadows"),
-                    defaultValue: highlightAttributes?.shadows,
-                    required: false,
-                    options: configuration?.highlight?.attribute?.shadows?.map(({ id, value }) => ({
-                        id: value,
-                        name: t(`highlight.prompt.update.attribute.option.shadows.${id}`)
-                    }))
-                },
-                {
-                    type: "select",
-                    label: t("highlight.prompt.update.attribute.label.circumstances"),
-                    defaultValue: highlightAttributes?.circumstances,
-                    required: true,
-                    options: configuration?.highlight?.attribute?.circumstances?.map(({ id, value }) => ({
-                        id: value,
-                        name: t(`highlight.prompt.update.attribute.option.circumstances.${id}`)
-                    }))
-                },
-                {
-                    type: "select",
-                    label: t("highlight.prompt.update.attribute.label.atmosphere"),
-                    defaultValue: highlightAttributes?.atmosphere,
-                    required: true,
-                    options: configuration?.highlight?.attribute?.atmosphere?.map(({ id, value }) => ({
-                        id: value,
-                        name: t(`highlight.prompt.update.attribute.option.atmosphere.${id}`)
-                    }))
-                },
-                {
-                    type: "select",
-                    label: t("highlight.prompt.update.attribute.label.impression"),
-                    defaultValue: highlightAttributes?.impression,
-                    required: true,
-                    options: configuration?.highlight?.attribute?.impression?.map(({ id, value }) => ({
-                        id: value,
-                        name: t(`highlight.prompt.update.attribute.option.impression.${id}`)
+                    options: Object.values(HighlightTier).map(tier => ({
+                        id: tier,
+                        name: tier
                     }))
                 },
                 timestamp ? {
                     type: "text",
-                    label: t("highlight.prompt.update.attribute.label.date"),
+                    label: t("highlight.prompt.update.tier.label.date"),
                     required: false,
                     disabled: true,
                     defaultValue: formatTimestamp(timestamp, t("general.format.date.year.included")),
                 } : undefined,
                 focalLength ? {
                     type: "text",
-                    label: t("highlight.prompt.update.attribute.label.focalLength"),
+                    label: t("highlight.prompt.update.tier.label.focalLength"),
                     required: false,
                     disabled: true,
                     defaultValue: formatMillimeters(focalLength)
                 } : undefined
             ],
-            (composition: string | undefined, sky: string | undefined, shadows: string | undefined, circumstantes: string | undefined, atmosphere: string | undefined, impression: string | undefined) => updateHighlightAttributes(
-                composition !== "" ? Number(composition) : null,
-                sky !== "" ? Number(sky) : null,
-                shadows !== "" ? Number(shadows) : null,
-                circumstantes !== "" ? Number(circumstantes) : null,
-                atmosphere !== "" ? Number(atmosphere) : null,
-                impression !== "" ? Number(impression) : null
-            ),
-            t("highlight.prompt.update.attribute.confirmed"),
-            t("highlight.prompt.update.attribute.failed")
+            (tier: string | undefined) => updateHighlightTier(tier as HighlightTier),
+            t("highlight.prompt.update.tier.confirmed"),
+            t("highlight.prompt.update.tier.failed")
         )
 
     const showOverwriteGeographicalRegionToast = (region: GeographicalRegion, overwriteGeographicalRegion: (radius: number, geoJson: GeoJSON) => Promise<GeographicalRegion>) =>
@@ -1584,7 +1527,7 @@ export const usePredefinedUserInput = (): UsePredefinedUserInputResult => {
         showSubtractVoucherValueToast,
         showOverwriteCompositeRegionToast,
         showOverwriteGeographicalRegionToast,
-        showUpdateHighlightAttributesToast,
+        showUpdateHighlightTierToast,
         showUploadPhotosToast,
         showSelectHighlightsToast,
         showAssignCategoryToast,

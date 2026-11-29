@@ -83,7 +83,7 @@ export default function CategoryCard({ category, places, onCurrentLocationChange
                                 to={place}
                                 className="ml-2 text-indigo-600 link-hover hover:text-indigo-300">
                                 {getEntityPrettyName(place.name)}
-                                {(place?.quality?.rating ?? 0) > 0 ? ` (${Math.round(place.quality?.rating ?? 0)} %)` : ""}
+                                {(place?.quality ?? 0) > 0 ? ` (${Math.round(place.quality ?? 0)} %)` : ""}
                             </AppLink>
                             {onPlaceRemoved && (
                                 <button

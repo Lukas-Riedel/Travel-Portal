@@ -1,4 +1,4 @@
-import type { Category, CategoryCategory, CategoryMetadata, Highlight } from "./CoreSwaggerTypes.ts"
+import type { Category, CategoryCategory, CategoryMetadata, Highlight, HighlightTier } from "./CoreSwaggerTypes.ts"
 
 export interface UseCategoryResult {
     category: Category | null
@@ -8,7 +8,7 @@ export interface UseCategoryResult {
     createCategoryHighlight: (photoId: string) => Promise<Highlight>
     removeCategoryHighlight: (highlightId: string) => Promise<void>
     updateCategoryMainHighlight: (highlightId: string) => Promise<Category>
-    updateCategoryHighlightQualityAttributes: (highlightId: string, composition: number | null, sky: number | null, shadows: number | null, circumstances: number | null, atmosphere: number | null, impression: number | null) => Promise<Highlight>
+    updateCategoryHighlightTier: (highlightId: string, tier: HighlightTier) => Promise<Highlight>
     removeCategory: () => Promise<void>
     refreshCategoryHighlights: (count: number) => Promise<Highlight[]>
 }

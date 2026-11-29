@@ -6,9 +6,10 @@ removePlaceHighlight,
 removePlaceLabel,
 removePlaceNote,
 removeRegularPlace,
-updateHighlightQualityAttributes,     updatePlaceAlbumsReviewed,
+updateHighlightTier,     updatePlaceAlbumsReviewed,
     updatePlaceCountry,
     updatePlaceExcerpt, updatePlaceLocation,     updatePlaceMainHighlight, updatePlaceName,     updatePlaceNoteContent} from "../clients/coreClient.ts"
+import type { HighlightTier } from "../types/CoreSwaggerTypes.ts"
 import type { UsePlaceResult } from "../types/UsePlaceResult.ts"
 import { useAlbumsBeingUploaded } from "./useAlbumsBeingUploaded.ts"
 import { useQuery } from "./useQuery.ts"
@@ -40,8 +41,8 @@ export const usePlace = (placeId?: string, nearbyPlaces?: number): UsePlaceResul
         createPlaceHighlight: (photoId: string) => createPlaceHighlight(placeId!, photoId).then(refetchResponse),
         removePlaceHighlight: (highlightId: string) => removePlaceHighlight(placeId!, highlightId).then(refetchResponse),
         updatePlaceMainHighlight: (highlightId: string) => updatePlaceMainHighlight(placeId!, highlightId).then(refetchResponse),
-        updatePlaceHighlightQualityAttributes: (highlightId: string, composition: number | null, sky: number | null, shadows: number | null, circumstances: number | null, atmosphere: number | null, impression: number | null) =>
-            updateHighlightQualityAttributes(highlightId, composition, sky, shadows, circumstances, atmosphere, impression).then(refetchResponse),
+        updatePlaceHighlightTier: (highlightId: string, tier: HighlightTier) =>
+            updateHighlightTier(highlightId, tier).then(refetchResponse),
         createPlaceLabel: (name: string) => createPlaceLabel(placeId!, name).then(refetchResponse),
         removePlaceLabel: (labelId: string) => removePlaceLabel(placeId!, labelId).then(refetchResponse),
         updatePlaceExcerpt: (excerpt: string) => updatePlaceExcerpt(placeId!, excerpt).then(refetchResponse),

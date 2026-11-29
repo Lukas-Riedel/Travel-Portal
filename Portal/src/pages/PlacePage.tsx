@@ -32,7 +32,7 @@ export default function PlacePage() {
     const { formatMeters } = useFormatters()
     const { place, updatePlaceName, updatePlaceAddress, removePlaceHighlight, updatePlaceAlbumsReviewed,
         updatePlaceMainHighlight, createPlaceLabel, removePlaceLabel, updatePlaceExcerpt, updatePlaceNoteContent,
-        refreshPlaceExcerpt, updatePlaceLocation, refreshPlaceAlbum, updatePlaceHighlightQualityAttributes,
+        refreshPlaceExcerpt, updatePlaceLocation, refreshPlaceAlbum, updatePlaceHighlightTier,
         createPlaceNote, removePlaceNote, refreshPlaceHighlights, removePlace } = usePlace(placeId, NEARBY_PLACES_COUNT)
 
     const doRemovePlace = () => removeCandidatePlace(placeId!).catch(() => removePlace())
@@ -40,8 +40,7 @@ export default function PlacePage() {
     const mostSpecificCategory = place && getPlaceCategory(place, InternalCategoryCategory.MostSpecificWithMetadata)
 
     const attributes: Record<string, string | number | undefined> = {
-        [t("place.attribute.quality")]: place?.quality?.rating ? `${Math.round(place.quality.rating)}%` : undefined,
-        [t("place.attribute.tier")]: place?.quality?.tier,
+        [t("place.attribute.quality")]: place?.quality ? `${Math.round(place.quality)}%` : undefined,
         [t("place.attribute.score")]: place?.score ? place.score : undefined,
         [t("place.attribute.highlightsCount")]: place?.highlights?.length,
         [t("place.attribute.elevation")]: place?.elevation && formatMeters(place.elevation)
@@ -71,7 +70,7 @@ export default function PlacePage() {
                 onPhotoCorrected={hasRole(UserRole.PlaceAlbumEdit) ? handlePhotoCorrected : undefined}
                 onHighlightRemoved={hasRole(UserRole.PlaceHighlightEdit) ? removePlaceHighlight : undefined}
                 onMainHighlightUpdated={hasRole(UserRole.PlaceEdit) ? updatePlaceMainHighlight : undefined}
-                onHighlightQualityAttributesUpdated={hasRole(UserRole.HighlightEdit) ? updatePlaceHighlightQualityAttributes : undefined} />
+                onHighlightTierUpdated={hasRole(UserRole.HighlightEdit) ? updatePlaceHighlightTier : undefined} />
             <CategoryBar categories={place ? (place.categories ?? []) : null} />
             <LabelBar
                 labels={place ? (place.labels ?? []) : null}

@@ -13,7 +13,7 @@ import Slider from "../components/Slider.tsx"
 import { useOnlineAgents } from "../hooks/useOnlineAgents.ts"
 import { usePredefinedUserInput } from "../hooks/usePredefinedUserInput.ts"
 import { useRegularPlaces } from "../hooks/useRegularPlaces"
-import type { Highlight, Photo, Place } from "../types/CoreSwaggerTypes.ts"
+import type { Highlight, HighlightTier, Photo, Place } from "../types/CoreSwaggerTypes.ts"
 import { PlaceIncludedEntity } from "../types/CoreSwaggerTypes.ts"
 import type { Highlightable } from "../types/Highlightable.ts"
 import { getOnlyElement } from "../utils/collectionUtils.ts"
@@ -36,17 +36,17 @@ interface HighlightCarouselProps {
     onPhotoCorrected?: (placeId: string, albumId: string, fileName: string, base64Data: string, photoId: string) => Promise<Photo>
     onHighlightRemoved?: (highlightId: string) => Promise<void>
     onMainHighlightUpdated?: (highlightId: string) => Promise<Highlightable>
-    onHighlightQualityAttributesUpdated?: (highlightId: string, composition: number | null, sky: number | null, shadows: number | null, circumstances: number | null, atmosphere: number | null, impression: number | null) => Promise<Highlight>
+    onHighlightTierUpdated?: (highlightId: string, tier: HighlightTier) => Promise<Highlight>
     onHighlightCreated?: (photoId: string) => Promise<Highlight>
 }
 
-export default function HighlightCarousel({ highlights, place, onPhotoReplaced, onPhotoCorrected, onHighlightRemoved, onMainHighlightUpdated, onHighlightQualityAttributesUpdated, onHighlightCreated }: HighlightCarouselProps) {
+export default function HighlightCarousel({ highlights, place, onPhotoReplaced, onPhotoCorrected, onHighlightRemoved, onMainHighlightUpdated, onHighlightTierUpdated, onHighlightCreated }: HighlightCarouselProps) {
     const { t } = useTranslation()
 
     const onlineAgents = useOnlineAgents()
-    const { showCreateHighlightToast, showUpdateHighlightToast, showRemoveHighlightToast, showUpdateMainHighlightToast, showReplacePhotoToast, showUpdateHighlightAttributesToast } = usePredefinedUserInput()
+    const { showCreateHighlightToast, showUpdateHighlightToast, showRemoveHighlightToast, showUpdateMainHighlightToast, showReplacePhotoToast, showUpdateHighlightTierToast } = usePredefinedUserInput()
 
-    const slideshowAutostartEnabled = !(onPhotoReplaced || onPhotoCorrected || onHighlightRemoved || onMainHighlightUpdated || onHighlightQualityAttributesUpdated)
+    const slideshowAutostartEnabled = !(onPhotoReplaced || onPhotoCorrected || onHighlightRemoved || onMainHighlightUpdated || onHighlightTierUpdated)
 
     const [shuffledHighlights, setShuffledHighlights] = useState<Highlight[]>([])
     const [currentHighlightIndex, setCurrentHighlightIndex] = useState(0)
@@ -151,29 +151,28 @@ export default function HighlightCarousel({ highlights, place, onPhotoReplaced, 
 
     const handleHighlightRemoved = () => {
         const highlight = shuffledHighlights[currentHighlightIndex]
-        if (!highlight || !onHighlightRemoved) return
-
-        showRemoveHighlightToast(() => onHighlightRemoved(highlight.id).then(() => {
-            const newHighlights = [...shuffledHighlights]
-            newHighlights.splice(currentHighlightIndex, 1)
-            setShuffledHighlights(newHighlights)
-            setCurrentHighlightIndex(previous => Math.max(0, Math.min(previous, newHighlights.length - 1)))
-        }))
+        if (highlight && onHighlightRemoved) {
+            showRemoveHighlightToast(() => onHighlightRemoved(highlight.id).then(() => {
+                const newHighlights = [...shuffledHighlights]
+                newHighlights.splice(currentHighlightIndex, 1)
+                setShuffledHighlights(newHighlights)
+                setCurrentHighlightIndex(previous => Math.max(0, Math.min(previous, newHighlights.length - 1)))
+            }))
+        }
     }
 
     const handleMainHighlightUpdated = () => {
         const highlight = shuffledHighlights[currentHighlightIndex]
-        if (!highlight || !onMainHighlightUpdated) return
-
-        showUpdateMainHighlightToast(() => onMainHighlightUpdated(highlight.id))
+        if (highlight && onMainHighlightUpdated) {
+            showUpdateMainHighlightToast(() => onMainHighlightUpdated(highlight.id))
+        }
     }
 
-    const handleHighlightQualityAttributesUpdated = () => {
+    const handleHighlightTierUpdated = () => {
         const highlight = shuffledHighlights[currentHighlightIndex]
-        if (!highlight || !onHighlightQualityAttributesUpdated) return
-
-        showUpdateHighlightAttributesToast((composition, sky, shadows, circumstances, atmosphere, impression) => onHighlightQualityAttributesUpdated(highlight.id, composition,
-            sky, shadows, circumstances, atmosphere, impression), highlight.attributes, highlight.photo.timestamp, highlight.photo.focalLength)
+        if (highlight && onHighlightTierUpdated) {
+            showUpdateHighlightTierToast(tier => onHighlightTierUpdated(highlight.id, tier), highlight.tier, highlight.photo.timestamp, highlight.photo.focalLength)
+        }
     }
 
     if (shuffledHighlights.length === 0) {
@@ -290,9 +289,9 @@ export default function HighlightCarousel({ highlights, place, onPhotoReplaced, 
                         <Edit2 size={16} />
                     </button>
                 )}
-                {onHighlightQualityAttributesUpdated && (
+                {onHighlightTierUpdated && (
                     <button
-                        onClick={handleHighlightQualityAttributesUpdated}
+                        onClick={handleHighlightTierUpdated}
                         className="btn-chip">
                         <SlidersVertical size={16} />
                     </button>

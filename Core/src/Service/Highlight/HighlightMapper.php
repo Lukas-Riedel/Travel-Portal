@@ -146,22 +146,14 @@
                 ->getFirstColumn("photo_id");
         }
 
-        public function insertHighlightId(string $photoId, HighlightAttributes $highlightAttributes) : bool {    
+        public function insertHighlightId(string $photoId) : bool {
             $sql = <<<'SQL'
                 INSERT INTO highlight_identifier (
                     photo_id,
-                    composition,
-                    sky,
-                    shadows,
-                    circumstances,
-                    atmosphere,
-                    impression
+                    tier,
+                    reviewed
                 )
                 VALUES (
-                    ?,
-                    ?,
-                    ?,
-                    ?,
                     ?,
                     ?,
                     ?
@@ -171,9 +163,7 @@
 
             return $this->databaseClient
                 ->statementBuilder($sql)
-                ->withParameters($photoId, $highlightAttributes->getComposition(), $highlightAttributes->getSky(),
-                    $highlightAttributes->getShadows(), $highlightAttributes->getCircumstances(),
-                    $highlightAttributes->getAtmosphere(), $highlightAttributes->getImpression())
+                ->withParameters($photoId, HighlightTier::S->toNumber(), time())
                 ->execute() === 1;
         }
 
@@ -208,166 +198,18 @@
                 ->execute() === 1;
         }
 
-        public function updateHighlightComposition(string $highlightId, ?int $composition) : bool {
+        public function updateHighlightTier(string $highlightId, HighlightTier $tier) : bool {
             $sql = <<<'SQL'
                 UPDATE highlight_identifier
-                SET composition = ?
+                SET tier = ?,
+                    reviewed = ?
                 WHERE id = ?
             SQL;
 
             return $this->databaseClient
                 ->statementBuilder($sql)
-                ->withParameters($composition, $highlightId)
+                ->withParameters($tier->toNumber(), time(), $highlightId)
                 ->execute() === 1;
-        }
-
-        public function updateHighlightSky(string $highlightId, ?int $sky) : bool {
-            $sql = <<<'SQL'
-                UPDATE highlight_identifier
-                SET sky = ?
-                WHERE id = ?
-            SQL;
-
-            return $this->databaseClient
-                ->statementBuilder($sql)
-                ->withParameters($sky, $highlightId)
-                ->execute() === 1;
-        }
-
-        public function updateHighlightShadows(string $highlightId, ?int $shadows) : bool {
-            $sql = <<<'SQL'
-                UPDATE highlight_identifier
-                SET shadows = ?
-                WHERE id = ?
-            SQL;
-
-            return $this->databaseClient
-                ->statementBuilder($sql)
-                ->withParameters($shadows, $highlightId)
-                ->execute() === 1;
-        }
-
-        public function updateHighlightCircumstances(string $highlightId, ?int $circumstances) : bool {
-            $sql = <<<'SQL'
-                UPDATE highlight_identifier
-                SET circumstances = ?
-                WHERE id = ?
-            SQL;
-
-            return $this->databaseClient
-                ->statementBuilder($sql)
-                ->withParameters($circumstances, $highlightId)
-                ->execute() === 1;
-        }
-
-        public function updateHighlightAtmosphere(string $highlightId, ?int $atmosphere) : bool {
-            $sql = <<<'SQL'
-                UPDATE highlight_identifier
-                SET atmosphere = ?
-                WHERE id = ?
-            SQL;
-
-            return $this->databaseClient
-                ->statementBuilder($sql)
-                ->withParameters($atmosphere, $highlightId)
-                ->execute() === 1;
-        }
-
-        public function updateHighlightImpression(string $highlightId, ?int $impression) : bool {
-            $sql = <<<'SQL'
-                UPDATE highlight_identifier
-                SET impression = ?
-                WHERE id = ?
-            SQL;
-
-            return $this->databaseClient
-                ->statementBuilder($sql)
-                ->withParameters($impression, $highlightId)
-                ->execute() === 1;
-        }
-
-        public function updateHighlightsComposition(int $oldComposition, ?int $newComposition) : array {
-            $sql = <<<'SQL'
-                UPDATE highlight_identifier
-                SET composition = ?
-                WHERE composition = ?
-                RETURNING id
-            SQL;
-
-            return $this->databaseClient
-                ->statementBuilder($sql)
-                ->withParameters($newComposition, $oldComposition)
-                ->getResultSetForColumn("id");
-        }
-
-        public function updateHighlightsSky(int $oldSky, ?int $newSky) : array {
-            $sql = <<<'SQL'
-                UPDATE highlight_identifier
-                SET sky = ?
-                WHERE sky = ?
-                RETURNING id
-            SQL;
-
-            return $this->databaseClient
-                ->statementBuilder($sql)
-                ->withParameters($newSky, $oldSky)
-                ->getResultSetForColumn("id");
-        }
-
-        public function updateHighlightsShadows(int $oldShadows, ?int $newShadows) : array {
-            $sql = <<<'SQL'
-                UPDATE highlight_identifier
-                SET shadows = ?
-                WHERE shadows = ?
-                RETURNING id
-            SQL;
-
-            return $this->databaseClient
-                ->statementBuilder($sql)
-                ->withParameters($newShadows, $oldShadows)
-                ->getResultSetForColumn("id");
-        }
-
-        public function updateHighlightsCircumstances(int $oldCircumstances, ?int $newCircumstances) : array {
-            $sql = <<<'SQL'
-                UPDATE highlight_identifier
-                SET circumstances = ?
-                WHERE circumstances = ?
-                RETURNING id
-            SQL;
-
-            return $this->databaseClient
-                ->statementBuilder($sql)
-                ->withParameters($newCircumstances, $oldCircumstances)
-                ->getResultSetForColumn("id");
-        }
-
-        public function updateHighlightsAtmosphere(int $oldAtmosphere, ?int $newAtmosphere) : array {
-            $sql = <<<'SQL'
-                UPDATE highlight_identifier
-                SET atmosphere = ?
-                WHERE atmosphere = ?
-                RETURNING id
-            SQL;
-
-            return $this->databaseClient
-                ->statementBuilder($sql)
-                ->withParameters($newAtmosphere, $oldAtmosphere)
-                ->getResultSetForColumn("id");
-        }
-
-        public function updateHighlightsImpression(int $oldImpression, ?int $newImpression) : array {
-            $sql = <<<'SQL'
-                UPDATE highlight_identifier
-                SET impression = ?
-                WHERE impression = ?
-                RETURNING id
-            SQL;
-
-            return $this->databaseClient
-                ->statementBuilder($sql)
-                ->withParameters($newImpression, $oldImpression)
-                ->getResultSetForColumn("id");
         }
 
         public function deleteHighlight(HighlightType $highlightType, string $entityId, string $highlightId) : int {
@@ -417,8 +259,7 @@
                 $photo = $photos[$highlightRow["photo_id"]] ?? null;
                 $highlights[] = new Highlight($highlightRow["id"], $highlightRow["thumbnail_url"], $highlightRow["full_url"], $highlightRow["photo_id"],
                     $photo?->getPermalink(), $photo?->getCamera(), $photo?->getFocalLength(), $photo?->getAperture(), $photo?->getShutterSpeed(), $photo?->getIso(),
-                    $highlightRow["composition"], $highlightRow["sky"], $highlightRow["shadows"], $highlightRow["circumstances"],
-                    $highlightRow["atmosphere"], $highlightRow["impression"], $photo?->getTimestamp());
+                    HighlightTier::fromNumber(intval($highlightRow["tier"])), $photo?->getTimestamp());
             }
 
             return $highlights;
@@ -428,14 +269,12 @@
             $photo = $this->photoService->getPhoto($highlightRow["photo_id"]);
             if ($photo === null) {
                 return new Highlight($highlightRow["id"], $highlightRow["thumbnail_url"], $highlightRow["full_url"], $highlightRow["photo_id"],
-                    null, null, null, null, null, null, $highlightRow["composition"], $highlightRow["sky"],
-                    $highlightRow["shadows"], $highlightRow["circumstances"], $highlightRow["atmosphere"], $highlightRow["impression"], null);
+                    null, null, null, null, null, null, HighlightTier::fromNumber(intval($highlightRow["tier"])), null);
             }
             else {
                 return new Highlight($highlightRow["id"], $highlightRow["thumbnail_url"], $highlightRow["full_url"], $highlightRow["photo_id"],
                     $photo->getPermalink(), $photo->getCamera(), $photo->getFocalLength(), $photo->getAperture(), $photo->getShutterSpeed(), $photo->getIso(),
-                    $highlightRow["composition"], $highlightRow["sky"], $highlightRow["shadows"], $highlightRow["circumstances"],
-                    $highlightRow["atmosphere"], $highlightRow["impression"], $photo->getTimestamp());
+                    HighlightTier::fromNumber(intval($highlightRow["tier"])), $photo->getTimestamp());
             }
         }
     }

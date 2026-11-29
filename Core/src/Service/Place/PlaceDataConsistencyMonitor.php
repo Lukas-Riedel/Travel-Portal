@@ -25,7 +25,7 @@
         public function fetchDataConsistencyIssues() : array {
             $dataConsistencyIssues = array();
 
-            $relevantPlaces = $this->placeService->getRegularPlaces(null, null, null, null, null, null, null, null,
+            $relevantPlaces = $this->placeService->getRegularPlaces(null, null, null, null, null, null, null,
                 null, time(), null, null, array(PlaceIncludedEntity::Categories->value), PlaceSortingStrategy::OldestAscending);
 
             $placesWithoutAdministrativeCategory = array_filter($relevantPlaces, fn($place) => $place->getName() !== $place->getCountry()
@@ -35,7 +35,7 @@
                     $placeWithoutAdministrativeCategory->getPlaceIdentifier(), time());
             }
             
-            $relevantPlaces = $this->placeService->getRegularPlaces(null, null, null, null, null, null, null, null,
+            $relevantPlaces = $this->placeService->getRegularPlaces(null, null, null, null, null, null, null,
                 null, time(), null, null, array(PlaceIncludedEntity::Dates->value), PlaceSortingStrategy::OldestAscending);
 
             $placesWithDatesWithoutTime = array_map(fn($place) => $place->withUpdatedDates(array_filter($place->getDates(), 
@@ -66,7 +66,7 @@
                 }
             }
                         
-            $relevantPlaces = array_merge($this->placeService->getRegularPlaces(null, null, null, null, null, null, null, null,
+            $relevantPlaces = array_merge($this->placeService->getRegularPlaces(null, null, null, null, null, null, null,
                 null, null, null, null, array(PlaceIncludedEntity::Dates->value), PlaceSortingStrategy::OldestAscending),
                 $this->placeService->getCandidatePlaces(null, null, null, null, array(PlaceIncludedEntity::Dates->value)));
 

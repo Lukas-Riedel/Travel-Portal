@@ -1,4 +1,4 @@
-import type { Expense, ExpenseCurrency, ExpenseType, Highlight, Note, Task, TaskPriority, Trip } from "./CoreSwaggerTypes.ts"
+import type { Expense, ExpenseCurrency, ExpenseType, Highlight, HighlightTier, Note, Task, TaskPriority, Trip } from "./CoreSwaggerTypes.ts"
 
 export interface UseTripResult {
     trip: Trip | null,
@@ -9,7 +9,7 @@ export interface UseTripResult {
     createTripHighlight: (photoId: string) => Promise<Highlight>
     removeTripHighlight: (highlightId: string) => Promise<void>
     updateTripMainHighlight: (highlightId: string) => Promise<Trip>
-    updateTripHighlightQualityAttributes: (highlightId: string, composition: number | null, sky: number | null, shadows: number | null, circumstances: number | null, atmosphere: number | null, impression: number | null) => Promise<Highlight>
+    updateTripHighlightTier: (highlightId: string, tier: HighlightTier) => Promise<Highlight>
     createTripExpense: (type: ExpenseType, description: string, value: number, currency: ExpenseCurrency, subscriptionId?: string) => Promise<Expense>
     removeTripExpense: (expenseId: string) => Promise<void>
     updateTripExpenseDescription: (expenseId: string, description: string) => Promise<Expense>

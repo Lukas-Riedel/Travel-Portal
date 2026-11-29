@@ -121,7 +121,7 @@
                 return;
             }
 
-            $places = $this->placeService->getRegularPlaces(null, $labelId, null, null, null, null, null, null,
+            $places = $this->placeService->getRegularPlaces(null, $labelId, null, null, null, null, null,
                 null, time(), null, null, array(), PlaceSortingStrategy::ScoreDescending);
             // TODO: Do not harcode the language here. The value depends on language that the label name is written in.
             $translatedLabelName = $this->translationClient->translate($label->getName(), "cs", self::KEYWORD_LANGUAGE);
@@ -190,7 +190,7 @@
         }
 
         public function assignPlacesToLabel(Label $label) : void {
-            $places = array_merge($this->placeService->getRegularPlaces(null, null, null, null, null, null, null, null, null, time(), null, null, array(PlaceIncludedEntity::Categories->value), PlaceSortingStrategy::OldestAscending), $this->placeService->getCandidatePlaces(null, null, null, null, array(PlaceIncludedEntity::Categories->value)));
+            $places = array_merge($this->placeService->getRegularPlaces(null, null, null, null, null, null, null, null, time(), null, null, array(PlaceIncludedEntity::Categories->value), PlaceSortingStrategy::OldestAscending), $this->placeService->getCandidatePlaces(null, null, null, null, array(PlaceIncludedEntity::Categories->value)));
 
             foreach (array_chunk($places, self::AUTO_ASSIGNMENT_BATCH_SIZE) as $places) {
                 $placesList = implode(", ", array_map(fn($i, $place) => ($i + 1) . ". " . $place->getName() . ", " . ($this->getPlaceRegion($place) ?? "UNKNOWN") . ", " . ($place->getCountry() ?? "UNKNOWN") . " (placeId: " . $place->getId() . ")", array_keys($places), $places));

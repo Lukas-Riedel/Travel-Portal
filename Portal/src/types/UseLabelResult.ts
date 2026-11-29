@@ -1,4 +1,4 @@
-import type { Highlight, Label, LabelMetadata } from "./CoreSwaggerTypes.ts"
+import type { Highlight, HighlightTier, Label, LabelMetadata } from "./CoreSwaggerTypes.ts"
 
 export interface UseLabelResult {
     label: Label | null
@@ -8,6 +8,6 @@ export interface UseLabelResult {
     updateLabelMainHighlight: (highlightId: string) => Promise<Label>
     createLabelHighlight: (photoId: string) => Promise<Highlight>
     removeLabelHighlight: (highlightId: string) => Promise<void>
-    updateLabelHighlightQualityAttributes: (highlightId: string, composition: number | null, sky: number | null, shadows: number | null, circumstances: number | null, atmosphere: number | null, impression: number | null) => Promise<Highlight>
+    updateLabelHighlightTier: (highlightId: string, tier: HighlightTier) => Promise<Highlight>
     refreshLabelHighlights: (count: number) => Promise<Highlight[]>
 }

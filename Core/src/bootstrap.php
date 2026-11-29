@@ -181,7 +181,7 @@
     $carRentalService = new CarRentalService($databaseClient, $calendarClient, $googleClient, $eventPublisher);
     $photoService = new PhotoService($databaseClient, $embeddingClient, $googleClient, $eventPublisher, $cloudStorageClient, $distributedCacheClient, $extendedHttpClient, getenv("CORE_BASE_URL"), getenv("ALBUM_THUMBNAIL_BUCKET"),
         getenv("PHOTO_THUMBNAIL_WIDTH"), getenv("PHOTO_THUMBNAIL_HEIGHT"), getenv("PHOTO_EMBEDDING_WIDTH"), getenv("PHOTO_EMBEDDING_HEIGHT"), getenv("INDOOR_PHOTO_ISO_THRESHOLD"));
-    $highlightService = new HighlightService($databaseClient, $photoService, $embeddingClient, $configurationService, $eventPublisher, $cloudStorageClient, $extendedHttpClient, $logger);
+    $highlightService = new HighlightService($databaseClient, $photoService, $eventPublisher, $cloudStorageClient, $extendedHttpClient, $logger);
     $categoryService = new CategoryService($databaseClient, $configurationService, $highlightService, $indexService, $statisticsService, $memoryCacheClient, $cachingGenerativeContentClient, $eventPublisher, $logger);
     $expenseService = new ExpenseService($databaseClient, $configurationService, $eventPublisher, $exchangeRateClient, $distributedCacheClient, $encryptionClient);
     $fitnessService = new FitnessService($databaseClient, $eventPublisher, $logger, getenv("ALLOW_FITNESS_OVERWRITE_THRESHOLD_COEFFICIENT"),
@@ -274,9 +274,9 @@
         new LifestyleServiceListener($lifestyleService, $configurationService, $eventPublisher, $scheduler, $logger, getenv("LIFESTYLE_RETENTION_DAYS")),
         new FlightServiceListener($flightService, $deviceService, $tripService, $calendarClient, $eventPublisher, $scheduler, $logger),
         new ForecastServiceListener($forecastService, $placeService, $eventPublisher, $scheduler, getenv("ACTUAL_WEATHER_FORECAST_DAYS_TO_CACHE")),
-        new HighlightServiceListener($highlightService, $configurationService, $eventPublisher, $scheduler),
+        new HighlightServiceListener($highlightService, $eventPublisher, $scheduler),
         new PhotoServiceListener($photoService, $distributedCacheClient, $eventPublisher, $scheduler),
-        new PlaceServiceListener($placeService, $tripService, $categoryService, $photoService, $calendarClient, $eventPublisher, getenv("HIGHLIGHT_SCORE_MULTIPLIER"), getenv("PHOTO_SCORE_MULTIPLIER"), getenv("MAIN_HIGHLIGHT_QUALITY_MULTIPLIER"), getenv("INDOOR_PHOTO_RATIO"), getenv("LOW_IMPRESSION_QUALITY_THRESHOLD"), getenv("LOW_COMPOSITION_QUALITY_THRESHOLD"), getenv("LOW_SHADOWS_QUALITY_THRESHOLD"), getenv("LOW_SKY_QUALITY_THRESHOLD")),
+        new PlaceServiceListener($placeService, $tripService, $categoryService, $photoService, $calendarClient, $eventPublisher, getenv("HIGHLIGHT_SCORE_MULTIPLIER"), getenv("PHOTO_SCORE_MULTIPLIER"), getenv("MAIN_HIGHLIGHT_QUALITY_MULTIPLIER"), getenv("INDOOR_PHOTO_RATIO")),
         new StatisticsServiceListener($statisticsService, $placeService, $tripService, $categoryService, $flightService, $eventPublisher, $scheduler),
         new CarRentalServiceListener($carRentalService, $tripService, $calendarClient),
         new StayServiceListener($stayService, $tripService, $calendarClient),

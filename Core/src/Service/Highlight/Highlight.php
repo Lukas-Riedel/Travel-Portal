@@ -8,7 +8,7 @@
         schema: "Highlight",
         type: "object",
         description: "A class representing a highlight",
-        required: ["id", "url", "photo", "attributes"],
+        required: ["id", "url", "photo", "tier"],
         properties: [
             new OA\Property(
                 property: "id",
@@ -27,9 +27,9 @@
                 ref: "#/components/schemas/Photo"
             ),
             new OA\Property(
-                property: "attributes",
-                description: "The quality attributes of the highlight",
-                ref: "#/components/schemas/HighlightAttributes"
+                property: "tier",
+                description: "The quality tier of the highlight",
+                ref: "#/components/schemas/HighlightTier"
             )
         ]
     )]
@@ -38,16 +38,15 @@
         private readonly string $id;
         private readonly HighlightUrl $url;
         private readonly Photo $photo;
-        private readonly HighlightAttributes $attributes;
+        private readonly HighlightTier $tier;
 
         public function __construct(string $id, ?string $thumbnailUrl, ?string $fullUrl, string $photoId, ?string $photoPermalink,
-            ?string $camera, ?float $focalLength, ?float $aperture, ?float $shutterSpeed, ?int $iso, ?int $composition, ?int $sky,
-            ?int $shadows, ?int $circumstances, ?int $atmosphere, ?int $impression, ?int $timestamp) {
+            ?string $camera, ?float $focalLength, ?float $aperture, ?float $shutterSpeed, ?int $iso, HighlightTier $tier, ?int $timestamp) {
             $this->id = $id;
             $this->url = new HighlightUrl($thumbnailUrl, $fullUrl);
             $this->photo = new Photo($photoId, fn() => $fullUrl, $photoPermalink === null ? $fullUrl : $photoPermalink, $camera,
                 $focalLength, $aperture, $shutterSpeed, $iso, $timestamp);
-            $this->attributes = new HighlightAttributes($composition, $sky, $shadows, $circumstances, $atmosphere, $impression);
+            $this->tier = $tier;
         }
 
         public function getId() : string {
@@ -62,12 +61,12 @@
             return $this->photo;
         }
 
-        public function getAttributes() : HighlightAttributes {
-            return $this->attributes;
+        public function getTier() : HighlightTier {
+            return $this->tier;
         }
 
-        public function getQuality() : ?float {
-            return $this->attributes->getQuality();
+        public function getQuality() : float {
+            return $this->tier->getQuality();
         }
 
         #[\ReturnTypeWillChange]

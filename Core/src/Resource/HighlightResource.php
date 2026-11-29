@@ -5,6 +5,7 @@
     use Common\Routing\NotFoundException;
     use Common\Service\Authentication\UserRole;
     use Core\Service\Highlight\HighlightService;
+    use Core\Service\Highlight\HighlightTier;
     use Monolog\Logger;
     use OpenApi\Attributes as OA;
     use Slim\App;
@@ -132,53 +133,9 @@
                     type: "object",
                     properties: [
                         new OA\Property(
-                            property: "attributes",
-                            description: "The highlight quality attributes",
-                            type: "object",
-                            properties: [
-                                new OA\Property(
-                                    property: "composition",
-                                    description: "The composition score of the highlight",
-                                    type: "integer",
-                                    format: "int32",
-                                    example: 100
-                                ),
-                                new OA\Property(
-                                    property: "sky",
-                                    description: "The sky score of the highlight",
-                                    type: "integer",
-                                    format: "int32",
-                                    example: 90
-                                ),
-                                new OA\Property(
-                                    property: "shadows",
-                                    description: "The shadows score of the highlight",
-                                    type: "integer",
-                                    format: "int32",
-                                    example: 70
-                                ),
-                                new OA\Property(
-                                    property: "circumstances",
-                                    description: "The circumstances score of the highlight",
-                                    type: "integer",
-                                    format: "int32",
-                                    example: 100
-                                ),
-                                new OA\Property(
-                                    property: "atmosphere",
-                                    description: "The atmosphere score of the highlight",
-                                    type: "integer",
-                                    format: "int32",
-                                    example: 90
-                                ),
-                                new OA\Property(
-                                    property: "impression",
-                                    description: "The impression score of the highlight",
-                                    type: "integer",
-                                    format: "int32",
-                                    example: 100
-                                )
-                            ]
+                            property: "tier",
+                            description: "The highlight quality tier",
+                            ref: "#/components/schemas/HighlightTier"
                         )
                     ]
                 )
@@ -260,31 +217,10 @@
 
             $highlightId = $this->requirePathArgument($routeArguments, "highlightId");
             
-            $newAttributes = $this->getJsonBodyField($request, "attributes");
-            if ($newAttributes !== null) {
-                if (array_key_exists("composition", $newAttributes)) {
-                    $wasUpdated |= $this->highlightService->updateHighlightComposition($highlightId, $newAttributes["composition"]);
-                }
-
-                if (array_key_exists("sky", $newAttributes)) {
-                    $wasUpdated |= $this->highlightService->updateHighlightSky($highlightId, $newAttributes["sky"]);
-                }
-
-                if (array_key_exists("shadows", $newAttributes)) {
-                    $wasUpdated |= $this->highlightService->updateHighlightShadows($highlightId, $newAttributes["shadows"]);
-                }
-
-                if (array_key_exists("circumstances", $newAttributes)) {
-                    $wasUpdated |= $this->highlightService->updateHighlightCircumstances($highlightId, $newAttributes["circumstances"]);
-                }
-
-                if (array_key_exists("atmosphere", $newAttributes)) {
-                    $wasUpdated |= $this->highlightService->updateHighlightAtmosphere($highlightId, $newAttributes["atmosphere"]);
-                }
-
-                if (array_key_exists("impression", $newAttributes)) {
-                    $wasUpdated |= $this->highlightService->updateHighlightImpression($highlightId, $newAttributes["impression"]);
-                }
+            $newTier = $this->getJsonBodyField($request, "tier");
+            if ($newTier !== null) {
+                $mappedTier = HighlightTier::from($newTier);
+                $wasUpdated |= $this->highlightService->updateHighlightTier($highlightId, $mappedTier);
             }
 
             if (!$wasUpdated) {

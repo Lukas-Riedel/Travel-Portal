@@ -191,7 +191,7 @@
                 });
         }
         
-        public function selectRegularPlaces(?string $placeId, ?string $categoryId, ?string $labelId, ?string $tripId, ?int $year, ?string $albumId, ?string $photoId, ?float $maxQuality, ?PlaceQualityTier $maxTier, ?int $minStart, ?int $maxEnd, ?int $nearbyPlaces, ?int $limit, array $includedEntities, PlaceSortingStrategy $placeSortingStrategy) : array {
+        public function selectRegularPlaces(?string $placeId, ?string $categoryId, ?string $labelId, ?string $tripId, ?int $year, ?string $albumId, ?string $photoId, ?float $maxQuality, ?int $minStart, ?int $maxEnd, ?int $nearbyPlaces, ?int $limit, array $includedEntities, PlaceSortingStrategy $placeSortingStrategy) : array {
             // TODO: Introduce a property for TripService $tripService.
             global $tripService;
 
@@ -281,9 +281,6 @@
             if ($maxQuality !== null) {
                 $whereClauseBuilder->withClause("pi.quality <= ?", $maxQuality);
             }
-            if ($maxTier !== null) {
-                $whereClauseBuilder->withClause("(pi.tier >= ? OR pi.tier IS NULL)", $maxTier->value);
-            }
             if ($minStart !== null) {
                 $whereClauseBuilder->withClause("(? <= pe.\"start\" OR pe.\"start\" IS NULL)", $minStart);
             }
@@ -363,9 +360,8 @@
                         $excerpt = $placeRow["excerpt"];
                     }
                     
-                    $quality = $placeRow["quality"] !== null && $placeRow["tier"] !== null ? new PlaceQuality($placeRow["quality"], PlaceQualityTier::from($placeRow["tier"])) : null;
                     $places[$placeRow["id"]] = new Place($placeRow["id"], $placeRow["name"], $this->getCountryName($placeRow["country_category_id"]), $placeRow["latitude"], $placeRow["longitude"], $placeRow["elevation"], $placeRow["timezone"],
-                        $mainHighlights[$placeRow["main_highlight_id"]] ?? null, $placeRow["score"], $quality, $excerpt, $categories, $highlights, $labels, $notes, $nearbyPlacesArr, array());
+                        $mainHighlights[$placeRow["main_highlight_id"]] ?? null, $placeRow["score"], $placeRow["quality"], $excerpt, $categories, $highlights, $labels, $notes, $nearbyPlacesArr, array());
                 }
                 
                 if (in_array(PlaceIncludedEntity::Dates->value, $includedEntities)) {
@@ -468,9 +464,8 @@
                     $nearbyPlacesArr = $this->selectCandidateNearbyPlaces($placeRow["id"], $placeRow["latitude"], $placeRow["longitude"], $nearbyPlaces);
                 }
 
-                $quality = $placeRow["quality"] !== null && $placeRow["tier"] !== null ? new PlaceQuality($placeRow["quality"], PlaceQualityTier::from($placeRow["tier"])) : null;
                 $places[] = new Place($placeRow["id"], $placeRow["name"], $this->getCountryName($placeRow["country_category_id"]), $placeRow["latitude"],
-                    $placeRow["longitude"], $placeRow["elevation"], $placeRow["timezone"], null, $placeRow["score"] ?? 0, $quality, $excerpt,
+                    $placeRow["longitude"], $placeRow["elevation"], $placeRow["timezone"], null, $placeRow["score"] ?? 0, $placeRow["quality"], $excerpt,
                     $categories, $highlights, $labels, $notes, $nearbyPlacesArr, array());
             }
             
@@ -543,9 +538,8 @@
                         $nearbyPlacesArr = $this->selectCandidateNearbyPlaces($placeRow["id"], $placeRow["latitude"], $placeRow["longitude"], $nearbyPlaces);
                     }
 
-                    $quality = $placeRow["quality"] !== null && $placeRow["tier"] !== null ? new PlaceQuality($placeRow["quality"], PlaceQualityTier::from($placeRow["tier"])) : null;
                     $places[$placeRow["id"]] = new Place($placeRow["id"], $placeRow["name"], $this->getCountryName($placeRow["country_category_id"]), $placeRow["latitude"],
-                        $placeRow["longitude"], $placeRow["elevation"], $placeRow["timezone"], null, $placeRow["score"] ?? 0, $quality, $excerpt, $categories,
+                        $placeRow["longitude"], $placeRow["elevation"], $placeRow["timezone"], null, $placeRow["score"] ?? 0, $placeRow["quality"], $excerpt, $categories,
                         $highlights, $labels, $notes, $nearbyPlacesArr, array());
                 }
                 
@@ -566,9 +560,8 @@
             return $this->databaseClient
                 ->statementBuilder($sql)
                 ->getMappedResultSet(function($placeIdentifierRow) {
-                    $quality = $placeIdentifierRow["quality"] !== null && $placeIdentifierRow["tier"] !== null ? new PlaceQuality($placeIdentifierRow["quality"], PlaceQualityTier::from($placeIdentifierRow["tier"])) : null;
                     return new PlaceIdentifier($placeIdentifierRow["id"], $placeIdentifierRow["name"], $this->getCountryName($placeIdentifierRow["country_category_id"]), $placeIdentifierRow["latitude"], $placeIdentifierRow["longitude"], $placeIdentifierRow["elevation"],
-                        $placeIdentifierRow["timezone"], $this->highlightService->getHighlight($placeIdentifierRow["main_highlight_id"]), $placeIdentifierRow["score"], $quality, $placeIdentifierRow["excerpt"]);
+                        $placeIdentifierRow["timezone"], $this->highlightService->getHighlight($placeIdentifierRow["main_highlight_id"]), $placeIdentifierRow["score"], $placeIdentifierRow["quality"], $placeIdentifierRow["excerpt"]);
                 });
         }
 
@@ -589,9 +582,8 @@
                 return null;
             }
 
-            $quality = $placeIdentifierRow["quality"] !== null && $placeIdentifierRow["tier"] !== null ? new PlaceQuality($placeIdentifierRow["quality"], PlaceQualityTier::from($placeIdentifierRow["tier"])) : null;
             return new PlaceIdentifier($placeIdentifierRow["id"], $placeIdentifierRow["name"], $this->getCountryName($placeIdentifierRow["country_category_id"]), $placeIdentifierRow["latitude"], $placeIdentifierRow["longitude"], $placeIdentifierRow["elevation"],
-                $placeIdentifierRow["timezone"], $this->highlightService->getHighlight($placeIdentifierRow["main_highlight_id"]), $placeIdentifierRow["score"], $quality, $placeIdentifierRow["excerpt"]);
+                $placeIdentifierRow["timezone"], $this->highlightService->getHighlight($placeIdentifierRow["main_highlight_id"]), $placeIdentifierRow["score"], $placeIdentifierRow["quality"], $placeIdentifierRow["excerpt"]);
         }
 
         public function selectPlaceIdentifierById(string $placeId) : ?PlaceIdentifier {
@@ -610,9 +602,8 @@
                 return null;
             }
 
-            $quality = $placeIdentifierRow["quality"] !== null && $placeIdentifierRow["tier"] !== null ? new PlaceQuality($placeIdentifierRow["quality"], PlaceQualityTier::from($placeIdentifierRow["tier"])) : null;
             return new PlaceIdentifier($placeIdentifierRow["id"], $placeIdentifierRow["name"], $this->getCountryName($placeIdentifierRow["country_category_id"]), $placeIdentifierRow["latitude"], $placeIdentifierRow["longitude"], $placeIdentifierRow["elevation"],
-                $placeIdentifierRow["timezone"], $this->highlightService->getHighlight($placeIdentifierRow["main_highlight_id"]), $placeIdentifierRow["score"], $quality, $placeIdentifierRow["excerpt"]);
+                $placeIdentifierRow["timezone"], $this->highlightService->getHighlight($placeIdentifierRow["main_highlight_id"]), $placeIdentifierRow["score"], $placeIdentifierRow["quality"], $placeIdentifierRow["excerpt"]);
         }
 
         public function selectPlaceEventId(string $placeId, int $start) : ?string {
@@ -699,17 +690,16 @@
                 ->execute() === 1;
         }
 
-        public function updatePlaceQuality(string $placeId, ?float $quality, ?PlaceQualityTier $tier) : bool {
+        public function updatePlaceQuality(string $placeId, ?float $quality) : bool {
             $sql = <<<'SQL'
                 UPDATE place_identifier
-                SET quality = ?,
-                    tier = ?
+                SET quality = ?
                 WHERE id = ?
             SQL;
 
             return $this->databaseClient
                 ->statementBuilder($sql)
-                ->withParameters($quality, $tier?->value, $placeId)
+                ->withParameters($quality, $placeId)
                 ->execute() === 1;
         }
 
@@ -751,11 +741,9 @@
                     elevation,
                     excerpt,
                     score,
-                    quality,
-                    tier
+                    quality
                 )
                 VALUES (
-                    ?,
                     ?,
                     ?,
                     ?,
@@ -775,7 +763,7 @@
                 ->withParameters($placeIdentifier->getName(), $placeIdentifier->getCountry() === null ? null
                     : $this->categoryService->getCategoryIdentifier($placeIdentifier->getCountry())->getId(),
                     $placeIdentifier->getTimezone(), $placeIdentifier->getLatitude(), $placeIdentifier->getLongitude(), $placeIdentifier->getElevation(),
-                    $placeIdentifier->getExcerpt(), $placeIdentifier->getScore(), $placeIdentifier->getQuality()?->getRating(), $placeIdentifier->getQuality()?->getTier()->value)
+                    $placeIdentifier->getExcerpt(), $placeIdentifier->getScore(), $placeIdentifier->getQuality())
                 ->getSingleColumn("id");
                 
             if ($id === null) {
