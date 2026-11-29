@@ -81,12 +81,14 @@
         case MostUsedCameras = "MOST_USED_CAMERAS";
         
         case LongestCarRentals = "LONGEST_CAR_RENTALS";
+        case AverageCarRentalLength = "AVERAGE_CAR_RENTAL_LENGTH";
         case TotalCarRentalDays = "TOTAL_CAR_RENTAL_DAYS";
 
         case TotalHotelNightsCount = "TOTAL_HOTEL_NIGHTS_COUNT";
         case AverageNightsPerHotel = "AVERAGE_NIGHTS_PER_HOTEL";
         case LongestHotelStays = "LONGEST_HOTEL_STAYS";
 
+        case TotalTripsCount = "TOTAL_TRIPS_COUNT";
         case AverageTripLength = "AVERAGE_TRIP_LENGTH";
         case LongestTrips = "LONGEST_TRIPS";
 
@@ -164,12 +166,14 @@
                 self::MostUsedCameras => UserRole::PlaceAlbumRead,
 
                 self::LongestCarRentals,
+                self::AverageCarRentalLength,
                 self::TotalCarRentalDays => UserRole::TripCarRentalRead,
 
                 self::TotalHotelNightsCount,
                 self::AverageNightsPerHotel,
                 self::LongestHotelStays => UserRole::TripStayRead,
 
+                self::TotalTripsCount,
                 self::AverageTripLength,
                 self::LongestTrips => UserRole::TripRead,
             };

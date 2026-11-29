@@ -31,10 +31,16 @@
                 if ($statisticsType === StatisticsType::Overall || $statisticsType === StatisticsType::Year) {
                     $carRentals = array_merge(...array_map(fn($trip) => $trip->getCarRentals(),
                         $this->tripService->getRegularTrips(null, $start, $end, array(TripIncludedEntity::CarRentals->value), TripSortingStrategy::OldestAscending)));
-                    $totalCarRentalDays = intval(array_sum(array_map(fn($carRental) => ceil(($carRental->getEnd() - $carRental->getStart()) / CommonConstants::ONE_DAY_SECONDS),
-                        array_filter($carRentals, fn($carRental) => $carRental->getEnd() > $carRental->getStart()))));
+                    $validCarRentals = array_filter($carRentals, fn($carRental) => $carRental->getEnd() > $carRental->getStart());
+                    
+                    $totalCarRentalDays = intval(array_sum(array_map(fn($carRental) => ceil(($carRental->getEnd() - $carRental->getStart()) / CommonConstants::ONE_DAY_SECONDS), $validCarRentals)));
                     if ($totalCarRentalDays > 0) {
                         $statistics[] = new Statistics(StatisticsName::TotalCarRentalDays, $totalCarRentalDays, StatisticsUnit::Days);
+                    }
+
+                    $averageCarRentalLength = $totalCarRentalDays / max(count($validCarRentals), 1);
+                    if ($averageCarRentalLength > 0) {
+                        $statistics[] = new Statistics(StatisticsName::AverageCarRentalLength, round($averageCarRentalLength), StatisticsUnit::Days);
                     }
                 }
             }

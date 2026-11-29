@@ -31,6 +31,7 @@ export default function CardGrid({ children, rowSize, columnSize, className = "m
 
     useEffect(() => {
         const handleGridResized = () => setGridTemplateColumns(getRealRowSize(window.innerWidth))
+        handleGridResized()
         window.addEventListener("resize", handleGridResized)
         return () => window.removeEventListener("resize", handleGridResized)
     }, [getRealRowSize, window.innerWidth])

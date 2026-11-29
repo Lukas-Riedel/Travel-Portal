@@ -64,6 +64,7 @@ export function useFormatters(): UseFormattersResult {
     const formatVisits = (v: number) => t("general.unit.visit", { count: v })
     const formatAirports = (v: number) => t("general.unit.airport", { count: v })
     const formatNights = (v: number) => t("general.unit.night", { count: v })
+    const formatTrips = (v: number) => t("general.unit.trip", { count: v })
     const formatChars = (v: number) => t("general.unit.char", { count: v })
 
     const formatLatitude = (value: number) => {
@@ -138,6 +139,7 @@ export function useFormatters(): UseFormattersResult {
             [StatisticsUnit.Visits]: formatVisits,
             [StatisticsUnit.Airports]: formatAirports,
             [StatisticsUnit.Nights]: formatNights,
+            [StatisticsUnit.Trips]: formatTrips,
             [StatisticsUnit.Latitude]: formatLatitude,
             [StatisticsUnit.Longitude]: formatLongitude
         }
@@ -164,6 +166,7 @@ export function useFormatters(): UseFormattersResult {
         formatVisits,
         formatAirports,
         formatNights,
+        formatTrips,
         formatChars,
         formatLatitude,
         formatLongitude,

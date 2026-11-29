@@ -23,6 +23,7 @@
         case Visits = "visits";
         case Airports = "airports";
         case Nights = "nights";
+        case Trips = "trips";
         case Latitude = "latitude";
         case Longitude = "longitude";
     }

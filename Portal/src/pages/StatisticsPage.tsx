@@ -45,6 +45,8 @@ const STATISTICS_TABS: Record<StatisticsName, StatisticsMenuTabName> = {
     [StatisticsName.LEAST_EXPENSIVE_TRIPS_PER_DAY]: StatisticsMenuTabName.Expenses,
     [StatisticsName.MOST_EXPENSIVE_HOTEL_STAYS_PER_NIGHT]: StatisticsMenuTabName.Expenses,
     [StatisticsName.LEAST_EXPENSIVE_HOTEL_STAYS_PER_NIGHT]: StatisticsMenuTabName.Expenses,
+    [StatisticsName.CHEAPEST_FLIGHTS_PER_KILOMETER]: StatisticsMenuTabName.Expenses,
+    [StatisticsName.MOST_EXPENSIVE_FLIGHTS_PER_KILOMETER]: StatisticsMenuTabName.Expenses,
 
     [StatisticsName.TOTAL_STEPS_COUNT]: StatisticsMenuTabName.Fitness,
     [StatisticsName.AVERAGE_STEPS_PER_DAY]: StatisticsMenuTabName.Fitness,
@@ -76,8 +78,6 @@ const STATISTICS_TABS: Record<StatisticsName, StatisticsMenuTabName> = {
     [StatisticsName.TOTAL_AIRBORNE_TIME_PER_AIRLINE]: StatisticsMenuTabName.Flights,
     [StatisticsName.TOTAL_AIRBORNE_DISTANCE_PER_AIRCRAFT]: StatisticsMenuTabName.Flights,
     [StatisticsName.TOTAL_AIRBORNE_DISTANCE_PER_AIRLINE]: StatisticsMenuTabName.Flights,
-    [StatisticsName.CHEAPEST_FLIGHTS_PER_KILOMETER]: StatisticsMenuTabName.Flights,
-    [StatisticsName.MOST_EXPENSIVE_FLIGHTS_PER_KILOMETER]: StatisticsMenuTabName.Flights,
 
     [StatisticsName.TOTAL_PHOTOS_COUNT]: StatisticsMenuTabName.Photos,
     [StatisticsName.AVERAGE_PHOTOS_PER_ALBUM]: StatisticsMenuTabName.Photos,
@@ -89,11 +89,13 @@ const STATISTICS_TABS: Record<StatisticsName, StatisticsMenuTabName> = {
     [StatisticsName.MOST_USED_CAMERAS]: StatisticsMenuTabName.Photos,
 
     [StatisticsName.LONGEST_CAR_RENTALS]: StatisticsMenuTabName.Transport,
+    [StatisticsName.AVERAGE_CAR_RENTAL_LENGTH]: StatisticsMenuTabName.Transport,
     [StatisticsName.TOTAL_CAR_RENTAL_DAYS]: StatisticsMenuTabName.Transport,
     [StatisticsName.TOTAL_HOTEL_NIGHTS_COUNT]: StatisticsMenuTabName.Stays,
     [StatisticsName.AVERAGE_NIGHTS_PER_HOTEL]: StatisticsMenuTabName.Stays,
     [StatisticsName.LONGEST_HOTEL_STAYS]: StatisticsMenuTabName.Stays,
 
+    [StatisticsName.TOTAL_TRIPS_COUNT]: StatisticsMenuTabName.Trips,
     [StatisticsName.AVERAGE_TRIP_LENGTH]: StatisticsMenuTabName.Trips,
     [StatisticsName.LONGEST_TRIPS]: StatisticsMenuTabName.Trips
 }
@@ -165,7 +167,8 @@ export default function StatisticsPage() {
         }
     ]
 
-    const activeTab = (tabs.find(tab => tab.enabled && tab.name === selectedTab) ?? tabs.find(tab => tab.enabled))?.name
+    const activeTabItem = tabs.find(tab => tab.enabled && tab.name === selectedTab) ?? tabs.find(tab => tab.enabled)
+    const activeTab = activeTabItem?.name
 
     const tabStatistics = statistics && statistics.filter(item => STATISTICS_TABS[item.name] === activeTab)
 
@@ -183,9 +186,10 @@ export default function StatisticsPage() {
                 selectedTab={activeTab}
                 onTabSelected={setSelectedTab} />
             <StatisticsCardGrid
-                rowSize={2}
+                rowSize={3}
                 statistics={tabStatistics}
-                years={years} />
+                years={years}
+                icon={activeTabItem?.icon} />
         </>
     )
 }

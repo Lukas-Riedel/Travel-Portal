@@ -1,16 +1,24 @@
+import type { LucideIcon } from "lucide-react"
 import { useTranslation } from "react-i18next"
-import { Bar, BarChart, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts"
+import { Bar, BarChart, Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts"
 
 import { useConfiguration } from "../contexts/ConfigContext.tsx"
 import { useFormatters } from "../hooks/useFormatters.ts"
-import { type Statistics, StatisticsName, type StatisticsUnit, type Year } from "../types/CoreSwaggerTypes.ts"
+import type { Statistics, StatisticsUnit, Year } from "../types/CoreSwaggerTypes.ts"
+import { StatisticsCardVariant } from "../types/StatisticsCardVariant.ts"
+import { cn } from "../utils/formattingUtils.ts"
 import { getCurrentYear } from "../utils/timeUtils.ts"
 import Card from "./Card.tsx"
 import LoadingCard from "./LoadingCard.tsx"
+import HoverTooltip from "./Tooltip.tsx"
+
+const getPieColor = (index: number, count: number) => `hsl(${(index * 360) / count}, 65%, 55%)`
 
 interface StatisticsCardProps {
     statistics: Statistics | null
     years?: Year[] | null
+    variant?: StatisticsCardVariant
+    icon?: LucideIcon
 }
 
 interface ChartValue {
@@ -29,30 +37,10 @@ interface TooltipProps {
     unit: StatisticsUnit
 }
 
-const CHART_TYPES: Partial<Record<StatisticsName, React.ComponentType<ChartProps>>> = {
-    [StatisticsName.VISITED_PLACES_PER_CATEGORY]: StandingStatisticsPieChart,
-    [StatisticsName.VISITED_PLACES_PER_COUNTRY]: StandingStatisticsPieChart,
-    [StatisticsName.VISITED_PLACES_PER_CONTINENT]: StandingStatisticsPieChart,
-    [StatisticsName.TOTAL_TRAVEL_DAYS_PER_CONTINENT]: StandingStatisticsPieChart,
-    [StatisticsName.TOTAL_TRAVEL_DAYS_PER_COUNTRY]: StandingStatisticsPieChart,
-    [StatisticsName.MOST_PHOTOS_PER_CATEGORY]: StandingStatisticsPieChart,
-    [StatisticsName.MOST_PHOTOS_PER_COUNTRY]: StandingStatisticsPieChart,
-    [StatisticsName.MOST_USED_AIRPORTS]: StandingStatisticsPieChart,
-    [StatisticsName.MOST_USED_AIRCRAFTS]: StandingStatisticsPieChart,
-    [StatisticsName.MOST_USED_AIRLINES]: StandingStatisticsPieChart,
-    [StatisticsName.MOST_USED_CAMERAS]: StandingStatisticsPieChart,
-    [StatisticsName.TOTAL_AIRBORNE_TIME_PER_AIRCRAFT]: StandingStatisticsPieChart,
-    [StatisticsName.TOTAL_AIRBORNE_TIME_PER_AIRLINE]: StandingStatisticsPieChart,
-    [StatisticsName.TOTAL_AIRBORNE_DISTANCE_PER_AIRCRAFT]: StandingStatisticsPieChart,
-    [StatisticsName.TOTAL_AIRBORNE_DISTANCE_PER_AIRLINE]: StandingStatisticsPieChart
-}
-
-export default function StatisticsCard({ statistics, years }: StatisticsCardProps) {
+export default function StatisticsCard({ statistics, years, variant = StatisticsCardVariant.Bars, icon: Icon }: StatisticsCardProps) {
     const { t } = useTranslation()
     const { configuration } = useConfiguration()
     const { formatStatisticsUnit } = useFormatters()
-
-    const StandingStatisticsChart = statistics ? (CHART_TYPES[statistics.name] || StandingStatisticsBarChart) : StandingStatisticsBarChart
 
     if (!statistics) {
         return (
@@ -60,94 +48,112 @@ export default function StatisticsCard({ statistics, years }: StatisticsCardProp
         )
     }
 
-    return (
-        <Card>
-            <div className="text-lg text-center font-semibold mb-4">
-                {t(`statistics.name.${statistics.name}`)}
-            </div>
-            <div className="flex-grow flex items-center justify-center">
-                <div className="w-full">
-                    {Array.isArray(statistics.value) ? (
-                        <>
-                            <ol className="list-decimal list-inside space-y-1 text-xs text-gray-700 text-center">
-                                {statistics.value.map((item, index) => (
-                                    <li key={index}>
-                                        <span>
-                                            {item.key}
+    const name = t(`statistics.name.${statistics.name}`)
+    const mainCurrency = configuration?.expensify?.mainCurrency
+
+    if (Array.isArray(statistics.value)) {
+        const values = statistics.value.map(value => ({ name: value.key, value: Number(value.value) }))
+        const maxValue = Math.max(...values.map(value => value.value))
+        const pie = variant === StatisticsCardVariant.Pie
+        const hasBars = variant === StatisticsCardVariant.Bars
+
+        return (
+            <Card>
+                <div className="text-lg text-center font-semibold mb-4">
+                    {name}
+                </div>
+                {pie && (
+                    <StandingStatisticsPieChart
+                        values={values}
+                        unit={statistics.unit} />
+                )}
+                <ol className="space-y-2 text-sm">
+                    {values.map((value, index) => (
+                        <li key={index}>
+                            <div className="flex items-center justify-between gap-3">
+                                <span className="flex items-center gap-2 min-w-0">
+                                    {pie ? (
+                                        <span
+                                            className="w-2.5 h-2.5 rounded-full shrink-0"
+                                            style={{ backgroundColor: getPieColor(index, values.length) }} />
+                                    ) : (
+                                        <span className="text-gray-400 w-5 shrink-0 text-right">
+                                            {index + 1}.
                                         </span>
-                                        {" "}
-                                        <span className="text-gray-400">
-                                            ({formatStatisticsUnit(statistics.unit, Number(item.value), configuration?.expensify?.mainCurrency)})
+                                    )}
+                                    <span className="relative group min-w-0">
+                                        <span className="block truncate">
+                                            {value.name}
                                         </span>
-                                    </li>
-                                ))}
-                            </ol>
-                            <div>
-                                <StandingStatisticsChart
-                                    values={statistics.value.map(value => ({ name: value.key, value: Number(value.value) }))}
-                                    unit={statistics.unit} />
+                                        <HoverTooltip>
+                                            {Icon && <Icon size={14} />}
+                                            {value.name}
+                                        </HoverTooltip>
+                                    </span>
+                                </span>
+                                <span className="text-gray-500 whitespace-nowrap">
+                                    {formatStatisticsUnit(statistics.unit, value.value, mainCurrency)}
+                                </span>
                             </div>
-                        </>
-                    ) : (
-                        <>
-                            <div className="text-center text-lg">
-                                {formatStatisticsUnit(statistics.unit, Number(statistics.value), configuration?.expensify?.mainCurrency ?? "")}
-                            </div>
-                            {years && (
-                                <div>
-                                    <StandingStatisticsChart
-                                        values={years.filter(year => year.id <= getCurrentYear()).map(year => ({ name: `${year.id}`, value: Number(year.statistics?.find(item => item.name === statistics.name)?.value) })).filter(year => year.value)}
-                                        unit={statistics.unit} />
+                            {hasBars && (
+                                <div className="h-1.5 mt-1 ml-7 rounded-full bg-gray-100">
+                                    <div
+                                        className={cn("h-full rounded-full", index === 0 ? "bg-blue-700" : "bg-blue-400")}
+                                        style={{ width: `${(value.value / maxValue) * 100}%` }} />
                                 </div>
                             )}
-                        </>
-                    )}
-                </div>
+                        </li>
+                    ))}
+                </ol>
+            </Card>
+        )
+    }
+
+    const yearValues = (years ?? [])
+        .filter(year => year.id <= getCurrentYear())
+        .map(year => ({ name: `${year.id}`, value: Number(year.statistics?.find(item => item.name === statistics.name)?.value) }))
+        .filter(year => year.value)
+
+    return (
+        <Card className="flex flex-col justify-between min-w-0 overflow-hidden">
+            <div className="text-xs uppercase tracking-wide text-gray-500 text-center">
+                {name}
             </div>
+            <div className="text-base font-semibold text-center my-2 break-words">
+                {formatStatisticsUnit(statistics.unit, Number(statistics.value), mainCurrency ?? "")}
+            </div>
+            {yearValues.length > 1 && (
+                <StatisticsSparkline
+                    values={yearValues}
+                    unit={statistics.unit} />
+            )}
         </Card>
     )
 }
 
-interface StatisticsContainerProps {
-    children: React.ReactNode
-}
-
-function StatisticsContainer({ children }: StatisticsContainerProps) {
+function StatisticsSparkline({ values, unit }: ChartProps) {
     return (
-        <div className="w-full h-[300px] p-4">
-            <ResponsiveContainer
-                width="100%"
-                height="100%">
-                {children}
-            </ResponsiveContainer>
-        </div>
-    )
-}
-
-function StandingStatisticsBarChart({ values, unit }: ChartProps) {
-    const { configuration } = useConfiguration()
-    const { formatStatisticsUnit } = useFormatters()
-
-    return (
-        <StatisticsContainer>
+        <ResponsiveContainer
+            width="100%"
+            height={48}>
             <BarChart data={values}>
-                <XAxis dataKey="name" />
-                <YAxis
-                    tickFormatter={value => formatStatisticsUnit(unit, value, configuration?.expensify?.mainCurrency)}
-                    padding={{ top: 30, bottom: 0 }} />
-                <Tooltip content={<CustomTooltip unit={unit} />} />
+                <Tooltip
+                    content={<CustomTooltip unit={unit} />}
+                    cursor={{ fill: "rgba(0, 0, 0, 0.05)" }} />
                 <Bar
                     dataKey="value"
-                    fill="#33ccff"
-                    radius={[6, 6, 0, 0]} />
+                    fill="#1d4ed8"
+                    radius={[3, 3, 0, 0]} />
             </BarChart>
-        </StatisticsContainer>
+        </ResponsiveContainer>
     )
 }
 
 function StandingStatisticsPieChart({ values, unit }: ChartProps) {
     return (
-        <StatisticsContainer>
+        <ResponsiveContainer
+            width="100%"
+            height={220}>
             <PieChart>
                 <Pie
                     data={values}
@@ -155,17 +161,18 @@ function StandingStatisticsPieChart({ values, unit }: ChartProps) {
                     nameKey="name"
                     cx="50%"
                     cy="50%"
-                    outerRadius={100}
-                    label={({ name }) => name}>
+                    innerRadius={55}
+                    outerRadius={95}
+                    paddingAngle={2}>
                     {values.map((_, index) => (
                         <Cell
                             key={index}
-                            fill={`hsl(${(index * 360) / values.length}, 65%, 55%)`} />
+                            fill={getPieColor(index, values.length)} />
                     ))}
                 </Pie>
                 <Tooltip content={<CustomTooltip unit={unit} />} />
             </PieChart>
-        </StatisticsContainer>
+        </ResponsiveContainer>
     )
 }
 

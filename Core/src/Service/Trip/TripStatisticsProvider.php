@@ -24,6 +24,10 @@
             if ($statisticsKind === StatisticsKind::Fact) {
                 if ($statisticsType === StatisticsType::Overall || $statisticsType === StatisticsType::Year) {
                     $allTrips = $this->tripService->getRegularTrips(null, $start, $end, array(), TripSortingStrategy::OldestAscending);
+                    if (count($allTrips) > 0) {
+                        $statistics[] = new Statistics(StatisticsName::TotalTripsCount, count($allTrips), StatisticsUnit::Trips);
+                    }
+
                     $averageTripLength = round(array_sum(array_map(fn($trip) => $trip->getDaysCount(), $allTrips)) / max(count($allTrips), 1));
                     if ($averageTripLength > 0) {
                         $statistics[] = new Statistics(StatisticsName::AverageTripLength, $averageTripLength, StatisticsUnit::Days);
