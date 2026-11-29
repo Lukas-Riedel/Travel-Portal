@@ -522,7 +522,15 @@
                 "tasks": "Úkoly",
                 "consideredPlaces": "Zvažovaná místa",
                 "visitedPlaces": "Navštívená místa",
-                "consideredTrips": "Návrhy výletů"
+                "consideredTrips": "Návrhy výletů",
+                "statisticsPlaces": "Místa",
+                "statisticsFlights": "Lety",
+                "statisticsExpenses": "Výdaje",
+                "statisticsFitness": "Fitness",
+                "statisticsPhotos": "Fotky",
+                "statisticsTrips": "Výlety",
+                "statisticsStays": "Ubytování",
+                "statisticsTransport": "Doprava"
             }
         }
     },
