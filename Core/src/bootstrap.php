@@ -101,6 +101,7 @@
     use Core\Service\Trip\TripService;
     use Core\Service\Trip\TripServiceListener;
     use Core\Service\Trip\TripStatisticsProvider;
+    use Core\Service\Year\YearDataConsistencyMonitor;
     use Core\Service\Year\YearIndexer;
     use Core\Service\Year\YearService;
     use Core\Service\Year\YearServiceListener;
@@ -230,8 +231,9 @@
         new PhotoDataConsistencyMonitor($photoService, $placeService),
         new FlightDataConsistencyMonitor($flightService),
         new CategoryDataConsistencyMonitor($categoryService, $placeService),
-        new TripDataConsistencyMonitor($tripService, $configurationService),
-        new PlaceDataConsistencyMonitor($placeService)
+        new TripDataConsistencyMonitor($tripService, $configurationService, $highlightService),
+        new PlaceDataConsistencyMonitor($placeService, $highlightService),
+        new YearDataConsistencyMonitor($yearService, $highlightService)
     );
     $monitoringService->setDataConsistencyMonitors($dataConsistencyMonitors);
 

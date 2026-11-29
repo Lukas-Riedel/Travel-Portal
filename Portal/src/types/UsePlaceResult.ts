@@ -4,7 +4,7 @@ export interface UsePlaceResult {
     place: Place | null
     updatePlaceName: (name: string) => Promise<Place>
     updatePlaceAddress: (address: string) => Promise<Place>
-    createPlaceHighlight: (photoId: string) => Promise<Highlight>
+    createPlaceHighlight: (photoId: string, tier?: HighlightTier) => Promise<Highlight>
     removePlaceHighlight: (highlightId: string) => Promise<void>
     updatePlaceMainHighlight: (highlightId: string) => Promise<Place>
     updatePlaceHighlightTier: (highlightId: string, tier: HighlightTier) => Promise<Highlight>

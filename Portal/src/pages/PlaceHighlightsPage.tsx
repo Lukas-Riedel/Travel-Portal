@@ -33,7 +33,9 @@ export default function PlaceHighlightsPage() {
                         ?.some(highlight => highlight.photo.id === photo.id)))
         })), [place, placeId])
 
-    const handleHighlightCreated = async (photoId: string) => createPlaceHighlight(photoId)
+    const shouldAskForTier = () => true
+
+    const handleHighlightCreated = async (photoId: string, tier?: HighlightTier) => createPlaceHighlight(photoId, tier)
         .then(highlight => (setCurrentPhotos(previous => previous ? previous.filter(photo => photo.id !== photoId) : null), highlight))
 
     const handleHighlightCandidateCreated = async (highlightCandidate: Photo) => {
@@ -50,6 +52,7 @@ export default function PlaceHighlightsPage() {
                 <HighlightCarousel
                     // TODO: Create a class with the method to obtain the full/thumbnail URL.
                     highlights={currentPhotos?.map(currentHighlightCandidate => ({ id: currentHighlightCandidate.id, photo: currentHighlightCandidate, url: { full: currentHighlightCandidate.url + "=w1200-h800", thumbnail: currentHighlightCandidate.url + "=w350-h233" }, tier: HighlightTier.S }))}
+                    shouldAskForTier={shouldAskForTier}
                     onHighlightCreated={hasRole(UserRole.PlaceHighlightEdit) ? handleHighlightCreated : undefined}
                     onHighlightRemoved={hasRole(UserRole.PlaceHighlightEdit) ? handleHighlightRemoved : undefined} />
             )}
@@ -58,6 +61,7 @@ export default function PlaceHighlightsPage() {
                 description={formatTimestamp(getCurrentTimestamp(), t("general.format.date.year.included"))}
                 categories={place ? [getPlaceCategory(place, InternalCategoryCategory.MostSpecificWithMetadata)].filter((c): c is NonNullable<typeof c> => c != null) : undefined}
                 highlightCandidatesGroups={highlightCandidates ?? []}
+                shouldAskForTier={shouldAskForTier}
                 onHighlightCreated={hasRole(UserRole.PlaceHighlightEdit) ? handleHighlightCreated : undefined}
                 onHighlightCandidateCreated={hasRole(UserRole.PlaceHighlightEdit) ? handleHighlightCandidateCreated : undefined} />
         </>

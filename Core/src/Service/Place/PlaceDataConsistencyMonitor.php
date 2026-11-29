@@ -3,6 +3,8 @@
 
     use Core\Common\CommonConstants;
     use Core\Service\Category\CategoryCategory;
+    use Core\Service\Highlight\HighlightService;
+    use Core\Service\Highlight\HighlightType;
     use Core\Service\Monitoring\DataConsistencyIssue;
     use Core\Service\Monitoring\DataConsistencyMonitor;
 
@@ -15,11 +17,14 @@
         private const DUPLICATED_PLACE_ISSUE_NAME = "DUPLICATED_PLACE";
         private const NON_REVIEWED_PLACE_ISSUE_NAME = "NON_REVIEWED_PLACE";
         private const PLACE_WITHOUT_COUNTRY_ISSUE_NAME = "PLACE_WITHOUT_COUNTRY";
+        private const NON_REVIEWED_PLACE_HIGHLIGHTS_ISSUE_NAME = "NON_REVIEWED_PLACE_HIGHLIGHTS";
 
         private readonly PlaceService $placeService;
+        private readonly HighlightService $highlightService;
 
-        public function __construct(PlaceService $placeService) {
+        public function __construct(PlaceService $placeService, HighlightService $highlightService) {
             $this->placeService = $placeService;
+            $this->highlightService = $highlightService;
         }
 
         public function fetchDataConsistencyIssues() : array {
@@ -90,6 +95,13 @@
             foreach ($placesWithoutCountry as &$placeWithoutCountry) {
                 $dataConsistencyIssues[] = new DataConsistencyIssue(self::PLACE_WITHOUT_COUNTRY_ISSUE_NAME,
                     $placeWithoutCountry->getId(), $placeWithoutCountry, time());                    
+            }
+
+            foreach ($this->highlightService->getEntityIdsWithNonReviewedHighlights(HighlightType::Place) as &$placeId) {
+                $placeIdentifier = $this->placeService->getPlaceIdentifierById($placeId);
+                if ($placeIdentifier !== null) {
+                    $dataConsistencyIssues[] = new DataConsistencyIssue(self::NON_REVIEWED_PLACE_HIGHLIGHTS_ISSUE_NAME, $placeId, $placeIdentifier, time());
+                }
             }
 
             $nonReviewedPlaces = array_filter($relevantPlaces, fn($place) => count(array_filter($place->getDates(),

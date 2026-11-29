@@ -5,6 +5,7 @@
     use Common\Routing\NotFoundException;
     use Common\Service\Authentication\UserRole;
     use Core\Service\Highlight\HighlightService;
+    use Core\Service\Highlight\HighlightTier;
     use Core\Service\Label\LabelService;
     use Core\Service\Note\NoteService;
     use Core\Service\Photo\PhotoService;
@@ -1065,6 +1066,11 @@
                                     example: "f93c6a37-9151-4747-af7f-30eac920216e"
                                 )
                             ]
+                        ),
+                        new OA\Property(
+                            property: "tier",
+                            description: "The highlight quality tier. Required when no highlight exists for the photo yet, ignored otherwise.",
+                            ref: "#/components/schemas/HighlightTier"
                         )
                     ]
                 )
@@ -1148,7 +1154,14 @@
                 throw new \InvalidArgumentException("The required request body field 'photo.id' is missing.");
             }
 
-            return $this->highlightService->createPlaceHighlight($placeId, $photo["id"]);
+            $tier = $this->getJsonBodyField($request, "tier");
+            $mappedTier = $tier !== null ? HighlightTier::from($tier) : null;
+
+            if ($mappedTier === null && empty($this->highlightService->getHighlightsByPhotoIds(array($photo["id"])))) {
+                throw new \InvalidArgumentException("The tier is required when no highlight exists for the photo yet.");
+            }
+
+            return $this->highlightService->createPlaceHighlight($placeId, $photo["id"], $mappedTier);
         }
 
         #[OA\Post(

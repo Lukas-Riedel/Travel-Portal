@@ -22,7 +22,8 @@ import {
     type Flight,
     type GeographicalRegion,
     type Photo,
-    type TimeBasedFitnessCollection
+    type TimeBasedFitnessCollection,
+    type YearIdentifier
 } from "../types/CoreSwaggerTypes.ts"
 import { DataConsistencyIssueName } from "../types/DataConsistencyIssueName.ts"
 import { getAdminNavigationTarget } from "../utils/navigationUtils.ts"
@@ -258,6 +259,39 @@ export default function DataConsistencyIssueCard({ dataConsistencyIssue, airline
                 {
                     [t("issue.place.nonreviewed.label.name")]: place.name,
                     [t("issue.place.nonreviewed.label.country")]: place.country ?? ""
+                }
+            ),
+            resolve: navigate
+        },
+        [DataConsistencyIssueName.NonReviewedPlaceHighlights]: {
+            name: t("issue.place.highlight.nonreviewed.name"),
+            isResolvable: true,
+            getProperties: (place: Place): Record<string, string | number> => (
+                {
+                    [t("issue.place.highlight.nonreviewed.label.name")]: place.name,
+                    [t("issue.place.highlight.nonreviewed.label.country")]: place.country ?? ""
+                }
+            ),
+            resolve: navigate
+        },
+        [DataConsistencyIssueName.NonReviewedTripHighlights]: {
+            name: t("issue.trip.highlight.nonreviewed.name"),
+            isResolvable: true,
+            getProperties: (trip: Trip): Record<string, string | number> => (
+                {
+                    [t("issue.trip.highlight.nonreviewed.label.name")]: trip.name,
+                    [t("issue.trip.highlight.nonreviewed.label.from")]: formatTimestamp(trip.start ?? 0, t("general.format.date.year.included")),
+                    [t("issue.trip.highlight.nonreviewed.label.to")]: formatTimestamp(trip.end ?? 0, t("general.format.date.year.included"))
+                }
+            ),
+            resolve: navigate
+        },
+        [DataConsistencyIssueName.NonReviewedYearHighlights]: {
+            name: t("issue.year.highlight.nonreviewed.name"),
+            isResolvable: true,
+            getProperties: (year: YearIdentifier): Record<string, string | number> => (
+                {
+                    [t("issue.year.highlight.nonreviewed.label.year")]: year.id
                 }
             ),
             resolve: navigate

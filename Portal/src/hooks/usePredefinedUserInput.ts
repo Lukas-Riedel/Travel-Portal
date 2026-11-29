@@ -525,10 +525,29 @@ export const usePredefinedUserInput = (): UsePredefinedUserInputResult => {
 
     const showCreateHighlightToast = (createHighlight: () => Promise<Highlight>) =>
         showConfirmToast(
-            t("highlight.prompt.create.message"),
+            t("highlight.prompt.create.simple.message"),
             createHighlight,
-            t("highlight.prompt.create.confirmed"),
-            t("highlight.prompt.create.failed")
+            t("highlight.prompt.create.simple.confirmed"),
+            t("highlight.prompt.create.simple.failed")
+        )
+
+    const showCreateHighlightWithTierToast = (createHighlight: (tier: HighlightTier) => Promise<Highlight>) =>
+        showFormToast(
+            t("highlight.prompt.create.tier.message"),
+            [
+                {
+                    type: "select",
+                    label: t("highlight.prompt.create.tier.label.tier"),
+                    required: true,
+                    options: Object.values(HighlightTier).map(tier => ({
+                        id: tier,
+                        name: tier
+                    }))
+                }
+            ],
+            (tier: string | undefined) => createHighlight(tier as HighlightTier),
+            t("highlight.prompt.create.tier.confirmed"),
+            t("highlight.prompt.create.tier.failed")
         )
 
     const showUpdateMainHighlightToast = <T extends Highlightable>(updateMainHighlight: () => Promise<T>) =>
@@ -1559,6 +1578,7 @@ export const usePredefinedUserInput = (): UsePredefinedUserInputResult => {
         showOverwriteCompositeRegionToast,
         showOverwriteGeographicalRegionToast,
         showUpdateHighlightTierToast,
+        showCreateHighlightWithTierToast,
         showUploadPhotosToast,
         showSelectHighlightsToast,
         showAssignCategoryToast,

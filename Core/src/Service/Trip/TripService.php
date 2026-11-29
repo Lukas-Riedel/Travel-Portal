@@ -106,7 +106,7 @@
             $existingHighlightPhotoIds = array_map(fn($highlight) => $highlight->getPhoto()->getId(), $trip->getHighlights());
             foreach ($selectedPhotoIds as &$photoId) {
                 if (!in_array($photoId, $existingHighlightPhotoIds) && (!$onlyTripPlaceHighlights || in_array($photoId, $tripPlaceHighlightPhotoIds))) {
-                    $this->highlightService->createTripHighlight($tripId, $photoId);
+                    $this->highlightService->createTripHighlight($tripId, $photoId, null);
                 }
             }
         }

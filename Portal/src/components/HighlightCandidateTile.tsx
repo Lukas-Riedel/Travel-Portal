@@ -2,7 +2,7 @@ import { ImageUp, Plus, SendToBack } from "lucide-react"
 import { useState } from "react"
 
 import { usePredefinedUserInput } from "../hooks/usePredefinedUserInput"
-import type { Category, Highlight, Photo } from "../types/CoreSwaggerTypes"
+import type { Category, Highlight, HighlightTier, Photo } from "../types/CoreSwaggerTypes"
 import PhotoTile from "./PhotoTile"
 
 interface HighlightCandidateTileProps {
@@ -10,18 +10,24 @@ interface HighlightCandidateTileProps {
     description?: string
     photo: Photo
     categories?: Category[]
-    onHighlightCreated?: () => Promise<Highlight>
+    shouldAskForTier?: boolean
+    onHighlightCreated?: (tier?: HighlightTier) => Promise<Highlight>
     onHighlightCandidateCreated?: () => Promise<void>
 }
 
-export default function HighlightCandidateTile({ name, description, categories, photo, onHighlightCreated, onHighlightCandidateCreated }: HighlightCandidateTileProps) {
-    const { showCreateHighlightToast } = usePredefinedUserInput()
+export default function HighlightCandidateTile({ name, description, categories, photo, shouldAskForTier, onHighlightCreated, onHighlightCandidateCreated }: HighlightCandidateTileProps) {
+    const { showCreateHighlightToast, showCreateHighlightWithTierToast } = usePredefinedUserInput()
     const [overlayType, setOverlayType] = useState(0)
 
 
     const handleHighlightCreated = () => {
         if (onHighlightCreated) {
-            showCreateHighlightToast(onHighlightCreated)
+            if (shouldAskForTier) {
+                showCreateHighlightWithTierToast(onHighlightCreated)
+            }
+            else {
+                showCreateHighlightToast(() => onHighlightCreated())
+            }
         }
     }
 

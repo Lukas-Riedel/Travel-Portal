@@ -564,12 +564,13 @@ export const listPlaceAlbumPhotos = async (placeId: string, albumId: string): Pr
     coreClient.get<Photo[]>(`places/${placeId}/albums/${albumId}/photos`)
         .then(extractData)
 
-export const createPlaceHighlight = async (placeId: string, photoId: string): Promise<Highlight> =>
+export const createPlaceHighlight = async (placeId: string, photoId: string, tier?: HighlightTier): Promise<Highlight> =>
     coreClient.post<Highlight>(`places/${placeId}/highlights`,
         {
             photo: {
                 id: photoId
-            }
+            },
+            tier
         }
     ).then(extractData)
 
@@ -782,12 +783,13 @@ export const createWatchedFlight = async (flight: string, from: string, to: stri
         }
     ).then(extractData)
 
-export const createTripHighlight = async (tripId: string, photoId: string): Promise<Highlight> =>
+export const createTripHighlight = async (tripId: string, photoId: string, tier?: HighlightTier): Promise<Highlight> =>
     coreClient.post<Highlight>(`trips/${tripId}/highlights`,
         {
             photo: {
                 id: photoId
-            }
+            },
+            tier
         }
     ).then(extractData)
 
@@ -930,12 +932,13 @@ export const updateYearMainHighlight = async (year: number, mainHighlightId: str
         }
     ).then(extractData)
 
-export const createYearHighlight = async (year: number, photoId: string): Promise<Highlight> =>
+export const createYearHighlight = async (year: number, photoId: string, tier?: HighlightTier): Promise<Highlight> =>
     coreClient.post<Highlight>(`years/${year}/highlights`,
         {
             photo: {
                 id: photoId
-            }
+            },
+            tier
         }
     ).then(extractData)
 

@@ -104,14 +104,14 @@
                 if ($place !== null && count($photos) > 0) {
                     if ($place->getMainHighlight() === null) {
                         // TODO: Why is this here? Should ine in PlaceServiceListener.
-                        $this->highlightService->createPlaceHighlight($place->getId(), $album->getMainPhoto()?->getId() ?? $photos[0]->getId());
+                        $this->highlightService->createPlaceHighlight($place->getId(), $album->getMainPhoto()?->getId() ?? $photos[0]->getId(), null);
                     }
 
                     $tripIdsWithoutHighlights = array_unique(array_map(fn($trip) => $trip->getId(),
                         array_filter(array_map(fn($date) => $date->getTrip(), $place->getDates()),
                         fn($trip) => $trip !== null && $trip->getMainHighlight() === null)));
                     foreach ($tripIdsWithoutHighlights as &$tripId) {
-                        $this->highlightService->createTripHighlight($tripId, $album->getMainPhoto()?->getId() ?? $photos[0]->getId());
+                        $this->highlightService->createTripHighlight($tripId, $album->getMainPhoto()?->getId() ?? $photos[0]->getId(), null);
                     }
                     
                     $activeTripIds = array_unique(array_map(fn($trip) => $trip->getId(),

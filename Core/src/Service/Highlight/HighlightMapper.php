@@ -120,6 +120,20 @@
                 });
         }
 
+        public function selectEntityIdsWithNonReviewedHighlights(HighlightType $highlightType) : array {
+            $sql = <<<SQL
+                SELECT DISTINCT ht.id
+                FROM {$highlightType->getTableName()} ht
+                INNER JOIN highlight_identifier hi
+                    ON ht.highlight_id = hi.id
+                WHERE hi.reviewed IS NULL
+            SQL;
+
+            return $this->databaseClient
+                ->statementBuilder($sql)
+                ->getResultSetForColumn("id");
+        }
+
         public function selectHighlightId(string $photoId) : ?string {
             $sql = <<<'SQL'
                 SELECT id
@@ -146,7 +160,7 @@
                 ->getFirstColumn("photo_id");
         }
 
-        public function insertHighlightId(string $photoId) : bool {
+        public function insertHighlightId(string $photoId, ?HighlightTier $tier) : bool {
             $sql = <<<'SQL'
                 INSERT INTO highlight_identifier (
                     photo_id,
@@ -163,7 +177,7 @@
 
             return $this->databaseClient
                 ->statementBuilder($sql)
-                ->withParameters($photoId, HighlightTier::S->toNumber(), time())
+                ->withParameters($photoId, ($tier ?? HighlightTier::S)->toNumber(), $tier !== null ? time() : null)
                 ->execute() === 1;
         }
 

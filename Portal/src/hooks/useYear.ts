@@ -22,7 +22,7 @@ export const useYear = (year?: number): UseYearResult => {
 
     return {
         year: response,
-        createYearHighlight: (photoId: string) => createYearHighlight(year!, photoId).then(refetchResponse),
+        createYearHighlight: (photoId: string, tier?: HighlightTier) => createYearHighlight(year!, photoId, tier).then(refetchResponse),
         removeYearHighlight: (highlightId: string) => removeYearHighlight(year!, highlightId).then(refetchResponse),
         updateYearMainHighlight: (highlightId: string) => updateYearMainHighlight(year!, highlightId).then(setResponse),
         updateYearHighlightTier: (highlightId: string, tier: HighlightTier) =>

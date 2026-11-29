@@ -16,7 +16,7 @@ export interface UseTripResult {
     loadTrip: (candidateTripId: string) => Promise<Trip>
     moveTrip: (start: number) => Promise<Trip>
     updateTripName: (name: string) => Promise<Trip>
-    createTripHighlight: (photoId: string) => Promise<Highlight>
+    createTripHighlight: (photoId: string, tier?: HighlightTier) => Promise<Highlight>
     removeTripHighlight: (highlightId: string) => Promise<void>
     updateTripMainHighlight: (highlightId: string) => Promise<Trip>
     updateTripHighlightTier: (highlightId: string, tier: HighlightTier) => Promise<Highlight>

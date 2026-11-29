@@ -1,7 +1,7 @@
 import { Expand } from "lucide-react"
 import { useEffect, useState } from "react"
 
-import type { Category, Highlight, Photo } from "../types/CoreSwaggerTypes"
+import type { Category, Highlight, HighlightTier, Photo } from "../types/CoreSwaggerTypes"
 import type { HighlightCandidatesGroup } from "../types/HighlightCandidatesGroup"
 import HighlightCandidateTile from "./HighlightCandidateTile"
 import TileGrid from "./TileGrid.js"
@@ -11,11 +11,12 @@ interface HighlightCandidateTileGridProps {
     description?: string
     categories?: Category[]
     highlightCandidatesGroups: HighlightCandidatesGroup[]
-    onHighlightCreated?: (photoId: string) => Promise<Highlight>
+    shouldAskForTier?: (photoId: string) => boolean
+    onHighlightCreated?: (photoId: string, tier?: HighlightTier) => Promise<Highlight>
     onHighlightCandidateCreated?: (photo: Photo) => Promise<void>
 }
 
-export default function HighlightCandidateTileGrid({ name, description, categories, highlightCandidatesGroups, onHighlightCreated, onHighlightCandidateCreated }: HighlightCandidateTileGridProps) {
+export default function HighlightCandidateTileGrid({ name, description, categories, highlightCandidatesGroups, shouldAskForTier, onHighlightCreated, onHighlightCandidateCreated }: HighlightCandidateTileGridProps) {
     return highlightCandidatesGroups?.map(highlightCandidatesGroup => (
         <HighlightCandidateTileGridGroup
             key={highlightCandidatesGroup.title}
@@ -24,6 +25,7 @@ export default function HighlightCandidateTileGrid({ name, description, categori
             categories={categories}
             highlightCandidatesGroup={highlightCandidatesGroup}
             shouldLoadOnRender={highlightCandidatesGroups.length === 1}
+            shouldAskForTier={shouldAskForTier}
             onHighlightCreated={onHighlightCreated}
             onHighlightCandidateCreated={onHighlightCandidateCreated} />
     ))
@@ -35,11 +37,12 @@ interface HighlightCandidateTileGridGroupProps {
     categories?: Category[]
     highlightCandidatesGroup: HighlightCandidatesGroup
     shouldLoadOnRender: boolean
-    onHighlightCreated?: (photoId: string) => Promise<Highlight>
+    shouldAskForTier?: (photoId: string) => boolean
+    onHighlightCreated?: (photoId: string, tier?: HighlightTier) => Promise<Highlight>
     onHighlightCandidateCreated?: (photo: Photo) => Promise<void>
 }
 
-function HighlightCandidateTileGridGroup({ name, description, categories, highlightCandidatesGroup, shouldLoadOnRender, onHighlightCreated, onHighlightCandidateCreated }: HighlightCandidateTileGridGroupProps) {
+function HighlightCandidateTileGridGroup({ name, description, categories, highlightCandidatesGroup, shouldLoadOnRender, shouldAskForTier, onHighlightCreated, onHighlightCandidateCreated }: HighlightCandidateTileGridGroupProps) {
     const [photos, setPhotos] = useState<Photo[] | null>(null)
     const [isLoading, setIsLoading] = useState(false)
 
@@ -78,7 +81,8 @@ function HighlightCandidateTileGridGroup({ name, description, categories, highli
                             description={description}
                             categories={categories}
                             photo={photo}
-                            onHighlightCreated={onHighlightCreated && (() => onHighlightCreated(photo.id))}
+                            shouldAskForTier={shouldAskForTier?.(photo.id)}
+                            onHighlightCreated={onHighlightCreated && ((tier?: HighlightTier) => onHighlightCreated(photo.id, tier))}
                             onHighlightCandidateCreated={onHighlightCandidateCreated && (() => onHighlightCandidateCreated(photo))} />
                     ))}
                 </TileGrid>

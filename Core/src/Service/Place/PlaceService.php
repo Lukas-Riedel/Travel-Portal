@@ -101,7 +101,7 @@
             $existingHighlightPhotoIds = array_map(fn($highlight) => $highlight->getPhoto()->getId(), $place->getHighlights());
             foreach ($selectedPhotoIds as &$photoId) {
                 if (!in_array($photoId, $existingHighlightPhotoIds)) {
-                    $this->highlightService->createPlaceHighlight($placeId, $photoId);
+                    $this->highlightService->createPlaceHighlight($placeId, $photoId, null);
                 }
             }
         }

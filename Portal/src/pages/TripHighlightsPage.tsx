@@ -64,7 +64,10 @@ export default function TripHighlightsPage() {
             }))
         ), [places, trip])
 
-    const handleHighlightCreated = async (photoId: string) => createTripHighlight(photoId)
+    const placeHighlightPhotoIds = useMemo(() => new Set(places?.flatMap(place => place.highlights ?? []).map(highlight => highlight.photo.id)), [places])
+    const shouldAskForTier = (photoId: string) => !placeHighlightPhotoIds.has(photoId)
+
+    const handleHighlightCreated = async (photoId: string, tier?: HighlightTier) => createTripHighlight(photoId, tier)
         .then(highlight => (setCurrentPhotos(previous => previous ? previous.filter(photo => photo.id !== photoId) : null), highlight))
 
     const handleHighlightCandidateCreated = async (highlightCandidate: Photo) => {
@@ -81,6 +84,7 @@ export default function TripHighlightsPage() {
                 <HighlightCarousel
                     // TODO: Create a class with the method to obtain the full/thumbnail URL.
                     highlights={currentPhotos?.map(currentHighlightCandidate => ({ id: currentHighlightCandidate.id, photo: currentHighlightCandidate, url: { full: currentHighlightCandidate.url + "=w1200-h800", thumbnail: currentHighlightCandidate.url + "=w350-h233" }, tier: HighlightTier.S }))}
+                    shouldAskForTier={shouldAskForTier}
                     onHighlightCreated={hasRole(UserRole.TripHighlightEdit) ? handleHighlightCreated : undefined}
                     onHighlightRemoved={hasRole(UserRole.TripHighlightEdit) ? handleHighlightRemoved : undefined} />
             )}
@@ -89,6 +93,7 @@ export default function TripHighlightsPage() {
                 description={formatDateRange(trip?.start ?? 0, (trip?.end ?? 1) - 1, t("general.format.date.year.included"), configuration?.homeLocation?.timezone)}
                 categories={places?.map(place => getPlaceCategory(place, InternalCategoryCategory.MostSpecificWithMetadata)).filter((c): c is NonNullable<typeof c> => c != null).filter((c, i, arr) => !arr.slice(0, i).some(x => x.id === c.id))}
                 highlightCandidatesGroups={highlightCandidates ?? []}
+                shouldAskForTier={shouldAskForTier}
                 onHighlightCreated={hasRole(UserRole.TripHighlightEdit) ? handleHighlightCreated : undefined}
                 onHighlightCandidateCreated={hasRole(UserRole.TripHighlightEdit) ? handleHighlightCandidateCreated : undefined} />
         </>

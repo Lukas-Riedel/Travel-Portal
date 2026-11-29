@@ -49,6 +49,10 @@
             return $this->highlightMapper->selectHighlightsByPhotoIds($photoIds);
         }
 
+        public function getEntityIdsWithNonReviewedHighlights(HighlightType $highlightType) : array {
+            return $this->highlightMapper->selectEntityIdsWithNonReviewedHighlights($highlightType);
+        }
+
         public function getPlaceHighlights(string $placeId) : array {
             return $this->highlightMapper->selectHighlightsForEntity(HighlightType::Place, $placeId);
         }
@@ -101,11 +105,11 @@
             return array_merge($tripHighlights, $standaloneHighlights);
         }
 
-        public function createPlaceHighlight(string $placeId, string $photoId) : Highlight {
+        public function createPlaceHighlight(string $placeId, string $photoId, ?HighlightTier $tier) : Highlight {
             // TODO: Introduce a property for PlaceService $placeService, or move publishing CategoryHighlightCreated to onHighlightCreated.
             global $placeService;
 
-            $highlightId = $this->getOrCreateHighlightId($photoId);
+            $highlightId = $this->getOrCreateHighlightId($photoId, $tier);
 
             $this->transactionManager->executeAtomically(function() use(&$placeId, &$highlightId, &$placeService) {
                 $this->highlightMapper->insertHighlight(HighlightType::Place, $placeId, $highlightId);
@@ -127,11 +131,11 @@
            return $this->getHighlight($highlightId);
         }
 
-        public function createTripHighlight(string $tripId, string $photoId) : Highlight {
+        public function createTripHighlight(string $tripId, string $photoId, ?HighlightTier $tier) : Highlight {
             // TODO: Introduce a property for TripService $tripService, or move publishing YearHighlightCreated to onHighlightCreated.
             global $tripService;
 
-            $highlightId = $this->getOrCreateHighlightId($photoId);
+            $highlightId = $this->getOrCreateHighlightId($photoId, $tier);
 
             $this->transactionManager->executeAtomically(function() use(&$tripId, &$highlightId, &$tripService) {
                 $this->highlightMapper->insertHighlight(HighlightType::Trip, $tripId, $highlightId);
@@ -167,8 +171,8 @@
             return $this->getHighlight($highlightId);
         }
 
-        public function createYearHighlight(int $year, string $photoId) : Highlight {
-            $highlightId = $this->getOrCreateHighlightId($photoId);
+        public function createYearHighlight(int $year, string $photoId, ?HighlightTier $tier) : Highlight {
+            $highlightId = $this->getOrCreateHighlightId($photoId, $tier);
             $tripHighlightExists = !empty($this->highlightMapper->selectEntityIdsForHighlightId(HighlightType::Trip, $highlightId));
 
             $wasCreated = true;
@@ -371,13 +375,13 @@
             return $this->highlightMapper->selectEntityIdsForHighlightId($highlightType, $highlightId);
         }
         
-        private function getOrCreateHighlightId(string $photoId) : string {
+        private function getOrCreateHighlightId(string $photoId, ?HighlightTier $tier) : string {
             $highlightId = $this->highlightMapper->selectHighlightId($photoId);
             if ($highlightId !== null) {
                 return $highlightId;
             }
 
-            $this->highlightMapper->insertHighlightId($photoId);
+            $this->highlightMapper->insertHighlightId($photoId, $tier);
 
             return $this->highlightMapper->selectHighlightId($photoId);
         }

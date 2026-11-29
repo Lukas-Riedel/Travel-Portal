@@ -37,14 +37,15 @@ interface HighlightCarouselProps {
     onHighlightRemoved?: (highlightId: string) => Promise<void>
     onMainHighlightUpdated?: (highlightId: string) => Promise<Highlightable>
     onHighlightTierUpdated?: (highlightId: string, tier: HighlightTier) => Promise<Highlight>
-    onHighlightCreated?: (photoId: string) => Promise<Highlight>
+    shouldAskForTier?: (photoId: string) => boolean
+    onHighlightCreated?: (photoId: string, tier?: HighlightTier) => Promise<Highlight>
 }
 
-export default function HighlightCarousel({ highlights, place, onPhotoReplaced, onPhotoCorrected, onHighlightRemoved, onMainHighlightUpdated, onHighlightTierUpdated, onHighlightCreated }: HighlightCarouselProps) {
+export default function HighlightCarousel({ highlights, place, onPhotoReplaced, onPhotoCorrected, onHighlightRemoved, onMainHighlightUpdated, onHighlightTierUpdated, shouldAskForTier, onHighlightCreated }: HighlightCarouselProps) {
     const { t } = useTranslation()
 
     const onlineAgents = useOnlineAgents()
-    const { showCreateHighlightToast, showUpdateHighlightToast, showRemoveHighlightToast, showUpdateMainHighlightToast, showReplacePhotoToast, showUpdateHighlightTierToast } = usePredefinedUserInput()
+    const { showCreateHighlightToast, showCreateHighlightWithTierToast, showUpdateHighlightToast, showRemoveHighlightToast, showUpdateMainHighlightToast, showReplacePhotoToast, showUpdateHighlightTierToast } = usePredefinedUserInput()
 
     const slideshowAutostartEnabled = !(onPhotoReplaced || onPhotoCorrected || onHighlightRemoved || onMainHighlightUpdated || onHighlightTierUpdated)
 
@@ -107,14 +108,21 @@ export default function HighlightCarousel({ highlights, place, onPhotoReplaced, 
             return
         }
 
-        showCreateHighlightToast(() => onHighlightCreated(highlight.photo.id)
+        const createHighlight = (tier?: HighlightTier) => onHighlightCreated(highlight.photo.id, tier)
             .then(result => {
                 const newHighlights = [...shuffledHighlights]
                 newHighlights.splice(currentHighlightIndex, 1)
                 setShuffledHighlights(newHighlights)
                 setCurrentHighlightIndex(previous => Math.max(0, Math.min(previous, newHighlights.length - 1)))
                 return result
-            }))
+            })
+
+        if (shouldAskForTier?.(highlight.photo.id)) {
+            showCreateHighlightWithTierToast(createHighlight)
+        }
+        else {
+            showCreateHighlightToast(() => createHighlight())
+        }
     }
 
     const handlePhotoReplaced = () => {

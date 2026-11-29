@@ -87,6 +87,7 @@ export interface UsePredefinedUserInputResult {
     showRemovePhotoToast: (removePhoto: () => Promise<void>) => Promise<boolean>
     showLogFlightToast: (logFlight: (actualDeparture?: Date, actualArrival?: Date, fromCode?: string, toCode?: string, aircraft?: string, registration?: string) => Promise<Flight>) => Promise<boolean>
     showCreateHighlightToast: (createHighlight: () => Promise<Highlight>) => Promise<boolean>
+    showCreateHighlightWithTierToast: (createHighlight: (tier: HighlightTier) => Promise<Highlight>) => Promise<boolean>
     showUpdateMainHighlightToast: <T extends Highlightable> (updateMainHighlight: () => Promise<T>) => Promise<boolean>
     // TODO: According to usage, this should be renamed to showUpdatePhotoToast.
     showUpdateHighlightToast: (updateHighlight: () => Promise<Photo>) => Promise<boolean>

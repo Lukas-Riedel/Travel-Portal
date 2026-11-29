@@ -40,7 +40,7 @@ export const useTrip = (tripId?: string): UseTripResult => {
         loadTrip: (candidateTripId: string) => replaceTrip(tripId!, candidateTripId).then(setResponse),
         moveTrip: (start: number) => updateTripStart(tripId!, start).then(setResponse),
         updateTripName: (name: string) => updateTripName(tripId!, name).then(setResponse),
-        createTripHighlight: (photoId: string) => createTripHighlight(tripId!, photoId).then(refetchResponse),
+        createTripHighlight: (photoId: string, tier?: HighlightTier) => createTripHighlight(tripId!, photoId, tier).then(refetchResponse),
         removeTripHighlight: (highlightId: string) => removeTripHighlight(tripId!, highlightId).then(refetchResponse),
         updateTripMainHighlight: (highlightId: string) => updateTripMainHighlight(tripId!, highlightId).then(setResponse),
         updateTripHighlightTier: (highlightId: string, tier: HighlightTier) =>

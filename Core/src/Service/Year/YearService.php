@@ -78,7 +78,7 @@
             $existingHighlightPhotoIds = array_map(fn($highlight) => $highlight->getPhoto()->getId(), $year->getHighlights());
             foreach ($selectedPhotoIds as &$photoId) {
                 if (!in_array($photoId, $existingHighlightPhotoIds)) {
-                    $this->highlightService->createYearHighlight($yearId, $photoId);
+                    $this->highlightService->createYearHighlight($yearId, $photoId, null);
                 }
             }
         }

@@ -50,7 +50,7 @@ export const usePlace = (placeId?: string, nearbyPlaces?: number): UsePlaceResul
         place: response ?? null,
         updatePlaceName: (name: string) => updatePlaceName(placeId!, name).then(refetchResponse),
         updatePlaceAddress: (address: string) => getCoordinates(address).then(coordinates => updatePlaceLocation(placeId!, coordinates.latitude, coordinates.longitude)).then(refetchResponse),
-        createPlaceHighlight: (photoId: string) => createPlaceHighlight(placeId!, photoId).then(refetchResponse),
+        createPlaceHighlight: (photoId: string, tier?: HighlightTier) => createPlaceHighlight(placeId!, photoId, tier).then(refetchResponse),
         removePlaceHighlight: (highlightId: string) => removePlaceHighlight(placeId!, highlightId).then(refetchResponse),
         updatePlaceMainHighlight: (highlightId: string) => updatePlaceMainHighlight(placeId!, highlightId).then(refetchResponse),
         updatePlaceHighlightTier: (highlightId: string, tier: HighlightTier) =>

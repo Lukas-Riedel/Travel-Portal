@@ -55,7 +55,10 @@ export default function YearHighlightsPage() {
         return [...(tripHighlightCandidates ?? []), ...(dayTripHighlightCandidates ?? [])]
     }, [trips, year, places])
 
-    const handleHighlightCreated = async (photoId: string) => createYearHighlight(photoId)
+    const tripHighlightPhotoIds = useMemo(() => new Set(trips?.flatMap(trip => trip.highlights ?? []).map(highlight => highlight.photo.id)), [trips])
+    const shouldAskForTier = (photoId: string) => !tripHighlightPhotoIds.has(photoId)
+
+    const handleHighlightCreated = async (photoId: string, tier?: HighlightTier) => createYearHighlight(photoId, tier)
         .then(highlight => (setCurrentPhotos(previous => previous ? previous.filter(photo => photo.id !== photoId) : null), highlight))
 
     const handleHighlightCandidateCreated = async (highlightCandidate: Photo) => {
@@ -71,12 +74,14 @@ export default function YearHighlightsPage() {
             {currentPhotos && (
                 <HighlightCarousel
                     highlights={currentPhotos?.map(currentHighlightCandidate => ({ id: currentHighlightCandidate.id, photo: currentHighlightCandidate, url: { full: currentHighlightCandidate.url, thumbnail: currentHighlightCandidate.url }, tier: HighlightTier.S }))}
+                    shouldAskForTier={shouldAskForTier}
                     onHighlightCreated={hasRole(UserRole.YearHighlightEdit) ? handleHighlightCreated : undefined}
                     onHighlightRemoved={hasRole(UserRole.YearHighlightEdit) ? handleHighlightRemoved : undefined} />
             )}
             <HighlightCandidateTileGrid
                 name={yearParameter ?? null}
                 highlightCandidatesGroups={highlightCandidates ?? []}
+                shouldAskForTier={shouldAskForTier}
                 onHighlightCreated={hasRole(UserRole.YearHighlightEdit) ? handleHighlightCreated : undefined}
                 onHighlightCandidateCreated={hasRole(UserRole.YearHighlightEdit) ? handleHighlightCandidateCreated : undefined} />
         </>

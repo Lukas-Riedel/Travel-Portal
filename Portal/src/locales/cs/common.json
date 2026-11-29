@@ -335,6 +335,26 @@
                         "to": "Do"
                     }
                 }
+            },
+            "highlight": {
+                "nonreviewed": {
+                    "name": "Výlet s nezrevidovanými highlighty",
+                    "label": {
+                        "name": "Název",
+                        "from": "Od",
+                        "to": "Do"
+                    }
+                }
+            }
+        },
+        "year": {
+            "highlight": {
+                "nonreviewed": {
+                    "name": "Rok s nezrevidovanými highlighty",
+                    "label": {
+                        "year": "Rok"
+                    }
+                }
             }
         },
         "flight": {
@@ -429,6 +449,15 @@
                 "label": {
                     "coordinates": "Souřadnice",
                     "place": "Místo {{index}}"
+                }
+            },
+            "highlight": {
+                "nonreviewed": {
+                    "name": "Místo s nezrevidovanými highlighty",
+                    "label": {
+                        "name": "Název",
+                        "country": "Stát"
+                    }
                 }
             }
         },
@@ -1124,7 +1153,6 @@
                 "categories": "Zkontrolovat kategorie",
                 "labels": "Nastavit štítky",
                 "highlights": "Nastavit highlighty",
-                "highlightTier": "Nastavit tier highlightů",
                 "albumMainPhotos": "Nastavit úvodní fotky alb"
             }
         },
@@ -1331,9 +1359,19 @@
                 "failed": "Při vytváření highlightů došlo k chybě"
             },
             "create": {
-                "message": "Opravdu chceš přidat tento highlight?",
-                "confirmed": "Highlight byl úspěšně vytvořen",
-                "failed": "Nepodařilo se vytvořit highlight"
+                "simple": {
+                    "message": "Opravdu chceš přidat tento highlight?",
+                    "confirmed": "Highlight byl úspěšně vytvořen",
+                    "failed": "Nepodařilo se vytvořit highlight"
+                },
+                "tier": {
+                    "message": "Vyber tier nového highlightu:",
+                    "label": {
+                        "tier": "Tier"
+                    },
+                    "confirmed": "Highlight byl úspěšně vytvořen",
+                    "failed": "Nepodařilo se vytvořit highlight"
+                }
             },
             "feature": {
                 "message": "Opravdu chceš nastavit tento highlight jako hlavní highlight?",
