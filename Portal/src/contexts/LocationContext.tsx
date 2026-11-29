@@ -1,4 +1,4 @@
-import { createContext, type ReactNode,useContext, useEffect, useState } from "react"
+import { createContext, type ReactNode, useContext, useEffect, useState } from "react"
 
 import type { Coordinates } from "../types/Coordinates.ts"
 import type { UseLocationResult } from "../types/UseLocationResult.ts"

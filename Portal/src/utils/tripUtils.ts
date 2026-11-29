@@ -1,8 +1,25 @@
 import { differenceInCalendarDays, endOfDay, format, fromUnixTime, isSameDay, startOfDay } from "date-fns"
 import { fromZonedTime } from "date-fns-tz"
 
-import type { CarRental, Date, Flight, Place, PublicHoliday, Stay, Trip, TripIdentifier } from "../types/CoreSwaggerTypes"
-import { getCurrentOrMaximumAllowedTimestamp, getEndOfTodayOrMaximumAllowedTimestamp, getMaximumAllowedTimetamp, getStartOfTodayOrMaximumAllowedTimestamp, getTimezoneOrDefault, getZonedDate, ONE_DAY_SECONDS } from "./timeUtils"
+import type {
+    CarRental,
+    Date,
+    Flight,
+    Place,
+    PublicHoliday,
+    Stay,
+    Trip,
+    TripIdentifier
+} from "../types/CoreSwaggerTypes"
+import {
+    getCurrentOrMaximumAllowedTimestamp,
+    getEndOfTodayOrMaximumAllowedTimestamp,
+    getMaximumAllowedTimetamp,
+    getStartOfTodayOrMaximumAllowedTimestamp,
+    getTimezoneOrDefault,
+    getZonedDate,
+    ONE_DAY_SECONDS
+} from "./timeUtils"
 
 const PUBLIC_HOLIDAY_DATE_FORMAT = "d.M.yyyy"
 

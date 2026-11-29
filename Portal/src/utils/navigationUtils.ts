@@ -2,7 +2,21 @@ import { AdminMenuTabName } from "../types/AdminMenuTabName.ts"
 import type { AdminNavigationTarget } from "../types/AdminNavigationTarget.ts"
 import { AppLinkTarget } from "../types/AppLinkTarget.ts"
 import type { Coordinates } from "../types/Coordinates.ts"
-import type { Airline, Airport, AirportIdentifier, Category, CategoryIdentifier, Flight, Label, Place, PlaceIdentifier, Trip, TripIdentifier, Year, YearIdentifier } from "../types/CoreSwaggerTypes.ts"
+import type {
+    Airline,
+    Airport,
+    AirportIdentifier,
+    Category,
+    CategoryIdentifier,
+    Flight,
+    Label,
+    Place,
+    PlaceIdentifier,
+    Trip,
+    TripIdentifier,
+    Year,
+    YearIdentifier
+} from "../types/CoreSwaggerTypes.ts"
 import type { Navigable } from "../types/Navigable.ts"
 import type { PlaceAlbum } from "../types/PlaceAlbum.ts"
 import { PlansMenuTabName } from "../types/PlansMenuTabName.ts"

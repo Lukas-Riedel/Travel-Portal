@@ -6,7 +6,13 @@ import HighlightCarousel from "../components/HighlightCarousel.tsx"
 import { useAuth } from "../contexts/AuthContext.tsx"
 import { useCategory } from "../hooks/useCategory.ts"
 import { useRegularPlaces } from "../hooks/useRegularPlaces.ts"
-import { HighlightTier, type Photo,PlaceIncludedEntity, PlaceSortingStrategy, UserRole } from "../types/CoreSwaggerTypes.ts"
+import {
+    HighlightTier,
+    type Photo,
+    PlaceIncludedEntity,
+    PlaceSortingStrategy,
+    UserRole
+} from "../types/CoreSwaggerTypes.ts"
 
 export default function CategoryHighlightsPage() {
     const { categoryId } = useParams()

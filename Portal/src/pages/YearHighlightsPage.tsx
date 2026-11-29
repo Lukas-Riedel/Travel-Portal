@@ -8,7 +8,14 @@ import { useAuth } from "../contexts/AuthContext.tsx"
 import { useRegularPlaces } from "../hooks/useRegularPlaces"
 import { useRegularTrips } from "../hooks/useRegularTrips"
 import { useYear } from "../hooks/useYear"
-import { HighlightTier, type Photo,PlaceIncludedEntity, PlaceSortingStrategy, TripIncludedEntity, UserRole } from "../types/CoreSwaggerTypes.ts"
+import {
+    HighlightTier,
+    type Photo,
+    PlaceIncludedEntity,
+    PlaceSortingStrategy,
+    TripIncludedEntity,
+    UserRole
+} from "../types/CoreSwaggerTypes.ts"
 import { getTripFullName } from "../utils/tripUtils.ts"
 
 export default function YearHighlightsPage() {

@@ -1,5 +1,22 @@
 import { format, isToday } from "date-fns"
-import { Bed, Car, Copy, Footprints, ImagePlus, MapPin, NotebookPen, OctagonAlert, PartyPopper, Plane, PlaneTakeoff, Ship, Sunrise, Sunset, Trash2, Upload } from "lucide-react"
+import {
+    Bed,
+    Car,
+    Copy,
+    Footprints,
+    ImagePlus,
+    MapPin,
+    NotebookPen,
+    OctagonAlert,
+    PartyPopper,
+    Plane,
+    PlaneTakeoff,
+    Ship,
+    Sunrise,
+    Sunset,
+    Trash2,
+    Upload
+} from "lucide-react"
 import { useEffect, useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
 import ReactMarkdown from "react-markdown"
@@ -9,7 +26,18 @@ import { useLocale } from "../hooks/useLocale.ts"
 import { useOnlineAgents } from "../hooks/useOnlineAgents.ts"
 import { usePredefinedUserInput } from "../hooks/usePredefinedUserInput.ts"
 import type { Coordinates } from "../types/Coordinates.ts"
-import { type Album, type CarRental, type Date as PlaceDate, type Fitness, type Flight, type Note, type Place, type PublicHoliday, type Stay, type TripIdentifier } from "../types/CoreSwaggerTypes.ts"
+import {
+    type Album,
+    type CarRental,
+    type Date as PlaceDate,
+    type Fitness,
+    type Flight,
+    type Note,
+    type Place,
+    type PublicHoliday,
+    type Stay,
+    type TripIdentifier
+} from "../types/CoreSwaggerTypes.ts"
 import { getEntityPrettyName } from "../utils/formattingUtils.ts"
 import { getFlightLink, getMapLink, getSatelliteLink } from "../utils/navigationUtils.ts"
 import { getSunAltitude, getSunrise, getSunset } from "../utils/sunUtils.ts"

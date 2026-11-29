@@ -5,6 +5,7 @@ import reactRefresh from "eslint-plugin-react-refresh"
 import tseslint from "typescript-eslint"
 import unusedImports from "eslint-plugin-unused-imports"
 import simpleImportSort from "eslint-plugin-simple-import-sort"
+import stylistic from "@stylistic/eslint-plugin"
 
 export default tseslint.config(
     { ignores: ["dist"] },
@@ -46,6 +47,7 @@ export default tseslint.config(
             "react-refresh": reactRefresh,
             "unused-imports": unusedImports,
             "simple-import-sort": simpleImportSort,
+            "@stylistic": stylistic,
         },
         rules: {
             ...reactHooks.configs.recommended.rules,
@@ -68,6 +70,18 @@ export default tseslint.config(
             "@typescript-eslint/consistent-type-imports": ["error", {
                 prefer: "type-imports",
                 fixStyle: "inline-type-imports",
+            }],
+            // Import/export formatting (auto-fixable)
+            "@stylistic/object-curly-spacing": ["error", "always"],
+            "@stylistic/comma-spacing": "error",
+            "@stylistic/no-multi-spaces": "error",
+            "@stylistic/object-curly-newline": ["error", {
+                ImportDeclaration: { multiline: true, consistent: true },
+                ExportDeclaration: { multiline: true, consistent: true },
+            }],
+            // Checks indentation of imports only; everything else is ignored
+            "@stylistic/indent": ["error", 4, {
+                ignoredNodes: ["Program > :not(ImportDeclaration)", "Program > :not(ImportDeclaration) *"],
             }],
         },
     },

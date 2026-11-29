@@ -1,7 +1,38 @@
 import type { GeoJSON, Geometry } from "geojson"
 
 import type { AppConfiguration } from "./CoreSwaggerTypes.ts"
-import type { Airline, Airport, Album, Category, CategoryCategory, CategoryMetadata, CompositeRegion, Device, Document, Expense, ExpenseCurrency, Fitness, Flight, FlightType, GeographicalRegion, Highlight, HighlightTier, Label, LabelMetadata, LifestyleEvent, Note, Photo, Place, Subscription, Task, TaskPriority, TimeTrackingEvent, TimeTrackingEventType, Trip, Voucher } from "./CoreSwaggerTypes.ts"
+import type {
+    Airline,
+    Airport,
+    Album,
+    Category,
+    CategoryCategory,
+    CategoryMetadata,
+    CompositeRegion,
+    Device,
+    Document,
+    Expense,
+    ExpenseCurrency,
+    Fitness,
+    Flight,
+    FlightType,
+    GeographicalRegion,
+    Highlight,
+    HighlightTier,
+    Label,
+    LabelMetadata,
+    LifestyleEvent,
+    Note,
+    Photo,
+    Place,
+    Subscription,
+    Task,
+    TaskPriority,
+    TimeTrackingEvent,
+    TimeTrackingEventType,
+    Trip,
+    Voucher
+} from "./CoreSwaggerTypes.ts"
 import type { Highlightable } from "./Highlightable.ts"
 
 export interface UsePredefinedUserInputResult {

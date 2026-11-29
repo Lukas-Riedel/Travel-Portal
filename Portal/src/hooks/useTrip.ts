@@ -1,11 +1,26 @@
 import {
-createTripExpense, createTripHighlight, createTripNote,     createTripTask,
-    getTrip, refreshTripHighlights,
-removeTrip, removeTripExpense,
-removeTripHighlight,
-removeTripNote,
+    createTripExpense,
+    createTripHighlight,
+    createTripNote,
+    createTripTask,
+    getTrip,
+    refreshTripHighlights,
+    removeTrip,
+    removeTripExpense,
+    removeTripHighlight,
+    removeTripNote,
     removeTripTask,
-replaceTrip, updateHighlightTier,     updateTripExpenseDescription, updateTripExpenseValue,     updateTripMainHighlight, updateTripName,     updateTripNoteContent, updateTripStart,         updateTripTaskPriority,updateTripTaskTitle} from "../clients/coreClient.ts"
+    replaceTrip,
+    updateHighlightTier,
+    updateTripExpenseDescription,
+    updateTripExpenseValue,
+    updateTripMainHighlight,
+    updateTripName,
+    updateTripNoteContent,
+    updateTripStart,
+    updateTripTaskPriority,
+    updateTripTaskTitle
+} from "../clients/coreClient.ts"
 import type { ExpenseCurrency, ExpenseType, HighlightTier, TaskPriority } from "../types/CoreSwaggerTypes.ts"
 import type { UseTripResult } from "../types/UseTripResult.ts"
 import { ONE_HOUR_SECONDS } from "../utils/timeUtils.ts"

@@ -1,4 +1,4 @@
-import { Images,Map as MapIcon } from "lucide-react"
+import { Images, Map as MapIcon } from "lucide-react"
 import { useLayoutEffect, useRef, useState } from "react"
 
 import type { Place } from "../types/CoreSwaggerTypes.ts"

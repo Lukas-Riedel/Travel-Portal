@@ -1,5 +1,5 @@
 import { ArrowLeft, ArrowRight } from "lucide-react"
-import { Children,useCallback, useEffect, useState } from "react"
+import { Children, useCallback, useEffect, useState } from "react"
 
 import { cn } from "../utils/formattingUtils.ts"
 import LoadingCard from "./LoadingCard.tsx"

@@ -1,7 +1,19 @@
 import { endOfDay, startOfDay, subDays } from "date-fns"
 import { useTranslation } from "react-i18next"
 import { TailSpin } from "react-loader-spinner"
-import { Bar, BarChart, CartesianGrid, Cell, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts"
+import {
+    Bar,
+    BarChart,
+    CartesianGrid,
+    Cell,
+    Line,
+    LineChart,
+    ReferenceLine,
+    ResponsiveContainer,
+    Tooltip,
+    XAxis,
+    YAxis
+} from "recharts"
 
 import { useFormatters } from "../hooks/useFormatters.ts"
 import { type LifestyleEvent, LifestyleEventType } from "../types/CoreSwaggerTypes.ts"

@@ -2,7 +2,7 @@ import { ImageUp, Plus, SendToBack } from "lucide-react"
 import { useState } from "react"
 
 import { usePredefinedUserInput } from "../hooks/usePredefinedUserInput"
-import type { Category, Highlight,Photo } from "../types/CoreSwaggerTypes"
+import type { Category, Highlight, Photo } from "../types/CoreSwaggerTypes"
 import PhotoTile from "./PhotoTile"
 
 interface HighlightCandidateTileProps {

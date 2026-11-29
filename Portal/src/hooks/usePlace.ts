@@ -1,14 +1,26 @@
 import { useEffect } from "react"
 
 import {
-createPlaceHighlight, createPlaceLabel, createPlaceNote, getCoordinates,     getPlace, refreshPlaceAlbum,     refreshPlaceHighlights,
-removePlaceHighlight,
-removePlaceLabel,
-removePlaceNote,
-removeRegularPlace,
-updateHighlightTier,     updatePlaceAlbumsReviewed,
+    createPlaceHighlight,
+    createPlaceLabel,
+    createPlaceNote,
+    getCoordinates,
+    getPlace,
+    refreshPlaceAlbum,
+    refreshPlaceHighlights,
+    removePlaceHighlight,
+    removePlaceLabel,
+    removePlaceNote,
+    removeRegularPlace,
+    updateHighlightTier,
+    updatePlaceAlbumsReviewed,
     updatePlaceCountry,
-    updatePlaceExcerpt, updatePlaceLocation,     updatePlaceMainHighlight, updatePlaceName,     updatePlaceNoteContent} from "../clients/coreClient.ts"
+    updatePlaceExcerpt,
+    updatePlaceLocation,
+    updatePlaceMainHighlight,
+    updatePlaceName,
+    updatePlaceNoteContent
+} from "../clients/coreClient.ts"
 import type { HighlightTier } from "../types/CoreSwaggerTypes.ts"
 import type { UsePlaceResult } from "../types/UsePlaceResult.ts"
 import { useAlbumsBeingUploaded } from "./useAlbumsBeingUploaded.ts"

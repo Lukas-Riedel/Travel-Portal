@@ -18,10 +18,18 @@ import { useEvents } from "../hooks/useEvents"
 import { useRegularPlaces } from "../hooks/useRegularPlaces"
 import { useTrip } from "../hooks/useTrip"
 import type { Place } from "../types/CoreSwaggerTypes.ts"
-import { type Airport, type Category, CategoryCategory, ExpenseType, PlaceIncludedEntity, PlaceSortingStrategy, UserRole } from "../types/CoreSwaggerTypes.ts"
+import {
+    type Airport,
+    type Category,
+    CategoryCategory,
+    ExpenseType,
+    PlaceIncludedEntity,
+    PlaceSortingStrategy,
+    UserRole
+} from "../types/CoreSwaggerTypes.ts"
 import { InternalCategoryCategory } from "../types/InternalCategoryCategory.ts"
 import { getPlaceCategory as doGetPlaceCategory } from "../utils/placeUtils.ts"
-import { getTripFullName, isPastTrip,isTripCandidate } from "../utils/tripUtils.ts"
+import { getTripFullName, isPastTrip, isTripCandidate } from "../utils/tripUtils.ts"
 
 export default function TripPage() {
     const { tripId } = useParams()

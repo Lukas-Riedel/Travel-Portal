@@ -1,5 +1,5 @@
 import { getToken, onMessage } from "firebase/messaging"
-import { createContext, type ReactNode,useContext, useEffect, useState } from "react"
+import { createContext, type ReactNode, useContext, useEffect, useState } from "react"
 
 import { createDevice } from "../clients/coreClient.ts"
 import { messaging } from "../lib/firebase.ts"

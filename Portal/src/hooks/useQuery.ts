@@ -1,5 +1,5 @@
 import type { UndefinedInitialDataOptions } from "@tanstack/react-query"
-import { useQuery as doUseQuery,useQueryClient } from "@tanstack/react-query"
+import { useQuery as doUseQuery, useQueryClient } from "@tanstack/react-query"
 
 import { useAuth } from "../contexts/AuthContext.jsx"
 import { UserRole } from "../types/CoreSwaggerTypes.ts"

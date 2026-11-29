@@ -1,5 +1,15 @@
 
-import { createLabelHighlight, getLabel, refreshLabelHighlights, removeLabel, removeLabelHighlight, updateHighlightTier,updateLabelMainHighlight, updateLabelMetadata, updateLabelName } from "../clients/coreClient.ts"
+import {
+    createLabelHighlight,
+    getLabel,
+    refreshLabelHighlights,
+    removeLabel,
+    removeLabelHighlight,
+    updateHighlightTier,
+    updateLabelMainHighlight,
+    updateLabelMetadata,
+    updateLabelName
+} from "../clients/coreClient.ts"
 import type { HighlightTier, LabelMetadata } from "../types/CoreSwaggerTypes.ts"
 import type { UseLabelResult } from "../types/UseLabelResult.ts"
 import { ONE_DAY_SECONDS } from "../utils/timeUtils.ts"

@@ -1,4 +1,29 @@
-import { Backpack, Calendar, CircleQuestionMark, Clock, Earth, HeartPulse, Landmark, Lightbulb, LocateFixed, LogIn, LogOut, Map as MapIcon, MapPin, MessageCircle, PieChart, PlaneIcon, Rss, Search, Settings, Tag, TowerControl, TreePalm, Waves, XIcon } from "lucide-react"
+import {
+    Backpack,
+    Calendar,
+    CircleQuestionMark,
+    Clock,
+    Earth,
+    HeartPulse,
+    Landmark,
+    Lightbulb,
+    LocateFixed,
+    LogIn,
+    LogOut,
+    Map as MapIcon,
+    MapPin,
+    MessageCircle,
+    PieChart,
+    PlaneIcon,
+    Rss,
+    Search,
+    Settings,
+    Tag,
+    TowerControl,
+    TreePalm,
+    Waves,
+    XIcon
+} from "lucide-react"
 import { useEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { Link, useLocation } from "react-router-dom"
@@ -12,7 +37,20 @@ import { useAuth } from "../contexts/AuthContext.tsx"
 import { useConfiguration } from "../contexts/ConfigContext.tsx"
 import { useCountryCategoriesMap } from "../hooks/useCountryCategoriesMap.ts"
 import { usePredefinedUserInput } from "../hooks/usePredefinedUserInput.ts"
-import { type AirlineIdentifier, type AirportIdentifier, CategoryCategory, type CategoryIdentifier, type Highlight, IndexableEntityType, type Label, type PlaceIdentifier, type SearchResult, type TripIdentifier, UserRole, type YearIdentifier } from "../types/CoreSwaggerTypes.ts"
+import {
+    type AirlineIdentifier,
+    type AirportIdentifier,
+    CategoryCategory,
+    type CategoryIdentifier,
+    type Highlight,
+    IndexableEntityType,
+    type Label,
+    type PlaceIdentifier,
+    type SearchResult,
+    type TripIdentifier,
+    UserRole,
+    type YearIdentifier
+} from "../types/CoreSwaggerTypes.ts"
 import type { Indexable } from "../types/Indexable.ts"
 import { StaticNavigationTarget } from "../types/StaticNavigationTarget.ts"
 import { getEntityPrettyName } from "../utils/formattingUtils.ts"

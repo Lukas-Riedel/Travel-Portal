@@ -1,4 +1,9 @@
-import { createLifestyleEvent, listLifestyleEvents, removeLifestyleEvent, updateLifestyleEventContent } from "../clients/coreClient.ts"
+import {
+    createLifestyleEvent,
+    listLifestyleEvents,
+    removeLifestyleEvent,
+    updateLifestyleEventContent
+} from "../clients/coreClient.ts"
 import type { LifestyleEventType } from "../types/CoreSwaggerTypes.ts"
 import type { UseLifestyleEventsResult } from "../types/UseLifestyleEventsResult.ts"
 import { ONE_HOUR_SECONDS } from "../utils/timeUtils.ts"

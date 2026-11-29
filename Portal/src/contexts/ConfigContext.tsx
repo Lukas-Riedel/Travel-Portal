@@ -1,4 +1,4 @@
-import { createContext, type ReactNode,useContext } from "react"
+import { createContext, type ReactNode, useContext } from "react"
 import { v4 as uuidv4 } from "uuid"
 
 import { listConfigurationEntries, replaceConfigurationEntry } from "../clients/coreClient.ts"

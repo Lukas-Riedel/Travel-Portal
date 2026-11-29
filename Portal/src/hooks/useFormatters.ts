@@ -2,7 +2,13 @@ import { useTranslation } from "react-i18next"
 
 import { StatisticsUnit } from "../types/CoreSwaggerTypes.ts"
 import type { UseFormattersResult } from "../types/UseFormattersResult.ts"
-import { getCurrentTimestamp, ONE_DAY_SECONDS, ONE_HOUR_SECONDS, ONE_MINUTE_SECONDS, ONE_WEEK_SECONDS } from "../utils/timeUtils.ts"
+import {
+    getCurrentTimestamp,
+    ONE_DAY_SECONDS,
+    ONE_HOUR_SECONDS,
+    ONE_MINUTE_SECONDS,
+    ONE_WEEK_SECONDS
+} from "../utils/timeUtils.ts"
 
 type UnitFormatter = (value: number) => string
 

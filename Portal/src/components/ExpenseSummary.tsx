@@ -1,5 +1,19 @@
 import { format, fromUnixTime } from "date-fns"
-import { Bed,CarFront, DollarSign, Edit2, FerrisWheel, Landmark, List, PieChart, Plane, Plus, TrainFront, Trash2, Users } from "lucide-react"
+import {
+    Bed,
+    CarFront,
+    DollarSign,
+    Edit2,
+    FerrisWheel,
+    Landmark,
+    List,
+    PieChart,
+    Plane,
+    Plus,
+    TrainFront,
+    Trash2,
+    Users
+} from "lucide-react"
 import { useEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { TailSpin } from "react-loader-spinner"
@@ -8,7 +22,7 @@ import { useConfiguration } from "../contexts/ConfigContext"
 import { usePredefinedUserInput } from "../hooks/usePredefinedUserInput.ts"
 import { useSubscriptions } from "../hooks/useSubscriptions"
 import { useVouchers } from "../hooks/useVouchers"
-import { type Expense,ExpenseCurrency, ExpenseType } from "../types/CoreSwaggerTypes.ts"
+import { type Expense, ExpenseCurrency, ExpenseType } from "../types/CoreSwaggerTypes.ts"
 import type { ExpenseCandidate } from "../types/ExpenseCandidate.ts"
 
 const EXPENSE_TYPES = {

@@ -1,9 +1,32 @@
-import { Backpack, CircleDollarSign, FileText, FingerprintPattern, ListChecks, MapIcon, MapPin, Plane, Plus, Settings, Smartphone, Ticket, TicketsPlane, TriangleAlert } from "lucide-react"
+import {
+    Backpack,
+    CircleDollarSign,
+    FileText,
+    FingerprintPattern,
+    ListChecks,
+    MapIcon,
+    MapPin,
+    Plane,
+    Plus,
+    Settings,
+    Smartphone,
+    Ticket,
+    TicketsPlane,
+    TriangleAlert
+} from "lucide-react"
 import { useTranslation } from "react-i18next"
 
 import {
-createGeographicalExtensionRegion,     createScheduledFlight, createWatchedFlight,     listRegularPlaces, logFlight, refreshPlaceAlbum, removeCandidatePlace, replaceFitness, updateCategoryMetadata,
-updatePlaceCountry,
+    createGeographicalExtensionRegion,
+    createScheduledFlight,
+    createWatchedFlight,
+    listRegularPlaces,
+    logFlight,
+    refreshPlaceAlbum,
+    removeCandidatePlace,
+    replaceFitness,
+    updateCategoryMetadata,
+    updatePlaceCountry
 } from "../clients/coreClient.ts"
 import AirlineCardGrid from "../components/AirlineCardGrid.tsx"
 import ConfigurationEditor from "../components/ConfigurationEditor.tsx"
@@ -39,10 +62,17 @@ import { useSubscriptions } from "../hooks/useSubscriptions.ts"
 import { useUpcomingOrCurrentTrip } from "../hooks/useUpcomingOrCurrentTrip.ts"
 import { useVouchers } from "../hooks/useVouchers.ts"
 import { AdminMenuTabName } from "../types/AdminMenuTabName.ts"
-import { CategoryCategory, DeviceType, FlightType, PlaceIncludedEntity, TripIncludedEntity, UserRole } from "../types/CoreSwaggerTypes.ts"
+import {
+    CategoryCategory,
+    DeviceType,
+    FlightType,
+    PlaceIncludedEntity,
+    TripIncludedEntity,
+    UserRole
+} from "../types/CoreSwaggerTypes.ts"
 import { getGeoFeatures, getGeoJson } from "../utils/geocodingUtils.ts"
 import { getGoogleCloudAuthenticationLink } from "../utils/navigationUtils.ts"
-import { getAirportLocalTime, getCurrentTimestamp, getNoonTimestamp,isTodayOrFutureDay } from "../utils/timeUtils.ts"
+import { getAirportLocalTime, getCurrentTimestamp, getNoonTimestamp, isTodayOrFutureDay } from "../utils/timeUtils.ts"
 
 const TAB_URL_QUERY_PARAM_NAME = "tab"
 const KEY_URL_QUERY_PARAM_NAME = "key"

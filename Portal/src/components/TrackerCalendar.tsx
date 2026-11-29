@@ -1,6 +1,31 @@
-import { addDays, addMonths, endOfYear, format, getDaysInMonth, isSameDay,startOfDay, startOfMonth, startOfWeek } from "date-fns"
+import {
+    addDays,
+    addMonths,
+    endOfYear,
+    format,
+    getDaysInMonth,
+    isSameDay,
+    startOfDay,
+    startOfMonth,
+    startOfWeek
+} from "date-fns"
 import { fromUnixTime } from "date-fns"
-import { CalendarPlus, ChevronLeft, ChevronRight, Clock, ClockPlus, Home,Palmtree, Pill, Plane, PlaneLanding, PlaneTakeoff, Plus, Shield, Trash2 } from "lucide-react"
+import {
+    CalendarPlus,
+    ChevronLeft,
+    ChevronRight,
+    Clock,
+    ClockPlus,
+    Home,
+    Palmtree,
+    Pill,
+    Plane,
+    PlaneLanding,
+    PlaneTakeoff,
+    Plus,
+    Shield,
+    Trash2
+} from "lucide-react"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 
@@ -10,11 +35,18 @@ import { useLocale } from "../hooks/useLocale.ts"
 import { usePredefinedUserInput } from "../hooks/usePredefinedUserInput.ts"
 import { usePublicHolidays } from "../hooks/usePublicHolidays.ts"
 import type { Trip } from "../types/CoreSwaggerTypes.ts"
-import { type TimeTrackingEvent,TimeTrackingEventType } from "../types/CoreSwaggerTypes.ts"
+import { type TimeTrackingEvent, TimeTrackingEventType } from "../types/CoreSwaggerTypes.ts"
 import { getEventHoursSum, getEvents, HOURS_PER_MAN_DAY, TIME_TRACKING_EVENT_TYPE_ICONS } from "../utils/eventUtils.ts"
 import { getFlightLink } from "../utils/navigationUtils.ts"
-import { formatTimestamp, getNoonTimestamp, getTimezoneOrDefault, getWeekday, getZonedDate, ONE_HOUR_SECONDS } from "../utils/timeUtils.ts"
-import { isDayInTrip,isTripBetweenDates } from "../utils/tripUtils.ts"
+import {
+    formatTimestamp,
+    getNoonTimestamp,
+    getTimezoneOrDefault,
+    getWeekday,
+    getZonedDate,
+    ONE_HOUR_SECONDS
+} from "../utils/timeUtils.ts"
+import { isDayInTrip, isTripBetweenDates } from "../utils/tripUtils.ts"
 import Tooltip from "./Tooltip.tsx"
 
 const DAY_OF_WEEK_FORMAT = "EE"

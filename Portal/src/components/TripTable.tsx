@@ -1,5 +1,5 @@
 import { ClockPlus } from "lucide-react"
-import {useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { TailSpin } from "react-loader-spinner"
 
@@ -9,7 +9,13 @@ import type { Trip } from "../types/CoreSwaggerTypes"
 import type { TimeTrackingEvent } from "../types/CoreSwaggerTypes"
 import { TimeTrackingEventType } from "../types/CoreSwaggerTypes"
 import { getEventHoursSum, getEvents, HOURS_PER_MAN_DAY } from "../utils/eventUtils"
-import { formatDateRange, getDaysFromTodayThrough, getTimezoneOrDefault, isBeginningOfCurrentYear, isToday } from "../utils/timeUtils"
+import {
+    formatDateRange,
+    getDaysFromTodayThrough,
+    getTimezoneOrDefault,
+    isBeginningOfCurrentYear,
+    isToday
+} from "../utils/timeUtils"
 import { getTripDaysCount, isDayInTrip, isEndDayOfTrip, isStartDayOfTrip } from "../utils/tripUtils"
 import AppLink from "./AppLink"
 import Tooltip from "./Tooltip"

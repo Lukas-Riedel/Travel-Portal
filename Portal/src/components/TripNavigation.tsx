@@ -1,4 +1,4 @@
-import {MoveLeft, MoveRight } from "lucide-react"
+import { MoveLeft, MoveRight } from "lucide-react"
 import { TailSpin } from "react-loader-spinner"
 
 import { useRegularTrips } from "../hooks/useRegularTrips.ts"

@@ -9,7 +9,13 @@ import { useAuth } from "../contexts/AuthContext.tsx"
 import { useConfiguration } from "../contexts/ConfigContext.tsx"
 import { useRegularPlaces } from "../hooks/useRegularPlaces"
 import { useTrip } from "../hooks/useTrip"
-import { HighlightTier, type Photo, PlaceIncludedEntity, PlaceSortingStrategy, UserRole } from "../types/CoreSwaggerTypes.ts"
+import {
+    HighlightTier,
+    type Photo,
+    PlaceIncludedEntity,
+    PlaceSortingStrategy,
+    UserRole
+} from "../types/CoreSwaggerTypes.ts"
 import { InternalCategoryCategory } from "../types/InternalCategoryCategory.ts"
 import { getPlaceCategory } from "../utils/placeUtils.ts"
 import { formatDateRange } from "../utils/timeUtils.ts"

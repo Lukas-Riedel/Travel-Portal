@@ -1,4 +1,10 @@
-import { createTripTask, listRegularTrips, removeTripTask, updateTripTaskPriority,updateTripTaskTitle } from "../clients/coreClient.ts"
+import {
+    createTripTask,
+    listRegularTrips,
+    removeTripTask,
+    updateTripTaskPriority,
+    updateTripTaskTitle
+} from "../clients/coreClient.ts"
 import type { TaskPriority, TripIncludedEntity } from "../types/CoreSwaggerTypes.ts"
 import type { UseRegularTripsResult } from "../types/UseRegularTripsResult.ts"
 import { ONE_HOUR_SECONDS } from "../utils/timeUtils.ts"

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react"
 import React from "react"
-import { Link, type LinkProps,useLocation } from "react-router-dom"
+import { Link, type LinkProps, useLocation } from "react-router-dom"
 
 import { AppLinkTarget } from "../types/AppLinkTarget.ts"
 import type { Navigable } from "../types/Navigable.ts"

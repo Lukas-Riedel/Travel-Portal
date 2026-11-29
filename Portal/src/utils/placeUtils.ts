@@ -1,6 +1,13 @@
 import { fromUnixTime, isSameDay } from "date-fns"
 
-import { type Album, type Category, type Date, type Highlight, type Place, type TripIdentifier } from "../types/CoreSwaggerTypes.ts"
+import {
+    type Album,
+    type Category,
+    type Date,
+    type Highlight,
+    type Place,
+    type TripIdentifier
+} from "../types/CoreSwaggerTypes.ts"
 import type { ExtendedCategoryCategory } from "../types/ExtendedCategoryCategory.ts"
 import { InternalCategoryCategory } from "../types/InternalCategoryCategory.ts"
 import { getCurrentOrMaximumAllowedTimestamp } from "./timeUtils.ts"

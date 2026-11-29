@@ -1,4 +1,4 @@
-import { Clock, type LucideIcon,PlaneLanding, PlaneTakeoff } from "lucide-react"
+import { Clock, type LucideIcon, PlaneLanding, PlaneTakeoff } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
 import { useAirline } from "../hooks/useAirline.ts"

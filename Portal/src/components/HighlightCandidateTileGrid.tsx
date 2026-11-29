@@ -1,7 +1,7 @@
 import { Expand } from "lucide-react"
-import { useEffect,useState } from "react"
+import { useEffect, useState } from "react"
 
-import type { Category, Highlight,Photo } from "../types/CoreSwaggerTypes"
+import type { Category, Highlight, Photo } from "../types/CoreSwaggerTypes"
 import type { HighlightCandidatesGroup } from "../types/HighlightCandidatesGroup"
 import HighlightCandidateTile from "./HighlightCandidateTile"
 import TileGrid from "./TileGrid.js"

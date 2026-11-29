@@ -9,7 +9,21 @@ import { usePredefinedUserInput } from "../hooks/usePredefinedUserInput.ts"
 import { AdminMenuTabName } from "../types/AdminMenuTabName.ts"
 import type { Place } from "../types/CoreSwaggerTypes.ts"
 import type { Trip } from "../types/CoreSwaggerTypes.ts"
-import { type Airline, type Airport, type Album, type Category, CategoryCategory, type CategoryIdentifier, type CategoryMetadata, type DataConsistencyIssue, type Fitness, type Flight, type GeographicalRegion, type Photo, type TimeBasedFitnessCollection } from "../types/CoreSwaggerTypes.ts"
+import {
+    type Airline,
+    type Airport,
+    type Album,
+    type Category,
+    CategoryCategory,
+    type CategoryIdentifier,
+    type CategoryMetadata,
+    type DataConsistencyIssue,
+    type Fitness,
+    type Flight,
+    type GeographicalRegion,
+    type Photo,
+    type TimeBasedFitnessCollection
+} from "../types/CoreSwaggerTypes.ts"
 import { DataConsistencyIssueName } from "../types/DataConsistencyIssueName.ts"
 import { getAdminNavigationTarget } from "../utils/navigationUtils.ts"
 import { getGoogleCalendarLink } from "../utils/navigationUtils.ts"

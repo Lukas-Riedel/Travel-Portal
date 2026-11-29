@@ -7,7 +7,7 @@ import HighlightCandidateTileGrid from "../components/HighlightCandidateTileGrid
 import HighlightCarousel from "../components/HighlightCarousel.tsx"
 import { useAuth } from "../contexts/AuthContext.tsx"
 import { usePlace } from "../hooks/usePlace"
-import { HighlightTier, type Photo,UserRole } from "../types/CoreSwaggerTypes.ts"
+import { HighlightTier, type Photo, UserRole } from "../types/CoreSwaggerTypes.ts"
 import { InternalCategoryCategory } from "../types/InternalCategoryCategory.ts"
 import { getPlaceCategory } from "../utils/placeUtils.ts"
 import { formatTimestamp, getCurrentTimestamp } from "../utils/timeUtils.ts"

@@ -1,4 +1,16 @@
-import { ArrowUpLeftFromCircle, ChevronDown, Clock, Cloud, CloudRain, CloudSun, Droplets, HelpCircle, type LucideIcon,Sun, Wind } from "lucide-react"
+import {
+    ArrowUpLeftFromCircle,
+    ChevronDown,
+    Clock,
+    Cloud,
+    CloudRain,
+    CloudSun,
+    Droplets,
+    HelpCircle,
+    type LucideIcon,
+    Sun,
+    Wind
+} from "lucide-react"
 import { useTranslation } from "react-i18next"
 
 import type { Coordinates } from "../types/Coordinates.ts"

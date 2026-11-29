@@ -19,7 +19,13 @@ import { useRegularTrips } from "../hooks/useRegularTrips"
 import { useTimeFilteredRegularPlaces } from "../hooks/useTimeFilteredRegularPlaces"
 import { useYear } from "../hooks/useYear"
 import type { Category, Place } from "../types/CoreSwaggerTypes.ts"
-import { type Airport, CategoryCategory, PlaceIncludedEntity, TripIncludedEntity, UserRole } from "../types/CoreSwaggerTypes.ts"
+import {
+    type Airport,
+    CategoryCategory,
+    PlaceIncludedEntity,
+    TripIncludedEntity,
+    UserRole
+} from "../types/CoreSwaggerTypes.ts"
 import { filterPlaceDates, getPlaceCategory as doGetPlaceCategory } from "../utils/placeUtils.ts"
 import { getDayOfYear, getZonedDate } from "../utils/timeUtils.ts"
 import { getCalendarEvents, isCurrentTrip, isFutureTrip, isPastTrip } from "../utils/tripUtils.ts"

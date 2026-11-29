@@ -1,7 +1,7 @@
 import { startOfDay } from "date-fns"
-import { ClockPlus, type LucideIcon,Palmtree, Pill, Shield } from "lucide-react"
+import { ClockPlus, type LucideIcon, Palmtree, Pill, Shield } from "lucide-react"
 
-import { type TimeTrackingEvent,TimeTrackingEventType } from "../types/CoreSwaggerTypes"
+import { type TimeTrackingEvent, TimeTrackingEventType } from "../types/CoreSwaggerTypes"
 import { getZonedDate } from "./timeUtils"
 
 export const HOURS_PER_MAN_DAY = 8

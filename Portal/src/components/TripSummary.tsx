@@ -17,8 +17,24 @@ import { getHaversineDistance } from "../utils/geocodingUtils.ts"
 import { getMapLink } from "../utils/navigationUtils.ts"
 import { getPlaceCategory } from "../utils/placeUtils.ts"
 import { getSunAltitude } from "../utils/sunUtils.ts"
-import { formatDateRange, formatTimestamp, getCurrentHour, getCurrentTimestamp, getTimezoneOrDefault, getTripDays, getZonedDate, isTodayOrFutureDay, ONE_DAY_SECONDS } from "../utils/timeUtils.ts"
-import { getCalendarEvents, getTripCarRentals, getTripPublicHoliday, getTripStay, isCurrentTrip } from "../utils/tripUtils.ts"
+import {
+    formatDateRange,
+    formatTimestamp,
+    getCurrentHour,
+    getCurrentTimestamp,
+    getTimezoneOrDefault,
+    getTripDays,
+    getZonedDate,
+    isTodayOrFutureDay,
+    ONE_DAY_SECONDS
+} from "../utils/timeUtils.ts"
+import {
+    getCalendarEvents,
+    getTripCarRentals,
+    getTripPublicHoliday,
+    getTripStay,
+    isCurrentTrip
+} from "../utils/tripUtils.ts"
 import AppLink from "./AppLink.tsx"
 import CategoryFlag from "./CategoryFlag.tsx"
 import DayCard from "./DayCard.tsx"

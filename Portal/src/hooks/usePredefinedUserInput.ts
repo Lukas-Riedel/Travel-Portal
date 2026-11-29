@@ -4,7 +4,38 @@ import { useTranslation } from "react-i18next"
 
 import { useConfiguration } from "../contexts/ConfigContext.tsx"
 import type { AppConfiguration } from "../types/CoreSwaggerTypes.ts"
-import { type Airline, type Airport, type Album, type Category, CategoryCategory, type CategoryMetadata, type CompositeRegion, type Device, type Document, type Expense, ExpenseCurrency, type Fitness, type Flight, FlightType, type GeographicalRegion, type Highlight, HighlightTier, type Label, type LabelMetadata, type LifestyleEvent, type Note, type Photo, type Place, type Subscription, type Task, TaskPriority, type TimeTrackingEvent, type TimeTrackingEventType, type Trip, type Voucher } from "../types/CoreSwaggerTypes.ts"
+import {
+    type Airline,
+    type Airport,
+    type Album,
+    type Category,
+    CategoryCategory,
+    type CategoryMetadata,
+    type CompositeRegion,
+    type Device,
+    type Document,
+    type Expense,
+    ExpenseCurrency,
+    type Fitness,
+    type Flight,
+    FlightType,
+    type GeographicalRegion,
+    type Highlight,
+    HighlightTier,
+    type Label,
+    type LabelMetadata,
+    type LifestyleEvent,
+    type Note,
+    type Photo,
+    type Place,
+    type Subscription,
+    type Task,
+    TaskPriority,
+    type TimeTrackingEvent,
+    type TimeTrackingEventType,
+    type Trip,
+    type Voucher
+} from "../types/CoreSwaggerTypes.ts"
 import type { Highlightable } from "../types/Highlightable.ts"
 import type { UsePredefinedUserInputResult } from "../types/UsePredefinedUserInputResult.ts"
 import { formatTimestamp } from "../utils/timeUtils.ts"

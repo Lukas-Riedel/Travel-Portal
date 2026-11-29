@@ -1,4 +1,14 @@
-import type { Expense, ExpenseCurrency, ExpenseType, Highlight, HighlightTier, Note, Task, TaskPriority, Trip } from "./CoreSwaggerTypes.ts"
+import type {
+    Expense,
+    ExpenseCurrency,
+    ExpenseType,
+    Highlight,
+    HighlightTier,
+    Note,
+    Task,
+    TaskPriority,
+    Trip
+} from "./CoreSwaggerTypes.ts"
 
 export interface UseTripResult {
     trip: Trip | null,
