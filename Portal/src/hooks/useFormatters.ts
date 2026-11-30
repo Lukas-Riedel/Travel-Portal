@@ -128,7 +128,7 @@ export function useFormatters(): UseFormattersResult {
             [StatisticsUnit.Kilometers]: formatKilometers,
             [StatisticsUnit.ElevationMeters]: formatElevationMeters,
             [StatisticsUnit.Photos]: formatPhotos,
-            [StatisticsUnit.Duration]: formatDuration,
+            [StatisticsUnit.Duration]: value => formatDuration(value, false, true),
             [StatisticsUnit.Countries]: formatCountries,
             [StatisticsUnit.Places]: formatPlaces,
             [StatisticsUnit.MainCurrency]: value => `${value} ${mainCurrency || ""}`.trim(),
