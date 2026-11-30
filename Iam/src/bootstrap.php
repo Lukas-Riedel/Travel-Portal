@@ -30,7 +30,7 @@
 
     // Clients.
     $distributedCacheClient = new RedisCacheClient(getenv("REDIS_HOST"), getenv("REDIS_PORT"), getenv("REDIS_PASSWORD"));
-    $httpClient = new StandardHttpClient(getenv("APP_NAME"), $loggingContext, $logger);
+    $httpClient = new StandardHttpClient(getenv("APP_NAME"), $loggingContext, $logger, array());
     $encryptionClient = new EncryptionClient(getenv("ENCRYPTION_PRIVATE_KEY"));
     $healthCheckables = array(
         $distributedCacheClient

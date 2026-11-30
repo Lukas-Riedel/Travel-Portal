@@ -8,7 +8,7 @@
     // TODO: Replace cURL with Guzzle.
     class StandardHttpClient implements HttpClient {
 
-        private const MAX_PAYLOAD_LOG_LENGTH = 1000;
+        private const REDACTED_VALUE = "[REDACTED]";
     
         private const USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
         private const DEFAULT_HEADERS = array(
@@ -22,16 +22,17 @@
         private readonly Logger $logger;
 
         private readonly string $appName;
+        private readonly array $secrets;
 
-        public function __construct(string $appName, LoggingContext $loggingContext, Logger $logger) {
+        public function __construct(string $appName, LoggingContext $loggingContext, Logger $logger, array $secrets) {
             $this->appName = $appName;
             $this->loggingContext = $loggingContext;
             $this->logger = $logger;
+            $this->secrets = $this->getSecretVariants($secrets);
         }
 
         public function executeRequest(HttpMethod $method, string $url, array $headers = array(), mixed $payload = null, bool $includeResponseHeaders = false) : mixed {
-            $loggedPayload = is_resource($payload) ? "[STREAM]" : ($payload !== null && is_string($payload) && strlen($payload) > self::MAX_PAYLOAD_LOG_LENGTH ? substr($payload, 0, self::MAX_PAYLOAD_LOG_LENGTH) . "... [TRUNCATED]" : $payload);
-            $this->logger->debug("Sending the external request to '{$method->value} {$url}'...", array("headers" => $headers, "payload" => $loggedPayload));
+            $this->logger->debug("Sending the external request to '{$method->value} {$this->redactSecrets($url)}'...");
 
             $curl = $this->prepareCurl($method, $url, $headers, $includeResponseHeaders);
     
@@ -82,7 +83,7 @@
         }
 
         public function returns2xx(HttpMethod $method, string $url) : bool {
-            $this->logger->debug("Sending the external request to '{$method->value} {$url}'...");
+            $this->logger->debug("Sending the external request to '{$method->value} {$this->redactSecrets($url)}'...");
 
             $curl = $this->prepareCurl($method, $url);
 
@@ -118,6 +119,25 @@
             curl_setopt($curl, CURLOPT_ENCODING, "");
 
             return $curl;
+        }
+
+        private function getSecretVariants(array $secrets) : array {
+            $variants = array();
+            foreach ($secrets as &$secret) {
+                if (!is_string($secret) || $secret === "") {
+                    continue;
+                }
+
+                array_push($variants, $secret, urlencode($secret), rawurlencode($secret));
+            }
+
+            $variants = array_values(array_unique($variants));
+            usort($variants, fn(string $a, string $b) => strlen($b) <=> strlen($a));
+            return $variants;
+        }
+
+        private function redactSecrets(string $value) : string {
+            return $this->secrets ? str_replace($this->secrets, self::REDACTED_VALUE, $value) : $value;
         }
 
         private function parseHeaders($rawHeaders) {

@@ -126,7 +126,7 @@
     $distributedCacheClient = new ExtendedRedisCacheClient(getenv("REDIS_HOST"), getenv("REDIS_PORT"), getenv("REDIS_PASSWORD"));
     $memoryCacheClient = new MemoryCacheClient();
     $databaseClient = new PostgreSQLDatabaseClient(getenv("DB_HOST"), getenv("DB_PORT"), getenv("DB_USER"), getenv("DB_PASSWORD"), getenv("DB_NAME"), $distributedCacheClient, $logger); 
-    $httpClient = new StandardHttpClient(getenv("APP_NAME"), $loggingContext, $logger);
+    $httpClient = new StandardHttpClient(getenv("APP_NAME"), $loggingContext, $logger, array(getenv("EXCHANGE_RATE_API_KEY"), getenv("BACKEND_GOOGLE_MAPS_API_KEY")));
     $extendedHttpClient = new ExtendedHttpClient($httpClient);
     $flareSolverrHttpClient = new FlareSolverrHttpClient($extendedHttpClient, getenv("FLARESOLVERR_HOST"), getenv("FLARESOLVERR_PORT"), $logger);
     $translationClient = new LibreTranslateTranslationClient($extendedHttpClient, $distributedCacheClient, getenv("LIBRE_TRANSLATE_HOST"), getenv("LIBRE_TRANSLATE_PORT"));
