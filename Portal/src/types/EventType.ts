@@ -1,6 +1,7 @@
 export enum EventType {
     PhotosUploadingTriggered = "PhotosUploadingTriggered",
     PhotoReplacingTriggered = "PhotoReplacingTriggered",
+    PhotoFlagged = "PhotoFlagged",
     AllAlbumsInvalidated = "AllAlbumsInvalidated",
     FolderSynchronizationRequested = "FolderSynchronizationRequested",
     ProcessingStarted = "ProcessingStarted",

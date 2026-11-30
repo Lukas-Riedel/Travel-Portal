@@ -98,6 +98,9 @@
         case PhotosUploadingTriggeredEventProcessingStartedRead = "event.processingstarted.photosuploadingtriggered.read";
         case PhotosUploadingTriggeredEventProcessingEndedRead = "event.processingended.photosuploadingtriggered.read";
         case PhotosUploadingTriggeredEventProcessingFailedRead = "event.processingfailed.photosuploadingtriggered.read";
+        case PhotoFlaggedEventProcessingStartedRead = "event.processingstarted.photoflagged.read";
+        case PhotoFlaggedEventProcessingEndedRead = "event.processingended.photoflagged.read";
+        case PhotoFlaggedEventProcessingFailedRead = "event.processingfailed.photoflagged.read";
         case FolderSynchronizationRequestedEventProcessingStartedRead = "event.processingstarted.foldersynchronizationrequested.read";
         case FolderSynchronizationRequestedEventProcessingEndedRead = "event.processingended.foldersynchronizationrequested.read";
         case FolderSynchronizationRequestedEventProcessingFailedRead = "event.processingfailed.foldersynchronizationrequested.read";

@@ -15,6 +15,7 @@ interface HighlightCarouselAndPlaceMapAndFlightMapToggleToggleProps {
     placeMainCategorySelector?: (place: Place) => Category | null
     airportMainCategorySelector?: (airport: Airport) => Category | null
     onPhotoReplaced?: (agentId: string, placeId: string, albumId: string, placeName: string, photoId: string, path: string, sendNotification: boolean) => Promise<void>
+    onPhotoFlagged?: (agentId: string, photo: Photo) => Promise<void>
     onPhotoCorrected?: (placeId: string, albumId: string, fileName: string, base64Data: string, photoId: string) => Promise<Photo>
     onHighlightRemoved?: (highlightId: string) => Promise<void>
     onMainHighlightUpdated?: (highlightId: string) => Promise<Highlightable>
@@ -22,7 +23,7 @@ interface HighlightCarouselAndPlaceMapAndFlightMapToggleToggleProps {
     onRightClick?: (latitude: number, longitude: number) => Promise<void>
 }
 
-export default function HighlightCarouselAndPlaceMapAndFlightMapToggleToggle({ entity, places, flights, placeMainCategorySelector, airportMainCategorySelector, onPhotoReplaced, onPhotoCorrected, onHighlightRemoved, onMainHighlightUpdated, onHighlightTierUpdated, onRightClick }: HighlightCarouselAndPlaceMapAndFlightMapToggleToggleProps) {
+export default function HighlightCarouselAndPlaceMapAndFlightMapToggleToggle({ entity, places, flights, placeMainCategorySelector, airportMainCategorySelector, onPhotoReplaced, onPhotoFlagged, onPhotoCorrected, onHighlightRemoved, onMainHighlightUpdated, onHighlightTierUpdated, onRightClick }: HighlightCarouselAndPlaceMapAndFlightMapToggleToggleProps) {
     const [showMap, setShowMap] = useState(false)
     const [height, setHeight] = useState(0)
     const carouselRef = useRef<HTMLDivElement | null>(null)
@@ -64,6 +65,7 @@ export default function HighlightCarouselAndPlaceMapAndFlightMapToggleToggle({ e
                     place={undefined}
                     highlights={entity && filteredHighlights}
                     onPhotoReplaced={onPhotoReplaced}
+                    onPhotoFlagged={onPhotoFlagged}
                     onPhotoCorrected={onPhotoCorrected}
                     onHighlightRemoved={onHighlightRemoved}
                     onMainHighlightUpdated={onMainHighlightUpdated}

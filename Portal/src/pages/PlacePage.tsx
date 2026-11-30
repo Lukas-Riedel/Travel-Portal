@@ -27,7 +27,7 @@ const NEARBY_PLACES_COUNT = 3
 export default function PlacePage() {
     const { placeId } = useParams()
     const { hasRole } = useAuth()
-    const { publishPhotosUploadingTriggeredEvent, publishPhotoReplacingTriggeredEvent } = useEvents()
+    const { publishPhotosUploadingTriggeredEvent, publishPhotoReplacingTriggeredEvent, publishPhotoFlaggedEvent } = useEvents()
     const { t } = useTranslation()
     const { formatMeters } = useFormatters()
     const { place, updatePlaceName, updatePlaceAddress, removePlaceHighlight, updatePlaceAlbumsReviewed,
@@ -67,6 +67,7 @@ export default function PlacePage() {
                 place={place ?? undefined}
                 highlights={place ? (place.highlights ?? []).filter(highlight => (highlight.photo.timestamp ?? 0) < getCurrentOrMaximumAllowedTimestamp()) : null}
                 onPhotoReplaced={hasRole(UserRole.PlaceAlbumEdit) ? publishPhotoReplacingTriggeredEvent : undefined}
+                onPhotoFlagged={hasRole(UserRole.PlaceAlbumEdit) ? publishPhotoFlaggedEvent : undefined}
                 onPhotoCorrected={hasRole(UserRole.PlaceAlbumEdit) ? handlePhotoCorrected : undefined}
                 onHighlightRemoved={hasRole(UserRole.PlaceHighlightEdit) ? removePlaceHighlight : undefined}
                 onMainHighlightUpdated={hasRole(UserRole.PlaceEdit) ? updatePlaceMainHighlight : undefined}

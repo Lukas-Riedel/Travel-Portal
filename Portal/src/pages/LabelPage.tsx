@@ -20,7 +20,7 @@ export default function LabelPage() {
     const { labelId } = useParams()
     const { t } = useTranslation()
     const { hasRole } = useAuth()
-    const { publishPhotoReplacingTriggeredEvent } = useEvents()
+    const { publishPhotoReplacingTriggeredEvent, publishPhotoFlaggedEvent } = useEvents()
     const { showUpdateLabelToast } = usePredefinedUserInput()
 
     const { label, removeLabel, updateLabelName, updateLabelMetadata, refreshLabelHighlights,
@@ -62,6 +62,7 @@ export default function LabelPage() {
                 places={places}
                 placeMainCategorySelector={place => countryCategoriesMap.get(place.country ?? "") ?? null}
                 onPhotoReplaced={hasRole(UserRole.PlaceAlbumEdit) ? publishPhotoReplacingTriggeredEvent : undefined}
+                onPhotoFlagged={hasRole(UserRole.PlaceAlbumEdit) ? publishPhotoFlaggedEvent : undefined}
                 onPhotoCorrected={hasRole(UserRole.PlaceAlbumEdit) ? handlePhotoCorrected : undefined}
                 onHighlightRemoved={hasRole(UserRole.LabelHighlightEdit) ? removeLabelHighlight : undefined}
                 onMainHighlightUpdated={hasRole(UserRole.LabelEdit) ? updateLabelMainHighlight : undefined}

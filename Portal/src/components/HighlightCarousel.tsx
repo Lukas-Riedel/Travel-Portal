@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from "framer-motion"
-import { Check, Edit2, Pause, Play, Plus, SlidersVertical, Star, Trash2, Upload } from "lucide-react"
+import { Check, Edit2, Flag, Pause, Play, Plus, SlidersVertical, Star, Trash2, Upload } from "lucide-react"
 import piexif from "piexifjs"
 import { useCallback, useEffect, useMemo, useState } from "react"
 import type { Area } from "react-easy-crop"
@@ -33,6 +33,7 @@ interface HighlightCarouselProps {
     highlights: Highlight[] | null
     place?: Place
     onPhotoReplaced?: (agentId: string, placeId: string, albumId: string, placeName: string, photoId: string, path: string, sendNotification: boolean) => Promise<void>
+    onPhotoFlagged?: (agentId: string, photo: Photo) => Promise<void>
     onPhotoCorrected?: (placeId: string, albumId: string, fileName: string, base64Data: string, photoId: string) => Promise<Photo>
     onHighlightRemoved?: (highlightId: string) => Promise<void>
     onMainHighlightUpdated?: (highlightId: string) => Promise<Highlightable>
@@ -41,13 +42,13 @@ interface HighlightCarouselProps {
     onHighlightCreated?: (photoId: string, tier?: HighlightTier) => Promise<Highlight>
 }
 
-export default function HighlightCarousel({ highlights, place, onPhotoReplaced, onPhotoCorrected, onHighlightRemoved, onMainHighlightUpdated, onHighlightTierUpdated, shouldAskForTier, onHighlightCreated }: HighlightCarouselProps) {
+export default function HighlightCarousel({ highlights, place, onPhotoReplaced, onPhotoFlagged, onPhotoCorrected, onHighlightRemoved, onMainHighlightUpdated, onHighlightTierUpdated, shouldAskForTier, onHighlightCreated }: HighlightCarouselProps) {
     const { t } = useTranslation()
 
     const onlineAgents = useOnlineAgents()
-    const { showCreateHighlightToast, showCreateHighlightWithTierToast, showUpdateHighlightToast, showRemoveHighlightToast, showUpdateMainHighlightToast, showReplacePhotoToast, showUpdateHighlightTierToast } = usePredefinedUserInput()
+    const { showCreateHighlightToast, showCreateHighlightWithTierToast, showUpdateHighlightToast, showRemoveHighlightToast, showUpdateMainHighlightToast, showReplacePhotoToast, showFlagPhotoToast, showUpdateHighlightTierToast } = usePredefinedUserInput()
 
-    const slideshowAutostartEnabled = !(onPhotoReplaced || onPhotoCorrected || onHighlightRemoved || onMainHighlightUpdated || onHighlightTierUpdated)
+    const slideshowAutostartEnabled = !(onPhotoReplaced || onPhotoFlagged || onPhotoCorrected || onHighlightRemoved || onMainHighlightUpdated || onHighlightTierUpdated)
 
     const [shuffledHighlights, setShuffledHighlights] = useState<Highlight[]>([])
     const [currentHighlightIndex, setCurrentHighlightIndex] = useState(0)
@@ -135,6 +136,15 @@ export default function HighlightCarousel({ highlights, place, onPhotoReplaced, 
             .then(() => {
                 window.open(highlight.photo.permalink, "_blank")
             }))
+    }
+
+    const handlePhotoFlagged = () => {
+        const highlight = shuffledHighlights[currentHighlightIndex]
+        if (!onlineAgents || !onPhotoFlagged || !highlight) {
+            return
+        }
+
+        showFlagPhotoToast(onlineAgents, agentId => onPhotoFlagged(agentId, highlight.photo))
     }
 
     const handlePhotoCorrected = () => {
@@ -309,6 +319,13 @@ export default function HighlightCarousel({ highlights, place, onPhotoReplaced, 
                         onClick={handlePhotoReplaced}
                         className="btn-chip">
                         <Upload size={16} />
+                    </button>
+                )}
+                {onPhotoFlagged && (
+                    <button
+                        onClick={handlePhotoFlagged}
+                        className="btn-chip">
+                        <Flag size={16} />
                     </button>
                 )}
                 {shuffledHighlights.length > 1 && (

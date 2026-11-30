@@ -34,7 +34,7 @@ export default function YearPage() {
     const { year: yearParameter } = useParams()
     const { hasRole } = useAuth()
     const { t } = useTranslation()
-    const { publishPhotoReplacingTriggeredEvent, publishPhotosUploadingTriggeredEvent } = useEvents()
+    const { publishPhotoReplacingTriggeredEvent, publishPhotoFlaggedEvent, publishPhotosUploadingTriggeredEvent } = useEvents()
     const { configuration } = useConfiguration()
 
     const { year, removeYearHighlight, updateYearMainHighlight, updateYearHighlightTier, refreshYearHighlights } = useYear(Number(yearParameter))
@@ -79,6 +79,7 @@ export default function YearPage() {
                 placeMainCategorySelector={getPlaceCategory}
                 airportMainCategorySelector={getAirportCategory}
                 onPhotoReplaced={hasRole(UserRole.PlaceAlbumEdit) ? publishPhotoReplacingTriggeredEvent : undefined}
+                onPhotoFlagged={hasRole(UserRole.PlaceAlbumEdit) ? publishPhotoFlaggedEvent : undefined}
                 onPhotoCorrected={hasRole(UserRole.PlaceAlbumEdit) ? handlePhotoCorrected : undefined}
                 onHighlightRemoved={hasRole(UserRole.YearHighlightEdit) ? removeYearHighlight : undefined}
                 onMainHighlightUpdated={hasRole(UserRole.YearEdit) ? updateYearMainHighlight : undefined}

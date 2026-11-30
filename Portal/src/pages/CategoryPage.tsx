@@ -22,7 +22,7 @@ import { getPlaceCategory as doGetPlaceCategory } from "../utils/placeUtils.ts"
 export default function CategoryPage() {
     const { categoryId } = useParams()
     const { t } = useTranslation()
-    const { publishPhotoReplacingTriggeredEvent } = useEvents()
+    const { publishPhotoReplacingTriggeredEvent, publishPhotoFlaggedEvent } = useEvents()
     const { showUpdateCategoryToast } = usePredefinedUserInput()
     const { hasRole } = useAuth()
 
@@ -81,6 +81,7 @@ export default function CategoryPage() {
                 places={places}
                 placeMainCategorySelector={getPlaceCategory}
                 onPhotoReplaced={hasRole(UserRole.PlaceAlbumEdit) ? publishPhotoReplacingTriggeredEvent : undefined}
+                onPhotoFlagged={hasRole(UserRole.PlaceAlbumEdit) ? publishPhotoFlaggedEvent : undefined}
                 onPhotoCorrected={hasRole(UserRole.PlaceAlbumEdit) ? handlePhotoCorrected : undefined}
                 onHighlightRemoved={hasRole(UserRole.CategoryHighlightEdit) ? removeCategoryHighlight : undefined}
                 onMainHighlightUpdated={hasRole(UserRole.CategoryEdit) ? updateCategoryMainHighlight : undefined}

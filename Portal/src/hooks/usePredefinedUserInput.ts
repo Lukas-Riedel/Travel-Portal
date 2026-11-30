@@ -725,6 +725,25 @@ export const usePredefinedUserInput = (): UsePredefinedUserInputResult => {
             t("photo.prompt.replace.failed")
         )
 
+    const showFlagPhotoToast = (agents: Device[], flagPhoto: (agentId: string) => Promise<void>) =>
+        showFormToast(
+            t("photo.prompt.flag.message"),
+            [
+                {
+                    type: "select",
+                    required: true,
+                    label: t("photo.prompt.flag.label.agent"),
+                    options: agents.map(agent => ({
+                        id: agent.id,
+                        name: agent.name
+                    }))
+                }
+            ],
+            flagPhoto,
+            t("photo.prompt.flag.confirmed"),
+            t("photo.prompt.flag.failed")
+        )
+
     const showReplaceFitnessToast = (fitnessRecords: Fitness[], replaceFitness: (fitnessRecordIndex: number) => Promise<Fitness>) =>
         showFormToast(
             t("fitness.prompt.replace.message"),
@@ -1586,6 +1605,7 @@ export const usePredefinedUserInput = (): UsePredefinedUserInputResult => {
         showUpdateCategoryToast,
         showReplaceFitnessToast,
         showReplacePhotoToast,
+        showFlagPhotoToast,
         showCreateMultipleGeographicalRegionsToast,
         showRemoveVoucherToast,
         showRemoveTripToast,

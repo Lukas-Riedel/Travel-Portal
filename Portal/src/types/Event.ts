@@ -1,3 +1,4 @@
+import type { Photo } from "./CoreSwaggerTypes.ts"
 import type { EventType } from "./EventType.ts"
 
 interface EventBase {
@@ -12,6 +13,11 @@ interface PhotosUploadingTriggeredEvent extends EventBase {
 interface PhotoReplacingTriggeredEvent extends EventBase {
     name: EventType.PhotoReplacingTriggered
     args: { agentId: string; placeId: string; albumId: string; placeName: string; replacedPhotoId: string; path: string; sendNotification?: boolean }
+}
+
+interface PhotoFlaggedEvent extends EventBase {
+    name: EventType.PhotoFlagged
+    args: { agentId: string; photo: Photo }
 }
 
 interface NewDataConsistencyIssuesDetectedEvent extends EventBase {
@@ -57,6 +63,7 @@ interface FolderSynchronizationRequestedEvent extends EventBase {
 export type Event =
     | PhotosUploadingTriggeredEvent
     | PhotoReplacingTriggeredEvent
+    | PhotoFlaggedEvent
     | NewDataConsistencyIssuesDetectedEvent
     | TaskDeadlineReachedEvent
     | VoucherExpiringEvent

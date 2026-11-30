@@ -1016,6 +1016,14 @@
                 "confirmed": "Nahrazování fotky bude brzy zahájeno",
                 "failed": "Při nahrazování fotky došlo k chybě"
             },
+            "flag": {
+                "message": "Vyber agenta pro označení fotky:",
+                "label": {
+                    "agent": "Agent"
+                },
+                "confirmed": "Označení fotky bude brzy zahájeno",
+                "failed": "Při označování fotky došlo k chybě"
+            },
             "remove": {
                 "message": "Opravdu chceš odstranit tuto fotku?",
                 "confirmed": "Fotka byla úspěšně odstraněna",

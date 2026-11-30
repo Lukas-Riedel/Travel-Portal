@@ -2,6 +2,7 @@ package cz.lriedel.agent;
 
 import cz.lriedel.agent.model.args.AgentShutdownRequestedEventArgs;
 import cz.lriedel.agent.model.args.FolderSynchronizationRequestedEventArgs;
+import cz.lriedel.agent.model.args.PhotoFlaggedEventArgs;
 import cz.lriedel.agent.model.args.PhotoReplacingTriggeredEventArgs;
 import cz.lriedel.agent.model.args.PhotosUploadingCompletedEventArgs;
 import cz.lriedel.agent.model.args.PhotosUploadingTriggeredEventArgs;
@@ -26,6 +27,12 @@ class EventListener {
     public void onPhotoReplacingTriggered(PhotoReplacingTriggeredEventArgs args) {
         log.info("Received a request to replace a photo...");
         photoService.replacePhoto(args.placeId(), args.albumId(), args.replacedPhotoId(), args.path());
+    }
+
+    @RabbitHandler
+    public void onPhotoFlagged(PhotoFlaggedEventArgs args) {
+        log.info("Received a request to flag a photo...");
+        // TODO: Implement the photo flagging.
     }
 
     @RabbitHandler

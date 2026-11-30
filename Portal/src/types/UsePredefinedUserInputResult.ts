@@ -47,6 +47,7 @@ export interface UsePredefinedUserInputResult {
     showUpdateCategoryToast: (category: Category, updateMetadata: (metadata: CategoryMetadata) => Promise<Category>, updateCategory?: (category: CategoryCategory) => Promise<Category>) => Promise<boolean>
     showReplaceFitnessToast: (fitnessRecords: Fitness[], replaceFitness: (fitnessRecordIndex: number) => Promise<Fitness>) => Promise<boolean>
     showReplacePhotoToast: (agent: Device[], replacePhoto: (path: string, agentId: string, sendNotification: boolean) => Promise<void>) => Promise<boolean>
+    showFlagPhotoToast: (agents: Device[], flagPhoto: (agentId: string) => Promise<void>) => Promise<boolean>
     showCreateMultipleGeographicalRegionsToast: (createGeographicalRegions: (geoJson: GeoJSON) => Promise<void>) => Promise<boolean>
     showRemoveVoucherToast: (removeVoucher: () => Promise<void>) => Promise<boolean>
     showRemoveTripToast: (removeTrip: () => Promise<void>) => Promise<boolean>
