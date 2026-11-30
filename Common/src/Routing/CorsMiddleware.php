@@ -17,20 +17,12 @@
         }
 
         public function process(ServerRequestInterface $request, RequestHandlerInterface $handler) : ResponseInterface {
-            $origin = $request->getHeaderLine("Origin");            
+            $origin = $request->getHeaderLine("Origin");
+            $isOriginAllowed = in_array($origin, $this->allowedOrigins, true);
 
-            if (strtoupper($request->getMethod()) === "OPTIONS") {
-                return (new Response())
-                    ->withHeader("Access-Control-Allow-Origin", $origin)
-                    ->withHeader("Access-Control-Allow-Credentials", "true")
-                    ->withHeader("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS")
-                    ->withHeader("Access-Control-Allow-Headers", implode(", ", array("Content-Type", "Authorization", CommonConstants::TRANSACTION_ID_HEADER, CommonConstants::REQUEST_ORIGIN_HEADER)))
-                    ->withStatus(200);
-            }
+            $response = strtoupper($request->getMethod()) === "OPTIONS" ? (new Response())->withStatus(200) : $handler->handle($request);
 
-            $response = $handler->handle($request);
-
-            if (in_array($origin, $this->allowedOrigins)) {
+            if ($isOriginAllowed) {
                 $response = $response
                     ->withHeader("Access-Control-Allow-Origin", $origin)
                     ->withHeader("Access-Control-Allow-Credentials", "true")
