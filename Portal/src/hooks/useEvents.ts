@@ -25,8 +25,8 @@ export const useEvents = <T extends EventType>(eventType?: T): UseEventsResult<T
             createEvent(EventType.PhotosUploadingTriggered, { agentId, placeId, placeName, path, sendNotification, albumId, timestamp, mainPhotoPosition }),
         publishPhotoReplacingTriggeredEvent: (agentId: string, placeId: string, albumId: string, placeName: string, replacedPhotoId: string, path: string, sendNotification?: boolean) =>
             createEvent(EventType.PhotoReplacingTriggered, { agentId, placeId, placeName, albumId, replacedPhotoId, path, sendNotification }),
-        publishPhotoFlaggedEvent: (agentId: string, photo: Photo) =>
-            createEvent(EventType.PhotoFlagged, { agentId, photo }),
+        publishPhotoFlaggedEvent: (agentId: string, albumName: string, photo: Photo) =>
+            createEvent(EventType.PhotoFlagged, { agentId, albumName, photo }),
         publishFolderSynchronizationRequestedEvent: (agentId: string, path: string, expiration: number) =>
             createEvent(EventType.FolderSynchronizationRequested, { agentId, path, expiration }),
         publishAllAlbumsInvalidatedEvent: () => createEvent(EventType.AllAlbumsInvalidated)

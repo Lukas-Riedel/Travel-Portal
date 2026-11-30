@@ -32,7 +32,7 @@ class EventListener {
     @RabbitHandler
     public void onPhotoFlagged(PhotoFlaggedEventArgs args) {
         log.info("Received a request to flag a photo...");
-        // TODO: Implement the photo flagging.
+        photoService.flagPhoto(args.albumName(), args.photo());
     }
 
     @RabbitHandler

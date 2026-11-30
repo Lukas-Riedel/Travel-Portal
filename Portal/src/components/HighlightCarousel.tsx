@@ -33,7 +33,7 @@ interface HighlightCarouselProps {
     highlights: Highlight[] | null
     place?: Place
     onPhotoReplaced?: (agentId: string, placeId: string, albumId: string, placeName: string, photoId: string, path: string, sendNotification: boolean) => Promise<void>
-    onPhotoFlagged?: (agentId: string, photo: Photo) => Promise<void>
+    onPhotoFlagged?: (agentId: string, albumName: string, photo: Photo) => Promise<void>
     onPhotoCorrected?: (placeId: string, albumId: string, fileName: string, base64Data: string, photoId: string) => Promise<Photo>
     onHighlightRemoved?: (highlightId: string) => Promise<void>
     onMainHighlightUpdated?: (highlightId: string) => Promise<Highlightable>
@@ -61,6 +61,7 @@ export default function HighlightCarousel({ highlights, place, onPhotoReplaced, 
 
     const { places: currentHighlightPlaces } = useRegularPlaces({ enabled: !!shuffledHighlights[currentHighlightIndex]?.photo?.id, photoId: shuffledHighlights[currentHighlightIndex]?.photo?.id, include: [PlaceIncludedEntity.Dates] })
     const currentHighlightAlbumId = useMemo(() => getOnlyElement(currentHighlightPlaces?.flatMap(place => place.dates)?.map(date => date?.album).filter((a): a is NonNullable<typeof a> => a != null).map(album => album.id)), [currentHighlightPlaces])
+    const currentHighlightAlbumName = useMemo(() => getOnlyElement(currentHighlightPlaces?.flatMap(place => place.dates)?.map(date => date?.album).filter((a): a is NonNullable<typeof a> => a != null).map(album => album.name)), [currentHighlightPlaces])
     const [currentHighlightReferencePhotoUrl, setCurrentHighlightReferencePhotoUrl] = useState<string | null>(null)
 
     useEffect(() => {
@@ -140,11 +141,11 @@ export default function HighlightCarousel({ highlights, place, onPhotoReplaced, 
 
     const handlePhotoFlagged = () => {
         const highlight = shuffledHighlights[currentHighlightIndex]
-        if (!onlineAgents || !onPhotoFlagged || !highlight) {
+        if (!onlineAgents || !onPhotoFlagged || !highlight || !currentHighlightAlbumName) {
             return
         }
 
-        showFlagPhotoToast(onlineAgents, agentId => onPhotoFlagged(agentId, highlight.photo))
+        showFlagPhotoToast(onlineAgents, agentId => onPhotoFlagged(agentId, currentHighlightAlbumName, highlight.photo))
     }
 
     const handlePhotoCorrected = () => {
@@ -321,7 +322,7 @@ export default function HighlightCarousel({ highlights, place, onPhotoReplaced, 
                         <Upload size={16} />
                     </button>
                 )}
-                {onPhotoFlagged && (
+                {onPhotoFlagged && currentHighlightAlbumName && (
                     <button
                         onClick={handlePhotoFlagged}
                         className="btn-chip">

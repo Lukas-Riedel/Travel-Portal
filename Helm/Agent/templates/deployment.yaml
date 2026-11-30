@@ -90,8 +90,10 @@ spec:
                 secretKeyRef:
                   name: postgres-secret
                   key: postgres-password
-            - name: AGENT_PHOTO_FOLDER_DEFAULT
-              value: "{{ .Values.agent.photo.folder }}"
+            - name: AGENT_PHOTO_FOLDER_DATA
+              value: "{{ .Values.agent.photo.folder.data }}"
+            - name: AGENT_PHOTO_FOLDER_SCRATCH
+              value: "{{ .Values.agent.photo.folder.scratch }}"
             - name: AGENT_CLIENT_SECRET
               valueFrom:
                 secretKeyRef:
@@ -119,8 +121,10 @@ spec:
             - name: {{ .Release.Name }}-home-agentuser-agent
               mountPath: /home/agentuser/.agent
             - name: {{ .Release.Name }}-photos
-              mountPath: {{ .Values.agent.photo.folder }}
+              mountPath: {{ .Values.agent.photo.folder.data }}
               readOnly: true
+            - name: {{ .Release.Name }}-scratch
+              mountPath: {{ .Values.agent.photo.folder.scratch }}
       volumes:
         - name: {{ .Release.Name }}-tmp
           emptyDir: {}
@@ -128,5 +132,8 @@ spec:
           emptyDir: {}
         - name: {{ .Release.Name }}-photos
           persistentVolumeClaim:
-              claimName: {{ .Release.Name }}-nas-pvc
+              claimName: {{ .Release.Name }}-nas-data-pvc
+        - name: {{ .Release.Name }}-scratch
+          persistentVolumeClaim:
+              claimName: {{ .Release.Name }}-nas-scratch-pvc
 {{- end }}

@@ -28,6 +28,7 @@ import org.springframework.stereotype.Service;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneId;
@@ -83,7 +84,8 @@ public class PhotoService implements AgentContextDataProvider {
     private final String agentIdentifier;
     private final int availableWorkers;
     private final boolean asyncUploadingEnabled;
-    private final Path defaultPhotoFolder;
+    private final Path dataFolder;
+    private final Path flaggedPhotosFolder;
 
     private final Map<String, CompletableFuture<Void>> pendingAsyncUploads = new ConcurrentHashMap<>();
 
@@ -92,7 +94,9 @@ public class PhotoService implements AgentContextDataProvider {
             ObjectMapper objectMapper, ExecutorService executorService, String agentIdentifier,
             @Value("${agent.core.workers}") int availableWorkers,
             @Value("${agent.photo.uploading.asynchronous}") boolean asyncUploadingEnabled,
-            @Value("${agent.photo.folder.default:}") Path defaultPhotoFolder) {
+            @Value("${agent.photo.folder.data}") Path dataFolder,
+            @Value("${agent.photo.folder.scratch}") Path scratchFolder,
+            @Value("${agent.photo.folder.scratch.flagged}") String flaggedPhotosFolder) {
         this.coreClient = coreClient;
         this.retryTemplate = retryTemplate;
         this.photoFetcher = photoFetcher;
@@ -103,7 +107,8 @@ public class PhotoService implements AgentContextDataProvider {
         this.agentIdentifier = agentIdentifier;
         this.availableWorkers = availableWorkers;
         this.asyncUploadingEnabled = asyncUploadingEnabled;
-        this.defaultPhotoFolder = defaultPhotoFolder;
+        this.dataFolder = dataFolder;
+        this.flaggedPhotosFolder = scratchFolder.resolve(flaggedPhotosFolder);
     }
 
     @Scheduled(fixedDelayString = "${agent.photo.synchronization.interval}", timeUnit = TimeUnit.SECONDS)
@@ -158,6 +163,61 @@ public class PhotoService implements AgentContextDataProvider {
         synchronizedFolders.removeIf(folder -> folder.path().equals(path));
         synchronizedFolders.add(new SynchronizedFolder(path, expiration));
         saveSynchronizedFolders(synchronizedFolders);
+    }
+
+    @SneakyThrows
+    public void flagPhoto(String albumName, Photo photo) {
+        log.info("Flagging the photo {}...", photo.getId());
+
+        Path albumDir = findAlbumFolder(albumName, photo.getTimestamp());
+        if (albumDir == null) {
+            throw new IllegalStateException(String.format("Album folder '%s' was not found in '%s'.", albumName, dataFolder));
+        }
+
+        Path photoPath = findPhotoInFolder(albumDir, photo);
+        if (photoPath == null) {
+            throw new IllegalStateException(String.format("Photo with timestamp '%s' was not found in album folder '%s'.", photo.getTimestamp(), albumDir));
+        }
+
+        Files.createDirectories(flaggedPhotosFolder);
+        Path targetPath = flaggedPhotosFolder.resolve(photoPath.getFileName());
+        Files.copy(photoPath, targetPath, StandardCopyOption.REPLACE_EXISTING);
+        log.info("Photo '{}' from album '{}' successfully copied to '{}'.", photoPath.getFileName(), albumName, targetPath);
+    }
+
+    @SneakyThrows
+    @Nullable
+    private Path findAlbumFolder(String albumName, Integer timestamp) {
+        int year = Instant.ofEpochSecond(timestamp).atZone(ZoneId.systemDefault()).getYear();
+        Path yearPath = dataFolder.resolve(String.valueOf(year));
+
+        try (Stream<Path> stream = Files.find(yearPath, 10, (path, attrs) -> attrs.isDirectory() && path.getFileName().toString().equals(albumName))) {
+            return stream.findFirst().orElse(null);
+        }
+    }
+
+    @SneakyThrows
+    @Nullable
+    private Path findPhotoInFolder(Path folder, Photo photo) {
+        try (Stream<Path> stream = Files.list(folder)) {
+            return stream
+                    .filter(Files::isRegularFile)
+                    .filter(path -> matchesPhoto(path, photo))
+                    .findFirst()
+                    .orElse(null);
+        }
+    }
+
+    private boolean matchesPhoto(Path path, Photo photo) {
+        try {
+            Date creationDate = getPhotoCreationTime(path);
+            long diffSeconds = Math.abs(creationDate.getTime() / 1000 - photo.getTimestamp());
+            return diffSeconds <= 1;
+        }
+        catch (Exception e) {
+            log.warn("Could not read creation time for '{}': {}", path, e.getMessage());
+            return false;
+        }
     }
 
     public void replacePhoto(String placeId, String albumId, String replacedPhotoId, Path path) {
@@ -372,8 +432,8 @@ public class PhotoService implements AgentContextDataProvider {
     public Map<String, Object> getContextData() {
         Map<String, Object> contextData = new HashMap<>();
         contextData.put(SYNCHRONIZED_FOLDERS_CONFIGURATION_KEY, getAndUpdateNonExpiredSynchronizedFolders());
-        if (defaultPhotoFolder != null) {
-            contextData.put(DEFAULT_PHOTO_FOLDER_CONFIGURATION_KEY, defaultPhotoFolder.normalize().toAbsolutePath().toString().replace('\\', '/'));
+        if (dataFolder != null) {
+            contextData.put(DEFAULT_PHOTO_FOLDER_CONFIGURATION_KEY, dataFolder.normalize().toAbsolutePath().toString().replace('\\', '/'));
         }
         return contextData;
     }

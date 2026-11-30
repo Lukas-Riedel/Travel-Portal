@@ -21,6 +21,10 @@ agent:
       name: travel-portal-service
   nas:
     host: 192.168.1.241
-    path: /mnt/HD/HD_a2/Fotky
+    path:
+      data: /mnt/HD/HD_a2/Fotky
+      scratch: "/mnt/HD/HD_a2/Odkládací prostor"
   photo:
-    folder: /mnt/photos
+    folder:
+      data: /mnt/photos
+      scratch: /mnt/scratch

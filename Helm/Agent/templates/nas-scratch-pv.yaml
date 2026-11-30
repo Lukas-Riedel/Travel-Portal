@@ -2,14 +2,14 @@
 apiVersion: v1
 kind: PersistentVolume
 metadata:
-  name: {{ .Release.Name }}-nas-pv
+  name: {{ .Release.Name }}-nas-scratch-pv
 spec:
   capacity:
     storage: 4000Gi
   accessModes:
-    - ReadOnlyMany
+    - ReadWriteMany
   nfs:
     server: "{{ .Values.agent.nas.host }}"
-    path: "{{ .Values.agent.nas.path }}"
+    path: "{{ .Values.agent.nas.path.scratch }}"
   storageClassName: ""
 {{- end }}
