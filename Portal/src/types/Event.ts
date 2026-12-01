@@ -17,7 +17,7 @@ interface PhotoReplacingTriggeredEvent extends EventBase {
 
 interface PhotoFlaggedEvent extends EventBase {
     name: EventType.PhotoFlagged
-    args: { agentId: string; albumName: string; photo: Photo }
+    args: { agentId: string; albumName: string; photo: Photo; sendNotification: boolean }
 }
 
 interface NewDataConsistencyIssuesDetectedEvent extends EventBase {

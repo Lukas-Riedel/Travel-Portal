@@ -53,6 +53,19 @@ class ProcessingEndedNotificationFactory(
                     mapOf<String, Any>("placeId" to placeId)
                 )
             }
+            PHOTO_FLAGGED_EVENT_NAME -> {
+                val sendNotification = innerArgs["sendNotification"] as? Boolean ?: false
+                if (!sendNotification) {
+                    return null
+                }
+
+                val albumName = innerArgs["albumName"] as? String ?: return null
+                Notification(
+                    context.getString(R.string.title_photo_flagged),
+                    context.getString(R.string.message_photo_flagged, albumName),
+                    emptyMap()
+                )
+            }
             else -> null
         }
     }
@@ -86,5 +99,6 @@ class ProcessingEndedNotificationFactory(
     companion object {
         private const val PHOTOS_UPLOADING_TRIGGERED_EVENT_NAME = "PhotosUploadingTriggered"
         private const val PHOTO_REPLACING_TRIGGERED_EVENT_NAME = "PhotoReplacingTriggered"
+        private const val PHOTO_FLAGGED_EVENT_NAME = "PhotoFlagged"
     }
 }

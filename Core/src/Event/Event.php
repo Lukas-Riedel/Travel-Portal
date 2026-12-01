@@ -296,8 +296,8 @@
             return new AgentEvent(Event::getEventName(), $agentId, array("placeId" => $placeId, "placeName" => $placeName, "albumId" => $albumId, "replacedPhotoId" => $replacedPhotoId, "path" => $path, "sendNotification" => $sendNotification));
         }
 
-        public static function PhotoFlagged(string $agentId, string $albumName, array $photo) : Event {
-            return new AgentEvent(Event::getEventName(), $agentId, array("albumName" => $albumName, "photo" => $photo));
+        public static function PhotoFlagged(string $agentId, string $albumName, array $photo, bool $sendNotification) : Event {
+            return new AgentEvent(Event::getEventName(), $agentId, array("albumName" => $albumName, "photo" => $photo, "sendNotification" => $sendNotification));
         }
 
         public static function FolderSynchronizationRequested(string $agentId, string $path, int $expiration) : Event {

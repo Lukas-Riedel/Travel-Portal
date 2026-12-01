@@ -43,7 +43,7 @@ interface HighlightCarouselProps {
     highlights: Highlight[] | null
     place?: Place
     onPhotoReplaced?: (agentId: string, placeId: string, albumId: string, placeName: string, photoId: string, path: string, sendNotification: boolean) => Promise<void>
-    onPhotoFlagged?: (agentId: string, albumName: string, photo: Photo) => Promise<void>
+    onPhotoFlagged?: (agentId: string, albumName: string, photo: Photo, sendNotification: boolean) => Promise<void>
     onPhotoCorrected?: (placeId: string, albumId: string, fileName: string, base64Data: string, photoId: string) => Promise<Photo>
     onHighlightRemoved?: (highlightId: string) => Promise<void>
     onMainHighlightUpdated?: (highlightId: string) => Promise<Highlightable>
@@ -155,7 +155,7 @@ export default function HighlightCarousel({ highlights, place, onPhotoReplaced, 
             return
         }
 
-        showFlagPhotoToast(onlineAgents, agentId => onPhotoFlagged(agentId, currentHighlightAlbumName, highlight.photo))
+        showFlagPhotoToast(onlineAgents, (agentId, sendNotification) => onPhotoFlagged(agentId, currentHighlightAlbumName, highlight.photo, sendNotification))
     }
 
     const handlePhotoCorrected = () => {

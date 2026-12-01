@@ -15,7 +15,7 @@ interface HighlightCarouselAndPlaceMapAndFlightMapToggleToggleProps {
     placeMainCategorySelector?: (place: Place) => Category | null
     airportMainCategorySelector?: (airport: Airport) => Category | null
     onPhotoReplaced?: (agentId: string, placeId: string, albumId: string, placeName: string, photoId: string, path: string, sendNotification: boolean) => Promise<void>
-    onPhotoFlagged?: (agentId: string, albumName: string, photo: Photo) => Promise<void>
+    onPhotoFlagged?: (agentId: string, albumName: string, photo: Photo, sendNotification: boolean) => Promise<void>
     onPhotoCorrected?: (placeId: string, albumId: string, fileName: string, base64Data: string, photoId: string) => Promise<Photo>
     onHighlightRemoved?: (highlightId: string) => Promise<void>
     onMainHighlightUpdated?: (highlightId: string) => Promise<Highlightable>

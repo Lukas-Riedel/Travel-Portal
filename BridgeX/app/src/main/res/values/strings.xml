@@ -7,6 +7,8 @@
     <string name="title_photo_replaced">Fotka byla nahrazena</string>
     <string name="title_photos_not_uploaded">Fotky nebyly nahrány</string>
     <string name="title_photo_not_replaced">Fotka nebyla nahrazena</string>
+    <string name="title_photo_flagged">Fotka byla označena</string>
+    <string name="title_photo_not_flagged">Fotka nebyla označena</string>
     <string name="title_issues_detected">Vyskytly se nové problémy</string>
     <string name="title_voucher_expiring">Blíží se expirace poukazu</string>
     <string name="title_subscription_expiring">Blíží se expirace předplatného</string>
@@ -21,6 +23,8 @@
     <string name="message_photo_replaced">Místo %1$s má novou fotku</string>
     <string name="message_photos_not_uploaded">Nahrávání fotek pro místo %1$s se nezdařilo</string>
     <string name="message_photo_not_replaced">Nahrazování fotky pro místo %1$s se nezdařilo</string>
+    <string name="message_photo_flagged">Fotka v albu %1$s byla označena</string>
+    <string name="message_photo_not_flagged">Označení fotky v albu %1$s se nezdařilo</string>
     <string name="message_issues_detected">Hlášeno %1$d nových problémů</string>
     <string name="message_voucher_expiring">Poukaz vydavatele %1$s o hodnotě %2$s %3$s expiruje dne %4$s</string>
     <string name="message_subscription_expiring">%1$s expiruje dne %2$s</string>

@@ -106,6 +106,9 @@ export default function App() {
             else if (event.name === EventType.PhotoReplacingTriggered && event.args.sendNotification) {
                 toast.success(t("notification.processingStarted.photoReplacingTriggered", { placeName: event.args.placeName }))
             }
+            else if (event.name === EventType.PhotoFlagged && event.args.sendNotification) {
+                toast.success(t("notification.processingStarted.photoFlagged", { albumName: event.args.albumName }))
+            }
         })
     }, [processingStartedEvents])
 
@@ -120,6 +123,9 @@ export default function App() {
             else if (event.name === EventType.PhotoReplacingTriggered && event.args.sendNotification) {
                 toast.success(t("notification.processingEnded.photoReplacingTriggered", { placeName: event.args.placeName }))
             }
+            else if (event.name === EventType.PhotoFlagged && event.args.sendNotification) {
+                toast.success(t("notification.processingEnded.photoFlagged", { albumName: event.args.albumName }))
+            }
         })
     }, [processingEndedEvents])
 
@@ -133,6 +139,9 @@ export default function App() {
             }
             else if (event.name === EventType.PhotoReplacingTriggered && event.args.sendNotification) {
                 toast.success(t("notification.processingFailed.photoReplacingTriggered", { placeName: event.args.placeName }))
+            }
+            else if (event.name === EventType.PhotoFlagged && event.args.sendNotification) {
+                toast.success(t("notification.processingFailed.photoFlagged", { albumName: event.args.albumName }))
             }
         })
     }, [processingFailedEvents])

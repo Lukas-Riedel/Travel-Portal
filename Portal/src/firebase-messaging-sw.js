@@ -132,6 +132,13 @@ onBackgroundMessage(messaging, payload => {
                 data: "/place/" + wrappedEvent.args.placeId
             })
         }
+        else if (wrappedEvent.name === "PhotoFlagged" && wrappedEvent.args.sendNotification) {
+            self.registration.showNotification("Fotka byla označena", {
+                body: "Fotka v albu " + wrappedEvent.args.albumName + " byla označena",
+                icon,
+                data: "/"
+            })
+        }
     }
 
     if (payload.data.event === "ProcessingFailed") {
@@ -149,6 +156,13 @@ onBackgroundMessage(messaging, payload => {
                 body: "Nahrazování fotky pro místo " + wrappedEvent.args.placeName + " se nezdařilo",
                 icon,
                 data: "/place/" + wrappedEvent.args.placeId
+            })
+        }
+        else if (wrappedEvent.name === "PhotoFlagged" && wrappedEvent.args.sendNotification) {
+            self.registration.showNotification("Fotka nebyla označena", {
+                body: "Označení fotky v albu " + wrappedEvent.args.albumName + " se nezdařilo",
+                icon,
+                data: "/"
             })
         }
     }

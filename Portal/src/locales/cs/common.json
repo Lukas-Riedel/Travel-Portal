@@ -158,15 +158,18 @@
         "flightLogged": "Let {{flight}} přistál na letišti {{airport}} v {{formattedLocalTime}} místního času",
         "processingStarted": {
             "photosUploadingTriggered": "Nahrávání fotek pro místo {{placeName}} bylo zahájeno",
-            "photoReplacingTriggered": "Nahrazování fotky pro místo {{placeName}} bylo zahájeno"
+            "photoReplacingTriggered": "Nahrazování fotky pro místo {{placeName}} bylo zahájeno",
+            "photoFlagged": "Označování fotky v albu {{albumName}} bylo zahájeno"
         },
         "processingEnded": {
             "photosUploadingTriggered": "Nahrávání fotek pro místo {{placeName}} bylo dokončeno",
-            "photoReplacingTriggered": "Nahrazování fotky pro místo {{placeName}} bylo dokončeno"
+            "photoReplacingTriggered": "Nahrazování fotky pro místo {{placeName}} bylo dokončeno",
+            "photoFlagged": "Fotka v albu {{albumName}} byla označena"
         },
         "processingFailed": {
             "photosUploadingTriggered": "Nahrávání fotek pro místo {{placeName}} se nezdařilo",
-            "photoReplacingTriggered": "Nahrazování fotky pro místo {{placeName}} se nezdařilo"
+            "photoReplacingTriggered": "Nahrazování fotky pro místo {{placeName}} se nezdařilo",
+            "photoFlagged": "Označení fotky v albu {{albumName}} se nezdařilo"
         },
         "voucherExpiring": "Poukaz vydavatele {{issuer}} o hodnotě {{value}} {{currency}} expiruje dne {{formattedExpiration}}",
         "subscriptionExpiring": "{{description}} expiruje dne {{formattedExpiration}}",

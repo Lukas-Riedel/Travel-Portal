@@ -725,7 +725,7 @@ export const usePredefinedUserInput = (): UsePredefinedUserInputResult => {
             t("photo.prompt.replace.failed")
         )
 
-    const showFlagPhotoToast = (agents: Device[], flagPhoto: (agentId: string) => Promise<void>) =>
+    const showFlagPhotoToast = (agents: Device[], flagPhoto: (agentId: string, sendNotification: boolean) => Promise<void>) =>
         showFormToast(
             t("photo.prompt.flag.message"),
             [
@@ -737,6 +737,12 @@ export const usePredefinedUserInput = (): UsePredefinedUserInputResult => {
                         id: agent.id,
                         name: agent.name
                     }))
+                },
+                {
+                    type: "checkbox",
+                    label: t("photo.prompt.upload.label.notification"),
+                    required: false,
+                    defaultValue: true
                 }
             ],
             flagPhoto,
