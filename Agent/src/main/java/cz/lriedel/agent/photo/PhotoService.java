@@ -30,6 +30,7 @@ import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.nio.file.attribute.PosixFilePermissions;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneId;
@@ -188,6 +189,8 @@ public class PhotoService implements AgentContextDataProvider {
         }
 
         Files.createDirectories(flaggedPhotosFolder);
+        Files.setPosixFilePermissions(flaggedPhotosFolder, PosixFilePermissions.fromString("rwxrwxrwx"));
+        
         for (Path photoPath : photoPaths) {
             Path targetPath = flaggedPhotosFolder.resolve(photoPath.getFileName());
             Files.copy(photoPath, targetPath, StandardCopyOption.REPLACE_EXISTING);
