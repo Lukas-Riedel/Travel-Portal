@@ -3,6 +3,7 @@ package cz.lriedel.agent.photo;
 import com.drew.imaging.ImageMetadataReader;
 import com.drew.metadata.Directory;
 import com.drew.metadata.Metadata;
+import com.drew.metadata.exif.ExifSubIFDDirectory;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import cz.lriedel.agent.AgentContextDataProvider;
@@ -57,6 +58,9 @@ import java.util.function.Predicate;
 import java.util.stream.Stream;
 
 import static com.drew.metadata.exif.ExifDirectoryBase.TAG_DATETIME_ORIGINAL;
+import static com.drew.metadata.exif.ExifDirectoryBase.TAG_EXPOSURE_TIME;
+import static com.drew.metadata.exif.ExifDirectoryBase.TAG_FNUMBER;
+import static com.drew.metadata.exif.ExifDirectoryBase.TAG_ISO_EQUIVALENT;
 import static cz.lriedel.agent.persistance.ConfigurationRepository.SYNCHRONIZED_FOLDERS_CONFIGURATION_KEY;
 import static cz.lriedel.agent.persistance.ConfigurationRepository.DEFAULT_PHOTO_FOLDER_CONFIGURATION_KEY;
 import static java.util.Comparator.comparing;
@@ -71,6 +75,7 @@ public class PhotoService implements AgentContextDataProvider {
     private static final Duration UPLOADED_PHOTOS_RETENTION_POLICY = Duration.ofDays(365);
     private static final Duration ASYNC_UPLOADING_TIMEOUT = Duration.ofHours(1);
     private static final String JPG_SUFFIX = ".jpg";
+    private static final double EXPOSURE_RELATIVE_TOLERANCE = 0.01;
 
     private static final String PHOTO_UPLOADING_TRIGGERED_EVENT_NAME = "PhotoUploadingTriggered";
 
@@ -177,15 +182,17 @@ public class PhotoService implements AgentContextDataProvider {
             throw new IllegalStateException(String.format("Album folder '%s' was not found in '%s'.", albumName, dataFolder));
         }
 
-        Path photoPath = findPhotoInFolder(albumDir, photo);
-        if (photoPath == null) {
+        List<Path> photoPaths = findPhotosInFolder(albumDir, photo);
+        if (photoPaths.isEmpty()) {
             throw new IllegalStateException(String.format("Photo with timestamp '%s' was not found in album folder '%s'.", photo.getTimestamp(), albumDir));
         }
 
         Files.createDirectories(flaggedPhotosFolder);
-        Path targetPath = flaggedPhotosFolder.resolve(photoPath.getFileName());
-        Files.copy(photoPath, targetPath, StandardCopyOption.REPLACE_EXISTING);
-        log.info("Photo '{}' from album '{}' successfully copied to '{}'.", photoPath.getFileName(), albumName, targetPath);
+        for (Path photoPath : photoPaths) {
+            Path targetPath = flaggedPhotosFolder.resolve(photoPath.getFileName());
+            Files.copy(photoPath, targetPath, StandardCopyOption.REPLACE_EXISTING);
+            log.info("Photo '{}' from album '{}' successfully copied to '{}'.", photoPath.getFileName(), albumName, targetPath);
+        }
     }
 
     @SneakyThrows
@@ -200,27 +207,76 @@ public class PhotoService implements AgentContextDataProvider {
     }
 
     @SneakyThrows
-    @Nullable
-    private Path findPhotoInFolder(Path folder, Photo photo) {
+    private List<Path> findPhotosInFolder(Path folder, Photo photo) {
+        List<PhotoMetadata> photoMetadata;
         try (Stream<Path> stream = Files.list(folder)) {
-            return stream
+            photoMetadata = stream
                     .filter(Files::isRegularFile)
-                    .filter(path -> matchesPhoto(path, photo))
-                    .findFirst()
-                    .orElse(null);
+                    .map(this::getPhotoMetadata)
+                    .filter(Objects::nonNull)
+                    .toList();
+        }
+
+        long timestamp = photo.getTimestamp();
+        List<Path> exactMatches = photoMetadata.stream()
+                .filter(metadata -> Math.abs(metadata.creationSeconds() - timestamp) <= 1)
+                .map(PhotoMetadata::path)
+                .toList();
+
+        if (!exactMatches.isEmpty()) {
+            return exactMatches;
+        }
+
+        long minuteStart = timestamp / 60 * 60;
+        List<Path> minuteMatches = photoMetadata.stream()
+                .filter(metadata -> metadata.creationSeconds() >= minuteStart && metadata.creationSeconds() < minuteStart + 60)
+                .filter(metadata -> matchesExposure(metadata, photo))
+                .map(PhotoMetadata::path)
+                .toList();
+
+        if (!minuteMatches.isEmpty()) {
+            log.warn("No photo with the exact timestamp '{}' found in '{}'. Found {} photo(s) taken within the same minute with the same exposure settings.",
+                    timestamp, folder, minuteMatches.size());
+        }
+
+        return minuteMatches;
+    }
+
+    @Nullable
+    private PhotoMetadata getPhotoMetadata(Path path) {
+        try (InputStream inputStream = Files.newInputStream(path)) {
+            ExifSubIFDDirectory exif = ImageMetadataReader.readMetadata(inputStream).getFirstDirectoryOfType(ExifSubIFDDirectory.class);
+            if (exif == null) {
+                return null;
+            }
+
+            Date creationDate = exif.getDate(TAG_DATETIME_ORIGINAL, TimeZone.getTimeZone(homeTimezoneProvider.getTimezone()));
+            if (creationDate == null) {
+                return null;
+            }
+
+            Integer iso = exif.containsTag(TAG_ISO_EQUIVALENT) ? exif.getInteger(TAG_ISO_EQUIVALENT) : null;
+            Double exposureTime = exif.containsTag(TAG_EXPOSURE_TIME) ? exif.getRational(TAG_EXPOSURE_TIME).doubleValue() : null;
+            Double aperture = exif.containsTag(TAG_FNUMBER) ? exif.getRational(TAG_FNUMBER).doubleValue() : null;
+            return new PhotoMetadata(path, creationDate.getTime() / 1000, iso, exposureTime, aperture);
+        }
+        catch (Exception e) {
+            log.warn("Could not read metadata for '{}': {}", path, e.getMessage());
+            return null;
         }
     }
 
-    private boolean matchesPhoto(Path path, Photo photo) {
-        try {
-            Date creationDate = getPhotoCreationTime(path, TimeZone.getTimeZone(homeTimezoneProvider.getTimezone()));
-            long diffSeconds = Math.abs(creationDate.getTime() / 1000 - photo.getTimestamp());
-            return diffSeconds <= 1;
+    private static boolean matchesExposure(PhotoMetadata photoMetadata, Photo photo) {
+        return Objects.equals(photoMetadata.iso(), photo.getIso())
+                && closeTo(photoMetadata.exposureTime(), photo.getShutterSpeed())
+                && closeTo(photoMetadata.aperture(), photo.getAperture());
+    }
+
+    private static boolean closeTo(@Nullable Double actual, @Nullable Float expected) {
+        if (actual == null || expected == null) {
+            return actual == null && expected == null;
         }
-        catch (Exception e) {
-            log.warn("Could not read creation time for '{}': {}", path, e.getMessage());
-            return false;
-        }
+        return Math.abs(actual - expected) <= EXPOSURE_RELATIVE_TOLERANCE * Math.abs(expected);
     }
 
     public void replacePhoto(String placeId, String albumId, String replacedPhotoId, Path path) {
@@ -444,4 +500,6 @@ public class PhotoService implements AgentContextDataProvider {
         }
         return contextData;
     }
+
+    private record PhotoMetadata(Path path, long creationSeconds, @Nullable Integer iso, @Nullable Double exposureTime, @Nullable Double aperture) {}
 }
