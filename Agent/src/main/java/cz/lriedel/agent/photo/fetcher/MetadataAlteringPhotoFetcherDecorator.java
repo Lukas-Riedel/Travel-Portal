@@ -1,6 +1,6 @@
 package cz.lriedel.agent.photo.fetcher;
 
-import cz.lriedel.agent.client.CoreClient;
+import cz.lriedel.agent.photo.HomeTimezoneProvider;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.imaging.Imaging;
@@ -15,23 +15,17 @@ import org.apache.commons.imaging.formats.tiff.write.TiffOutputDirectory;
 import org.apache.commons.imaging.formats.tiff.write.TiffOutputField;
 import org.apache.commons.imaging.formats.tiff.write.TiffOutputSet;
 import org.springframework.context.annotation.Primary;
-import org.springframework.lang.Nullable;
 import org.springframework.stereotype.Component;
 
 import java.io.ByteArrayOutputStream;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
-import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
-import java.util.Map;
 
 @Slf4j
 @Primary
 @Component
 public class MetadataAlteringPhotoFetcherDecorator implements PhotoFetcher {
-
-    private static final String HOME_LOCATION_CONFIGURATION_KEY = "homeLocation";
-    private static final String TIMEZONE_HOME_LOCATION_CONFIGURATION_KEY = "timezone";
 
     private static final int TAG_OFFSET_TIME = 0x9010;
     private static final int TAG_OFFSET_TIME_ORIGINAL = 0x9011;
@@ -41,15 +35,12 @@ public class MetadataAlteringPhotoFetcherDecorator implements PhotoFetcher {
 
     private static final String EXIF_DATE_TIME_FORMAT = "yyyy:MM:dd HH:mm:ss";
 
-    private final CoreClient coreClient;
+    private final HomeTimezoneProvider homeTimezoneProvider;
     private final PhotoFetcher photoFetcher;
     private final ExifRewriter exifRewriter;
 
-    @Nullable
-    private ZoneId timezone;
-
-    public MetadataAlteringPhotoFetcherDecorator(CoreClient coreClient, PhotoFetcher photoFetcher, ExifRewriter exifRewriter) {
-        this.coreClient = coreClient;
+    public MetadataAlteringPhotoFetcherDecorator(HomeTimezoneProvider homeTimezoneProvider, PhotoFetcher photoFetcher, ExifRewriter exifRewriter) {
+        this.homeTimezoneProvider = homeTimezoneProvider;
         this.photoFetcher = photoFetcher;
         this.exifRewriter = exifRewriter;
     }
@@ -87,7 +78,7 @@ public class MetadataAlteringPhotoFetcherDecorator implements PhotoFetcher {
 
             DateTimeFormatter exifFormatter = DateTimeFormatter.ofPattern(EXIF_DATE_TIME_FORMAT);
             LocalDateTime localDateTime = LocalDateTime.parse(rawDateTime.trim().replaceAll("\u0000", ""), exifFormatter);
-            String offset = getTimezone().getRules().getOffset(localDateTime).getId();
+            String offset = homeTimezoneProvider.getTimezone().getRules().getOffset(localDateTime).getId();
 
             TagInfoAscii offsetTagInfo = new TagInfoAscii(TAG_OFFSET_TIME_ORIGINAL_NAME, TAG_OFFSET_TIME_ORIGINAL, -1,
                     TiffDirectoryType.EXIF_DIRECTORY_EXIF_IFD);
@@ -101,14 +92,5 @@ public class MetadataAlteringPhotoFetcherDecorator implements PhotoFetcher {
             exifRewriter.updateExifMetadataLossy(data, os, outputSet);
             return os.toByteArray();
         }
-    }
-
-    private ZoneId getTimezone() {
-        if (timezone == null) {
-            timezone = ZoneId.of(((Map<String, Object>) coreClient.getConfiguration().get(HOME_LOCATION_CONFIGURATION_KEY)).get(
-                TIMEZONE_HOME_LOCATION_CONFIGURATION_KEY).toString());
-        }
-        
-        return timezone;
     }
 }

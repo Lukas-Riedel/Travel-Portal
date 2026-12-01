@@ -27,6 +27,16 @@ const BASE_URL_DOWNLOAD_SUFFIX = "=d"
 const JPG_FILE_SUFFIX = ".jpg"
 const CHUNK_SIZE = 0x8000
 
+// piexifjs does not know the EXIF 2.31 offset tags and would drop them in load(), which loses the timezone of the capture time.
+const EXIF_OFFSET_TIME_TAGS: Record<number, string> = {
+    36880: "OffsetTime",
+    36881: "OffsetTimeOriginal",
+    36882: "OffsetTimeDigitized"
+}
+Object.entries(EXIF_OFFSET_TIME_TAGS).forEach(([tag, name]) => {
+    piexif.TAGS.Exif[Number(tag)] = { name, type: "Ascii" }
+})
+
 const SLIDESHOW_INTERVAL_MS = 7000
 
 interface HighlightCarouselProps {

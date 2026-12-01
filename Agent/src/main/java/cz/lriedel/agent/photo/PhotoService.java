@@ -44,6 +44,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Queue;
 import java.util.Set;
+import java.util.TimeZone;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
@@ -76,6 +77,7 @@ public class PhotoService implements AgentContextDataProvider {
     private final CoreClient coreClient;
     private final RetryTemplate retryTemplate;
     private final PhotoFetcher photoFetcher;
+    private final HomeTimezoneProvider homeTimezoneProvider;
     private final ConfigurationRepository configurationRepository;
     private final UploadedPhotoRepository uploadedPhotoRepository;
     private final ObjectMapper objectMapper;
@@ -89,7 +91,7 @@ public class PhotoService implements AgentContextDataProvider {
 
     private final Map<String, CompletableFuture<Void>> pendingAsyncUploads = new ConcurrentHashMap<>();
 
-    public PhotoService(CoreClient coreClient, RetryTemplate retryTemplate, PhotoFetcher photoFetcher,
+    public PhotoService(CoreClient coreClient, RetryTemplate retryTemplate, PhotoFetcher photoFetcher, HomeTimezoneProvider homeTimezoneProvider,
             ConfigurationRepository configurationRepository, UploadedPhotoRepository uploadedPhotoRepository,
             ObjectMapper objectMapper, ExecutorService executorService, String agentIdentifier,
             @Value("${agent.core.workers}") int availableWorkers,
@@ -100,6 +102,7 @@ public class PhotoService implements AgentContextDataProvider {
         this.coreClient = coreClient;
         this.retryTemplate = retryTemplate;
         this.photoFetcher = photoFetcher;
+        this.homeTimezoneProvider = homeTimezoneProvider;
         this.configurationRepository = configurationRepository;
         this.uploadedPhotoRepository = uploadedPhotoRepository;
         this.objectMapper = objectMapper;
@@ -210,7 +213,7 @@ public class PhotoService implements AgentContextDataProvider {
 
     private boolean matchesPhoto(Path path, Photo photo) {
         try {
-            Date creationDate = getPhotoCreationTime(path);
+            Date creationDate = getPhotoCreationTime(path, TimeZone.getTimeZone(homeTimezoneProvider.getTimezone()));
             long diffSeconds = Math.abs(creationDate.getTime() / 1000 - photo.getTimestamp());
             return diffSeconds <= 1;
         }
@@ -254,14 +257,18 @@ public class PhotoService implements AgentContextDataProvider {
         return coreClient.getPhotos(placeId, albumId).get(mainPhotoPosition != null ? mainPhotoPosition - 1 : 0).getUrl().toString();
     }
 
-    @SneakyThrows
     private static Date getPhotoCreationTime(Path path) {
+        return getPhotoCreationTime(path, null);
+    }
+
+    @SneakyThrows
+    private static Date getPhotoCreationTime(Path path, @Nullable TimeZone timeZone) {
         try (InputStream inputStream = Files.newInputStream(path)) {
             Metadata metadata = ImageMetadataReader.readMetadata(inputStream);
 
             for (Directory directory : metadata.getDirectories()) {
                 if (directory.containsTag(TAG_DATETIME_ORIGINAL)) {
-                    return directory.getDate(TAG_DATETIME_ORIGINAL);
+                    return directory.getDate(TAG_DATETIME_ORIGINAL, timeZone);
                 }
             }
         }
