@@ -38,3 +38,6 @@ portal:
   grafana:
     client:
       name: travel-portal-service
+  redis:
+    hostname: redis
+    port: 6379

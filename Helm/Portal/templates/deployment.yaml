@@ -44,7 +44,7 @@ spec:
               drop:
                 - ALL
           ports:
-            - containerPort: {{ .Values.portal.service.port }}    
+            - containerPort: {{ .Values.portal.service.port }}
           readinessProbe:
             httpGet:
               path: /management/readiness
@@ -66,24 +66,28 @@ spec:
             periodSeconds: 10
             failureThreshold: 50
             timeoutSeconds: 5
+          env:
+            - name: PORT
+              value: "{{ .Values.portal.service.port }}"
+            - name: REDIS_HOST
+              value: "{{ .Values.portal.redis.hostname }}"
+            - name: REDIS_PORT
+              value: "{{ .Values.portal.redis.port }}"
+            - name: REDIS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: redis-secret
+                  key: redis-password
           volumeMounts:
             - name: {{ .Release.Name }}-config
-              mountPath: /usr/share/nginx/html/env.js
+              mountPath: /app/build/client/env.js
               subPath: env.js
-            - name: {{ .Release.Name }}-var-run
-              mountPath: /var/run
-            - name: {{ .Release.Name }}-var-cache-nginx
-              mountPath: /var/cache/nginx
             - name: {{ .Release.Name }}-tmp
               mountPath: /tmp
       volumes:
         - name: {{ .Release.Name }}-config
           configMap:
             name: {{ .Release.Name }}-configmap
-        - name: {{ .Release.Name }}-var-run
-          emptyDir: {}
-        - name: {{ .Release.Name }}-var-cache-nginx
-          emptyDir: {}
         - name: {{ .Release.Name }}-tmp
           emptyDir: {}
 {{- end }}

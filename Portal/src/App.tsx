@@ -1,7 +1,7 @@
 import { useEffect } from "react"
 import { useTranslation } from "react-i18next"
 import { TailSpin } from "react-loader-spinner"
-import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom"
+import { Navigate, Route, Routes, useLocation } from "react-router-dom"
 import { toast, Toaster } from "sonner"
 
 import { useAuth } from "./contexts/AuthContext.tsx"
@@ -149,9 +149,7 @@ export default function App() {
     return (
         <>
             <Toaster position="top-center" offset={96} />
-            <BrowserRouter basename={"/"}>
-                <AppContent />
-            </BrowserRouter>
+            <AppContent />
         </>
     )
 }

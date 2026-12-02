@@ -22,6 +22,7 @@ import type { PlaceAlbum } from "../types/PlaceAlbum.ts"
 import { PlansMenuTabName } from "../types/PlansMenuTabName.ts"
 import type { PlansNavigationTarget } from "../types/PlansNavigationTarget.ts"
 import { StaticNavigationTarget } from "../types/StaticNavigationTarget.ts"
+import { getEnv } from "./envUtils.ts"
 import { formatTimestamp } from "./timeUtils.ts"
 
 const PLAN_PAGE_PREFIX = "/plan"
@@ -163,7 +164,7 @@ export function getGoogleCalendarLink(date: Date): string {
 }
 
 export function getGoogleCloudAuthenticationLink(): string {
-    return (window.env?.VITE_IAM_BASE_URL || import.meta.env.VITE_IAM_BASE_URL) + "/google/auth"
+    return (getEnv("VITE_IAM_BASE_URL") || "") + "/google/auth"
 }
 
 export function getAdminNavigationTarget(tab: AdminMenuTabName, key?: string): AdminNavigationTarget {

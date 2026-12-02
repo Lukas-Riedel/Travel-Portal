@@ -1,6 +1,7 @@
 import type { Credentials } from "../types/Credentials.ts"
+import { getEnv } from "./envUtils.ts"
 
 export const GUEST_CREDENTIALS: Credentials = {
-    username: (window.env?.VITE_DEFAULT_USERNAME || import.meta.env.VITE_DEFAULT_USERNAME),
-    password: (window.env?.VITE_DEFAULT_PASSWORD || import.meta.env.VITE_DEFAULT_PASSWORD)
+    username: getEnv("VITE_DEFAULT_USERNAME") || "",
+    password: getEnv("VITE_DEFAULT_PASSWORD") || ""
 }

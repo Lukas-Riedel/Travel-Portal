@@ -56,6 +56,7 @@ import type {
 } from "../types/CoreSwaggerTypes.ts"
 import { DeviceType, FlightType, PlaceType, RegionType, SpecialPlaceType, TripType } from "../types/CoreSwaggerTypes.ts"
 import { GUEST_CREDENTIALS } from "../utils/authenticationUtils.ts"
+import { getEnv } from "../utils/envUtils.ts"
 import { getIamResponseWithCredentials, getIamResponseWithRefresh, getUserRoles } from "./iamClient.ts"
 
 export const refreshPlaceHighlights = async (placeId: string, count: number): Promise<Highlight[]> =>
@@ -989,10 +990,10 @@ export const refreshAccessToken = async (): Promise<string> => {
 }
 
 const coreClient: AxiosInstance = axios.create({
-    baseURL: window.env?.VITE_CORE_BASE_URL || import.meta.env.VITE_CORE_BASE_URL,
+    baseURL: getEnv("VITE_CORE_BASE_URL"),
     headers: {
         "Content-Type": "application/json",
-        "Request-Origin": window.env?.VITE_APP_NAME || import.meta.env.VITE_APP_NAME
+        "Request-Origin": getEnv("VITE_APP_NAME")
     }
 })
 
@@ -1018,7 +1019,7 @@ createAuthRefreshInterceptor(coreClient, doRefreshAccessToken)
 coreClient.interceptors.request.use(config => {
     const accessToken = useAuthStore.getState().session?.accessToken
     if (accessToken) {
-        config.headers.Authorization = `Bearer ${accessToken}`
+        config.headers.set("Authorization", `Bearer ${accessToken}`)
     }
 
     return config

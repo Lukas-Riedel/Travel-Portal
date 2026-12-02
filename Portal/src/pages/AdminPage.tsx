@@ -14,6 +14,7 @@ import {
     TicketsPlane,
     TriangleAlert
 } from "lucide-react"
+import { lazy, Suspense } from "react"
 import { useTranslation } from "react-i18next"
 
 import {
@@ -29,7 +30,8 @@ import {
     updatePlaceCountry
 } from "../clients/coreClient.ts"
 import AirlineCardGrid from "../components/AirlineCardGrid.tsx"
-import ConfigurationEditor from "../components/ConfigurationEditor.tsx"
+
+const ConfigurationEditor = lazy(() => import("../components/ConfigurationEditor.tsx"))
 import DataConsistencyIssueCardGrid from "../components/DataConsistencyIssueCardGrid.tsx"
 import DeviceCardGrid from "../components/DeviceCardGrid.tsx"
 import DocumentCardGrid from "../components/DocumentCardGrid.tsx"
@@ -365,11 +367,13 @@ export default function AdminPage() {
             )}
             {activeTab === AdminMenuTabName.Configuration && hasRole(UserRole.ConfigurationEdit) && (
                 <>
-                    <ConfigurationEditor
-                        configuration={configuration}
-                        onConfigurationUpdated={updateConfigurationEntry}
-                        selectedKey={selectedKey ?? undefined}
-                        onKeySelected={setSelectedKey} />
+                    <Suspense fallback={null}>
+                        <ConfigurationEditor
+                            configuration={configuration}
+                            onConfigurationUpdated={updateConfigurationEntry}
+                            selectedKey={selectedKey ?? undefined}
+                            onKeySelected={setSelectedKey} />
+                    </Suspense>
                     <form
                         action={getGoogleCloudAuthenticationLink()}
                         method="post"

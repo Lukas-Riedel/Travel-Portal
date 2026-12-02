@@ -33,7 +33,12 @@ export default function TripTable({ trips, timeTrackingEvents }: TripTableProps)
     const { isFreeDay } = usePublicHolidays(trips?.at(-1)?.year)
 
     // TODO: Rewrite to CSS.
-    const [isMobile, setIsMobile] = useState(() => window.innerWidth < 640)
+    const [isMobile, setIsMobile] = useState(() => {
+        if (typeof window !== "undefined") {
+            return window.innerWidth < 640
+        }
+        return false
+    })
     useEffect(() => {
         const onResize = () => setIsMobile(window.innerWidth < 640)
         onResize()

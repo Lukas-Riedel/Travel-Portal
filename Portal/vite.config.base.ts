@@ -1,4 +1,4 @@
-import react from "@vitejs/plugin-react"
+import { reactRouter } from "@react-router/dev/vite"
 import { defineConfig, loadEnv } from "vite"
 import { VitePWA } from "vite-plugin-pwa"
 
@@ -7,7 +7,7 @@ export default defineConfig(({ mode }) => {
 
     return {
         plugins: [
-            react(),
+            reactRouter(),
             VitePWA({
                 strategies: "injectManifest",
                 srcDir: "src",
@@ -33,6 +33,10 @@ export default defineConfig(({ mode }) => {
                 }
             })
         ],
+        ssr: {
+            noExternal: true,
+            external: ["css-tree", "csso", "svgo"]
+        },
         define: {
             __VITE_PORTAL_BASE_URL__: env.VITE_PORTAL_BASE_URL ? JSON.stringify(env.VITE_PORTAL_BASE_URL) : "self.env.VITE_PORTAL_BASE_URL",
             __VITE_FIREBASE_API_KEY__: env.VITE_FIREBASE_API_KEY ? JSON.stringify(env.VITE_FIREBASE_API_KEY) : "self.env.VITE_FIREBASE_API_KEY",

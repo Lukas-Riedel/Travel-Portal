@@ -26,7 +26,12 @@ export default function CardGrid({ children, rowSize, columnSize, className = "m
         return rowSize
     }, [rowSize])
 
-    const [gridTemplateColumns, setGridTemplateColumns] = useState(() => getRealRowSize(window.innerWidth))
+    const [gridTemplateColumns, setGridTemplateColumns] = useState(() => {
+        if (typeof window !== "undefined") {
+            return getRealRowSize(window.innerWidth)
+        }
+        return rowSize
+    })
     const [currentPage, setCurrentPage] = useState(1)
 
     useEffect(() => {
@@ -34,7 +39,7 @@ export default function CardGrid({ children, rowSize, columnSize, className = "m
         handleGridResized()
         window.addEventListener("resize", handleGridResized)
         return () => window.removeEventListener("resize", handleGridResized)
-    }, [getRealRowSize, window.innerWidth])
+    }, [getRealRowSize])
 
     const childrenArray = Children.toArray(children)
     const totalPages = columnSize ? Math.ceil(childrenArray.length / (rowSize * columnSize)) : 1

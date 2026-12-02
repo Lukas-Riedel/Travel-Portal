@@ -5,6 +5,7 @@ import { createDevice } from "../clients/coreClient.ts"
 import { messaging } from "../lib/firebase.ts"
 import type { Message } from "../types/Message.ts"
 import type { UseNotificationsResult } from "../types/UseNotificationsResult.ts"
+import { getEnv } from "../utils/envUtils.ts"
 import { useAuth } from "./AuthContext.tsx"
 import { useConfiguration } from "./ConfigContext.tsx"
 
@@ -22,8 +23,12 @@ export const NotificationProvider = ({ children }: NotificationProviderProps) =>
     const [fcmToken, setFcmToken] = useState<string | null>(null)
 
     const fetchToken = async (registration: ServiceWorkerRegistration) => {
+        if (!messaging) {
+            return
+        }
+
         const token = await getToken(messaging, {
-            vapidKey: window.env?.VITE_FIREBASE_VAPID_KEY || import.meta.env.VITE_FIREBASE_VAPID_KEY,
+            vapidKey: getEnv("VITE_FIREBASE_VAPID_KEY"),
             serviceWorkerRegistration: registration
         })
 
@@ -33,8 +38,12 @@ export const NotificationProvider = ({ children }: NotificationProviderProps) =>
     }
 
     useEffect(() => {
+        if (!messaging) {
+            return
+        }
+
         if ("serviceWorker" in navigator) {
-            const swVersion = window.env?.VITE_SW_VERSION || import.meta.env.VITE_SW_VERSION || Date.now()
+            const swVersion = getEnv("VITE_SW_VERSION") || Date.now()
             navigator.serviceWorker.register("/firebase-messaging-sw.js?v=" + swVersion).then(fetchToken)
         }
 

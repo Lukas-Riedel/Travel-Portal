@@ -1,18 +1,27 @@
 import type { UseCacheResult } from "../types/UseCacheResult.ts"
 import { getCurrentTimestamp } from "../utils/timeUtils.ts"
 
-export const useCache = <T>(key: string, storage: Storage = localStorage): UseCacheResult<T> => {
+export const useCache = <T>(key: string, storage?: Storage): UseCacheResult<T> => {
+    if (typeof window === "undefined") {
+        return {
+            get: () => null,
+            set: () => {},
+            remove: () => {}
+        }
+    }
+
+    const actualStorage = storage || localStorage
     return {
         get: () => {
             try {
-                const rawItem = storage.getItem(key)
+                const rawItem = actualStorage.getItem(key)
                 if (!rawItem) {
                     return null
                 }
 
                 const item: StoredItem<T> = JSON.parse(rawItem)
                 if (item.expiration && item.expiration < getCurrentTimestamp()) {
-                    storage.removeItem(key)
+                    actualStorage.removeItem(key)
                     return null
                 }
 
@@ -26,14 +35,14 @@ export const useCache = <T>(key: string, storage: Storage = localStorage): UseCa
             try {
                 const expiration = getCurrentTimestamp() + ttl
                 const item: StoredItem<T> = { value, expiration }
-                storage.setItem(key, JSON.stringify(item))
+                actualStorage.setItem(key, JSON.stringify(item))
             }
             catch {
                 // Do nothing.
             }
         },
         remove: () => {
-            storage.removeItem(key)
+            actualStorage.removeItem(key)
         }
     }
 }

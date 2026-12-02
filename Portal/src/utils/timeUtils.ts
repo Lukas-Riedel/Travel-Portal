@@ -3,6 +3,7 @@ import { fromZonedTime, toZonedTime } from "date-fns-tz"
 
 import { getCoordinates } from "../clients/coreClient.ts"
 import type { Place, Trip } from "../types/CoreSwaggerTypes.ts"
+import { getEnv } from "./envUtils.ts"
 
 export const ONE_MINUTE_SECONDS = 60
 export const ONE_HOUR_SECONDS = 60 * ONE_MINUTE_SECONDS
@@ -19,7 +20,8 @@ export function getCurrentTimestamp(): number {
 }
 
 export function getMaximumAllowedTimetamp(): number {
-    return window.env?.VITE_MAXIMUM_ALLOWED_TIMESTAMP || import.meta.env.VITE_MAXIMUM_ALLOWED_TIMESTAMP
+    const val = getEnv("VITE_MAXIMUM_ALLOWED_TIMESTAMP")
+    return val ? Number(val) : 0
 }
 
 export function getCurrentOrMaximumAllowedTimestamp(): number {
