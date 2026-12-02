@@ -18,6 +18,8 @@ portal:
     core:
       base: https://api.lriedel.cz
   iam:
+    host: iam
+    port: 8080
     client:
       app:
         id: travel-portal-app

@@ -1,10 +1,8 @@
-import type { AxiosError, AxiosInstance, AxiosRequestConfig, AxiosResponse } from "axios"
-import axios, { AxiosHeaders } from "axios"
-import * as authRefresh from "axios-auth-refresh"
+import type { AxiosInstance, AxiosRequestConfig, AxiosResponse } from "axios"
+import axios from "axios"
 import type { GeoJSON } from "geojson"
-import { jwtDecode } from "jwt-decode"
 
-import { useAuthStore } from "../hooks/useAuthStore.ts"
+import { getAuthAccessToken } from "../holders/AuthStateHolder.ts"
 import type { AppConfiguration } from "../types/CoreSwaggerTypes.ts"
 import type {
     Address,
@@ -55,9 +53,7 @@ import type {
     YearIncludedEntity
 } from "../types/CoreSwaggerTypes.ts"
 import { DeviceType, FlightType, PlaceType, RegionType, SpecialPlaceType, TripType } from "../types/CoreSwaggerTypes.ts"
-import { GUEST_CREDENTIALS } from "../utils/authenticationUtils.ts"
 import { getEnv } from "../utils/envUtils.ts"
-import { getIamResponseWithCredentials, getIamResponseWithRefresh, getUserRoles } from "./iamClient.ts"
 
 export const refreshPlaceHighlights = async (placeId: string, count: number): Promise<Highlight[]> =>
     coreClient.post<Highlight[]>(createQueryPath(`places/${placeId}/highlights/refresh`,
@@ -962,33 +958,6 @@ export const createGenerativeContent = async (
         }
     ).then(extractData)
 
-export const refreshAccessToken = async (): Promise<string> => {
-    const { refreshToken } = useAuthStore.getState()
-    const { username: fallbackUsername, password: fallbackPassword } = GUEST_CREDENTIALS
-
-    const processIamResponse = async (iamResponse: { accessToken: string; expiresIn: number; refreshToken?: string; refreshExpiresIn?: number }): Promise<string> => {
-        const { setSession, setRefreshToken } = useAuthStore.getState()
-        const { sub } = jwtDecode(iamResponse.accessToken)
-        const roles = await getUserRoles(sub!, iamResponse.accessToken)
-        setSession(iamResponse.accessToken, iamResponse.expiresIn, roles)
-        if (iamResponse.refreshToken !== undefined && iamResponse.refreshExpiresIn !== undefined) {
-            setRefreshToken(iamResponse.refreshToken, iamResponse.refreshExpiresIn)
-        }
-        return iamResponse.accessToken
-    }
-
-    if (!refreshToken) {
-        return processIamResponse(await getIamResponseWithCredentials(fallbackUsername, fallbackPassword))
-    }
-
-    try {
-        return processIamResponse(await getIamResponseWithRefresh(refreshToken))
-    }
-    catch (_) {
-        return processIamResponse(await getIamResponseWithCredentials(fallbackUsername, fallbackPassword))
-    }
-}
-
 const coreClient: AxiosInstance = axios.create({
     baseURL: getEnv("VITE_CORE_BASE_URL"),
     headers: {
@@ -997,27 +966,8 @@ const coreClient: AxiosInstance = axios.create({
     }
 })
 
-const doRefreshAccessToken = async (error: AxiosError): Promise<AxiosRequestConfig> => {
-    const failedRequestConfig = error.response?.config
-
-    if (!failedRequestConfig) {
-        return Promise.reject(error)
-    }
-
-    failedRequestConfig.headers = failedRequestConfig.headers instanceof AxiosHeaders
-        ? failedRequestConfig.headers
-        : new AxiosHeaders(failedRequestConfig.headers)
-    failedRequestConfig.headers["Authorization"] = `Bearer ${await refreshAccessToken()}`
-
-    return failedRequestConfig
-}
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const createAuthRefreshInterceptor = (authRefresh as any).default ?? (authRefresh as any)
-createAuthRefreshInterceptor(coreClient, doRefreshAccessToken)
-
 coreClient.interceptors.request.use(config => {
-    const accessToken = useAuthStore.getState().session?.accessToken
+    const accessToken = getAuthAccessToken()
     if (accessToken) {
         config.headers.set("Authorization", `Bearer ${accessToken}`)
     }

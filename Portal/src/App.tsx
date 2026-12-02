@@ -1,6 +1,5 @@
 import { useEffect } from "react"
 import { useTranslation } from "react-i18next"
-import { TailSpin } from "react-loader-spinner"
 import { Navigate, Route, Routes, useLocation } from "react-router-dom"
 import { toast, Toaster } from "sonner"
 
@@ -155,7 +154,7 @@ export default function App() {
 }
 
 function AppContent() {
-    const { accessToken, hasRole } = useAuth()
+    const { hasRole } = useAuth()
     const { pathname } = useLocation()
 
     useEffect(() => {
@@ -164,7 +163,7 @@ function AppContent() {
 
     // TODO: Find a better rule for redirect to the admin page.
     // TODO: Path prefixes are duplicated in navigationUtils.ts - find a common place for them.
-    return accessToken ? (
+    return (
         <Routes>
             <Route path="/" element={<Navigate to={hasRole(UserRole.ConfigurationEdit) ? "/admin" : "/feed"} replace />} />
             <Route path="/feed" element={<MainLayout><RecentPlacesPage /></MainLayout>} />
@@ -195,14 +194,5 @@ function AppContent() {
             <Route path="/chat" element={<MainLayout><ChatPage /></MainLayout>} />
             <Route path="/lifestyle" element={<MainLayout><LifestylePage /></MainLayout>} />
         </Routes>
-    ) : (
-        <MainLayout>
-            <div className="p-16 flex items-center justify-center">
-                <TailSpin
-                    color="black"
-                    height={128}
-                    width={128} />
-            </div>
-        </MainLayout>
     )
 }

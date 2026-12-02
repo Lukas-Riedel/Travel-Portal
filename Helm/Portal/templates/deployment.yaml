@@ -78,6 +78,14 @@ spec:
                 secretKeyRef:
                   name: redis-secret
                   key: redis-password
+            - name: IAM_HOST
+              value: "{{ .Values.portal.iam.host }}"
+            - name: IAM_PORT
+              value: "{{ .Values.portal.iam.port }}"
+            - name: VITE_DEFAULT_USERNAME
+              value: "{{ .Values.portal.credentials.default.username }}"
+            - name: VITE_DEFAULT_PASSWORD
+              value: "{{ .Values.portal.credentials.default.password }}"
           volumeMounts:
             - name: {{ .Release.Name }}-config
               mountPath: /app/build/client/env.js

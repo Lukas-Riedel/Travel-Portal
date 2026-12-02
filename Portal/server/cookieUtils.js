@@ -1,0 +1,27 @@
+export const SESSION_COOKIE_NAME = "portalSessionId"
+
+export const parseCookies = (header) => {
+    const cookies = {}
+    if (!header) {
+        return cookies
+    }
+
+    for (const part of header.split(";")) {
+        const separator = part.indexOf("=")
+        if (separator < 0) {
+            continue
+        }
+        const name = part.slice(0, separator).trim()
+        const value = part.slice(separator + 1).trim()
+        cookies[name] = decodeURIComponent(value)
+    }
+
+    return cookies
+}
+
+export const setSessionCookie = (res, sessionId) => {
+    res.append(
+        "Set-Cookie",
+        `${SESSION_COOKIE_NAME}=${encodeURIComponent(sessionId)}; Path=/; HttpOnly; SameSite=Lax; Secure; Max-Age=2592000`
+    )
+}

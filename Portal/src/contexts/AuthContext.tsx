@@ -1,8 +1,9 @@
 import { jwtDecode, type JwtPayload } from "jwt-decode"
-import { createContext, type ReactNode, useCallback, useContext, useMemo } from "react"
+import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from "react"
 
-import { getIamResponseWithCredentials, getUserRoles } from "../clients/iamClient.ts"
-import { useAuthStore } from "../hooks/useAuthStore.ts"
+import { loginWithCredentials } from "../clients/serverClient.ts"
+import { setAuthAccessToken } from "../holders/AuthStateHolder.ts"
+import type { AuthenticatedSession } from "../types/AuthenticatedSession.ts"
 import type { UserRole } from "../types/CoreSwaggerTypes.ts"
 import type { Credentials } from "../types/Credentials.ts"
 import type { UseAuthResult } from "../types/UseAuthResult.ts"
@@ -17,26 +18,25 @@ const AuthContext = createContext<UseAuthResult | undefined>(undefined)
 
 interface AuthProviderProps {
     children: ReactNode
+    initialAuth?: AuthenticatedSession | null
 }
 
-export const AuthProvider = ({ children }: AuthProviderProps) => {
-    const { session, setSession, setRefreshToken } = useAuthStore()
+export const AuthProvider = ({ children, initialAuth }: AuthProviderProps) => {
+    const [auth, setAuth] = useState(initialAuth ?? null)
+    const accessToken = auth?.accessToken
+    const roles = auth?.roles ?? []
 
-    const accessToken = session?.accessToken
-    const roles = session?.roles ?? []
+    useEffect(() => {
+        setAuthAccessToken(accessToken)
+    }, [accessToken])
 
     const login = useCallback(async ({ username, password }: Credentials) => {
         if (typeof Android !== "undefined" && Android.login) {
             Android.login(username, password)
         }
 
-        const iamResponse = await getIamResponseWithCredentials(username, password)
-        const fetchedRoles = await getUserRoles(jwtDecode<AccessTokenPayload>(iamResponse.accessToken).sub!, iamResponse.accessToken)
-        setSession(iamResponse.accessToken, iamResponse.expiresIn, fetchedRoles)
-        if (iamResponse.refreshToken !== undefined && iamResponse.refreshExpiresIn !== undefined) {
-            setRefreshToken(iamResponse.refreshToken, iamResponse.refreshExpiresIn)
-        }
-    }, [setSession, setRefreshToken])
+        setAuth(await loginWithCredentials({ username, password }))
+    }, [])
 
     const decodedAccessToken = useMemo(() => {
         if (!accessToken) {
@@ -77,7 +77,9 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
             isLoggedIn,
             username: isLoggedIn ? username ?? undefined : undefined,
             login,
-            logout: () => login(GUEST_CREDENTIALS)
+            logout: async () => {
+                setAuth(await loginWithCredentials(GUEST_CREDENTIALS))
+            }
         }}>
             {children}
         </AuthContext.Provider>

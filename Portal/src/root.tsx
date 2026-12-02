@@ -12,12 +12,14 @@ import {
     Outlet,
     Scripts,
     ScrollRestoration,
+    useLoaderData,
 } from "react-router"
 
 import { AuthProvider } from "./contexts/AuthContext.js"
 import { ConfigurationProvider } from "./contexts/ConfigContext.js"
 import { LocationProvider } from "./contexts/LocationContext.js"
 import { NotificationProvider } from "./contexts/NotificationContext.js"
+import type { AuthenticatedSession } from "./types/AuthenticatedSession.ts"
 
 let queryClient: QueryClient | undefined
 
@@ -63,12 +65,19 @@ export function Layout({ children }: { children: React.ReactNode }) {
   )
 }
 
+export async function loader({ context }: { context: { authSession?: AuthenticatedSession | null } }) {
+  return {
+    authSession: context.authSession ?? null,
+  }
+}
+
 export default function App() {
   const client = queryClient || new QueryClient()
+  const { authSession } = useLoaderData<typeof loader>()
 
   return (
     <QueryClientProvider client={client}>
-      <AuthProvider>
+      <AuthProvider initialAuth={authSession}>
         <ConfigurationProvider>
           <NotificationProvider>
             <LocationProvider>

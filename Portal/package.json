@@ -33,7 +33,6 @@
     "@tanstack/react-query": "^5.90.12",
     "@tanstack/react-query-persist-client": "^5.90.14",
     "axios": "^1.13.5",
-    "axios-auth-refresh": "^3.3.6",
     "caniuse-lite": "^1.0.30001810",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
@@ -65,8 +64,7 @@
     "tailwind-merge": "^3.4.0",
     "tailwindcss-animate": "^1.0.7",
     "uuid": "^12.0.0",
-    "yet-another-react-lightbox": "^3.28.0",
-    "zustand": "^5.0.9"
+    "yet-another-react-lightbox": "^3.28.0"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.2",
