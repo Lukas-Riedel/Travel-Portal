@@ -162,6 +162,7 @@ public class PhotoService implements AgentContextDataProvider {
                 try {
                     replacePhoto(location.placeId(), location.albumId(), photoId, replacementCandidate.path());
                     flaggedPhotoRepository.deleteAll(replacementCandidate.matches());
+                    Files.deleteIfExists(replacementCandidate.path());
                 }
                 catch (Exception e) {
                     log.error("Could not replace the photo {} with the file '{}'.", photoId, replacementCandidate.path(), e);
@@ -170,6 +171,18 @@ public class PhotoService implements AgentContextDataProvider {
         }
         finally {
             flaggedPhotoRepository.deleteByFlaggedBefore(Instant.now().minus(FLAGGED_PHOTOS_RETENTION_POLICY));
+
+            if (Files.isDirectory(flaggedPhotosFolder)) {
+                Set<String> flaggedFileNames = flaggedPhotoRepository.findAll().stream().map(FlaggedPhoto::getFileName).collect(toSet());
+                try (Stream<Path> files = Files.list(flaggedPhotosFolder)) {
+                    for (Path path : files.filter(Files::isRegularFile).filter(this::isPathCreated).toList()) {
+                        if (!flaggedFileNames.contains(path.getFileName().toString().toLowerCase())) {
+                            log.info("Photo '{}' is no longer flagged. Deleting it from '{}'...", path.getFileName(), flaggedPhotosFolder);
+                            Files.delete(path);
+                        }
+                    }
+                }
+            }
         }
     }
 
