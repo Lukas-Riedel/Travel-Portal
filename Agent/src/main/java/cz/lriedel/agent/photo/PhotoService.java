@@ -14,6 +14,8 @@ import cz.lriedel.agent.model.api.Photo;
 import cz.lriedel.agent.model.api.Place;
 import cz.lriedel.agent.persistance.Configuration;
 import cz.lriedel.agent.persistance.ConfigurationRepository;
+import cz.lriedel.agent.persistance.FlaggedPhoto;
+import cz.lriedel.agent.persistance.FlaggedPhotoRepository;
 import cz.lriedel.agent.persistance.UploadedPhoto;
 import cz.lriedel.agent.persistance.UploadedPhotoRepository;
 import cz.lriedel.agent.photo.fetcher.PhotoFetcher;
@@ -86,6 +88,7 @@ public class PhotoService implements AgentContextDataProvider {
     private final HomeTimezoneProvider homeTimezoneProvider;
     private final ConfigurationRepository configurationRepository;
     private final UploadedPhotoRepository uploadedPhotoRepository;
+    private final FlaggedPhotoRepository flaggedPhotoRepository;
     private final ObjectMapper objectMapper;
     private final ExecutorService executorService;
 
@@ -99,7 +102,7 @@ public class PhotoService implements AgentContextDataProvider {
 
     public PhotoService(CoreClient coreClient, RetryTemplate retryTemplate, PhotoFetcher photoFetcher, HomeTimezoneProvider homeTimezoneProvider,
             ConfigurationRepository configurationRepository, UploadedPhotoRepository uploadedPhotoRepository,
-            ObjectMapper objectMapper, ExecutorService executorService, String agentIdentifier,
+            FlaggedPhotoRepository flaggedPhotoRepository, ObjectMapper objectMapper, ExecutorService executorService, String agentIdentifier,
             @Value("${agent.core.workers}") int availableWorkers,
             @Value("${agent.photo.uploading.asynchronous}") boolean asyncUploadingEnabled,
             @Value("${agent.photo.folder.data}") Path dataFolder,
@@ -111,6 +114,7 @@ public class PhotoService implements AgentContextDataProvider {
         this.homeTimezoneProvider = homeTimezoneProvider;
         this.configurationRepository = configurationRepository;
         this.uploadedPhotoRepository = uploadedPhotoRepository;
+        this.flaggedPhotoRepository = flaggedPhotoRepository;
         this.objectMapper = objectMapper;
         this.executorService = executorService;
         this.agentIdentifier = agentIdentifier;
@@ -183,17 +187,20 @@ public class PhotoService implements AgentContextDataProvider {
             throw new IllegalStateException(String.format("Album folder '%s' was not found in '%s'.", albumName, dataFolder));
         }
 
-        List<Path> photoPaths = findPhotosInFolder(albumDir, photo);
-        if (photoPaths.isEmpty()) {
+        List<PhotoMetadata> photos = findPhotosInFolder(albumDir, photo);
+        if (photos.isEmpty()) {
             throw new IllegalStateException(String.format("Photo with timestamp '%s' was not found in album folder '%s'.", photo.getTimestamp(), albumDir));
         }
 
         Files.createDirectories(flaggedPhotosFolder);
         Files.setPosixFilePermissions(flaggedPhotosFolder, PosixFilePermissions.fromString("rwxrwxrwx"));
         
-        for (Path photoPath : photoPaths) {
+        for (PhotoMetadata metadata : photos) {
+            Path photoPath = metadata.path();
             Path targetPath = flaggedPhotosFolder.resolve(photoPath.getFileName());
             Files.copy(photoPath, targetPath, StandardCopyOption.REPLACE_EXISTING);
+            flaggedPhotoRepository.save(new FlaggedPhoto(photoPath.getFileName().toString().toLowerCase(), photo.getId(),
+                    Instant.ofEpochSecond(metadata.creationSeconds()), Instant.now()));
             log.info("Photo '{}' from album '{}' successfully copied to '{}'.", photoPath.getFileName(), albumName, targetPath);
         }
     }
@@ -210,7 +217,7 @@ public class PhotoService implements AgentContextDataProvider {
     }
 
     @SneakyThrows
-    private List<Path> findPhotosInFolder(Path folder, Photo photo) {
+    private List<PhotoMetadata> findPhotosInFolder(Path folder, Photo photo) {
         List<PhotoMetadata> photoMetadata;
         try (Stream<Path> stream = Files.list(folder)) {
             photoMetadata = stream
@@ -221,9 +228,8 @@ public class PhotoService implements AgentContextDataProvider {
         }
 
         long timestamp = photo.getTimestamp();
-        List<Path> exactMatches = photoMetadata.stream()
+        List<PhotoMetadata> exactMatches = photoMetadata.stream()
                 .filter(metadata -> Math.abs(metadata.creationSeconds() - timestamp) <= 1)
-                .map(PhotoMetadata::path)
                 .toList();
 
         if (!exactMatches.isEmpty()) {
@@ -231,10 +237,9 @@ public class PhotoService implements AgentContextDataProvider {
         }
 
         long minuteStart = timestamp / 60 * 60;
-        List<Path> minuteMatches = photoMetadata.stream()
+        List<PhotoMetadata> minuteMatches = photoMetadata.stream()
                 .filter(metadata -> metadata.creationSeconds() >= minuteStart && metadata.creationSeconds() < minuteStart + 60)
                 .filter(metadata -> matchesExposure(metadata, photo))
-                .map(PhotoMetadata::path)
                 .toList();
 
         if (!minuteMatches.isEmpty()) {
