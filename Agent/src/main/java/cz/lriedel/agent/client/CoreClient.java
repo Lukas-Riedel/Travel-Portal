@@ -60,6 +60,13 @@ public class CoreClient {
                 restTemplate.exchange(uri, HttpMethod.GET, httpEntityProvider.getEmptyHttpEntity(), PLACES_LIST_TYPE_REFERENCE).getBody());
     }
 
+    public List<Place> getPlacesByPhotoId(String photoId) {
+        URI uri = uriBuilderFactory.builder().path(GET_PLACES_ENDPOINT_PATH).queryParam("include", "dates").queryParam("photoId", photoId).build();
+
+        return Objects.requireNonNull(
+                restTemplate.exchange(uri, HttpMethod.GET, httpEntityProvider.getEmptyHttpEntity(), PLACES_LIST_TYPE_REFERENCE).getBody());
+    }
+
     @SneakyThrows
     public void registerDevice(String id, Map<String, Object> data) {
         DevicePrototype devicePrototype = DevicePrototype.builder().id(id).data(data).build();

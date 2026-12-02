@@ -76,6 +76,7 @@ public class PhotoService implements AgentContextDataProvider {
 
     private static final Duration MIN_PHOTO_AGE = Duration.ofSeconds(10);
     private static final Duration UPLOADED_PHOTOS_RETENTION_POLICY = Duration.ofDays(365);
+    private static final Duration FLAGGED_PHOTOS_RETENTION_POLICY = Duration.ofDays(365);
     private static final Duration ASYNC_UPLOADING_TIMEOUT = Duration.ofHours(1);
     private static final String JPG_SUFFIX = ".jpg";
     private static final double EXPOSURE_RELATIVE_TOLERANCE = 0.01;
@@ -97,6 +98,7 @@ public class PhotoService implements AgentContextDataProvider {
     private final boolean asyncUploadingEnabled;
     private final Path dataFolder;
     private final Path flaggedPhotosFolder;
+    private final Path replacementPhotosFolder;
 
     private final Map<String, CompletableFuture<Void>> pendingAsyncUploads = new ConcurrentHashMap<>();
 
@@ -107,7 +109,8 @@ public class PhotoService implements AgentContextDataProvider {
             @Value("${agent.photo.uploading.asynchronous}") boolean asyncUploadingEnabled,
             @Value("${agent.photo.folder.data}") Path dataFolder,
             @Value("${agent.photo.folder.scratch}") Path scratchFolder,
-            @Value("${agent.photo.folder.scratch.flagged}") String flaggedPhotosFolder) {
+            @Value("${agent.photo.folder.scratch.flagged}") String flaggedPhotosFolder,
+            @Value("${agent.photo.folder.scratch.replacement}") String replacementPhotosFolder) {
         this.coreClient = coreClient;
         this.retryTemplate = retryTemplate;
         this.photoFetcher = photoFetcher;
@@ -122,6 +125,104 @@ public class PhotoService implements AgentContextDataProvider {
         this.asyncUploadingEnabled = asyncUploadingEnabled;
         this.dataFolder = dataFolder;
         this.flaggedPhotosFolder = scratchFolder.resolve(flaggedPhotosFolder);
+        this.replacementPhotosFolder = scratchFolder.resolve(replacementPhotosFolder);
+    }
+
+    @SneakyThrows
+    @Scheduled(fixedDelayString = "${agent.photo.replacement.interval}", timeUnit = TimeUnit.SECONDS)
+    public void replaceFlaggedPhotos() {
+        try {
+            createWritableDirectory(replacementPhotosFolder);
+
+            List<ReplacementCandidate> replacementCandidates;
+            try (Stream<Path> files = Files.list(replacementPhotosFolder)) {
+                replacementCandidates = files
+                        .filter(Files::isRegularFile)
+                        .filter(this::isPathCreated)
+                        .map(this::getReplacementCandidate)
+                        .filter(Objects::nonNull)
+                        .toList();
+            }
+
+            if (replacementCandidates.isEmpty()) {
+                return;
+            }
+
+            log.info("Found {} photo(s) to replace in '{}'.", replacementCandidates.size(), replacementPhotosFolder);
+            Map<String, PhotoLocation> locations = findPhotoLocations(replacementCandidates.stream().map(candidate -> candidate.flaggedPhoto().getPhotoId()).collect(toSet()));
+
+            for (ReplacementCandidate replacementCandidate : replacementCandidates) {
+                String photoId = replacementCandidate.flaggedPhoto().getPhotoId();
+                PhotoLocation location = locations.get(photoId);
+                if (location == null) {
+                    log.warn("Photo {} for the file '{}' was not found in any album. Skipping...", photoId, replacementCandidate.path());
+                    continue;
+                }
+
+                try {
+                    replacePhoto(location.placeId(), location.albumId(), photoId, replacementCandidate.path());
+                    flaggedPhotoRepository.deleteAll(replacementCandidate.matches());
+                }
+                catch (Exception e) {
+                    log.error("Could not replace the photo {} with the file '{}'.", photoId, replacementCandidate.path(), e);
+                }
+            }
+        }
+        finally {
+            flaggedPhotoRepository.deleteByFlaggedBefore(Instant.now().minus(FLAGGED_PHOTOS_RETENTION_POLICY));
+        }
+    }
+
+    @Nullable
+    private ReplacementCandidate getReplacementCandidate(Path path) {
+        List<FlaggedPhoto> sameNameFlaggedPhotos = flaggedPhotoRepository.findByFileName(path.getFileName().toString().toLowerCase());
+        if (sameNameFlaggedPhotos.isEmpty()) {
+            return null;
+        }
+
+        PhotoMetadata metadata = getPhotoMetadata(path);
+        if (metadata == null) {
+            log.warn("File '{}' has the same name as a flagged photo, but its creation date could not be read. Skipping...", path);
+            return null;
+        }
+
+        List<FlaggedPhoto> matches = sameNameFlaggedPhotos.stream()
+                .filter(flaggedPhoto -> Math.abs(metadata.creationSeconds() - flaggedPhoto.getCreated().getEpochSecond()) <= 1)
+                .toList();
+        if (matches.isEmpty()) {
+            log.warn("File '{}' has the same name as a flagged photo, but a different creation date. Skipping...", path);
+            return null;
+        }
+
+        FlaggedPhoto latest = matches.stream().max(comparing(FlaggedPhoto::getFlagged)).orElseThrow();
+        return new ReplacementCandidate(path, latest, matches);
+    }
+
+    private Map<String, PhotoLocation> findPhotoLocations(Set<String> photoIds) {
+        Map<String, PhotoLocation> locations = new HashMap<>();
+
+        for (String photoId : photoIds) {
+            PhotoLocation location = findPhotoLocation(photoId);
+            if (location != null) {
+                locations.put(photoId, location);
+            }
+        }
+
+        return locations;
+    }
+
+    @Nullable
+    private PhotoLocation findPhotoLocation(String photoId) {
+        for (Place place : coreClient.getPlacesByPhotoId(photoId)) {
+            for (cz.lriedel.agent.model.api.Date date : place.getDates()) {
+                Album album = date.getAlbum();
+                if (album != null) {
+                    return new PhotoLocation(place.getId(), album.getId());
+                }
+            }
+        }
+
+        return null;
     }
 
     @Scheduled(fixedDelayString = "${agent.photo.synchronization.interval}", timeUnit = TimeUnit.SECONDS)
@@ -192,17 +293,22 @@ public class PhotoService implements AgentContextDataProvider {
             throw new IllegalStateException(String.format("Photo with timestamp '%s' was not found in album folder '%s'.", photo.getTimestamp(), albumDir));
         }
 
-        Files.createDirectories(flaggedPhotosFolder);
-        Files.setPosixFilePermissions(flaggedPhotosFolder, PosixFilePermissions.fromString("rwxrwxrwx"));
-        
+        createWritableDirectory(flaggedPhotosFolder);
+
         for (PhotoMetadata metadata : photos) {
             Path photoPath = metadata.path();
             Path targetPath = flaggedPhotosFolder.resolve(photoPath.getFileName());
             Files.copy(photoPath, targetPath, StandardCopyOption.REPLACE_EXISTING);
-            flaggedPhotoRepository.save(new FlaggedPhoto(photoPath.getFileName().toString().toLowerCase(), photo.getId(),
+            flaggedPhotoRepository.save(new FlaggedPhoto(UUID.randomUUID().toString(), photoPath.getFileName().toString().toLowerCase(), photo.getId(),
                     Instant.ofEpochSecond(metadata.creationSeconds()), Instant.now()));
             log.info("Photo '{}' from album '{}' successfully copied to '{}'.", photoPath.getFileName(), albumName, targetPath);
         }
+    }
+
+    @SneakyThrows
+    private static void createWritableDirectory(Path directory) {
+        Files.createDirectories(directory);
+        Files.setPosixFilePermissions(directory, PosixFilePermissions.fromString("rwxrwxrwx"));
     }
 
     @SneakyThrows
@@ -510,4 +616,8 @@ public class PhotoService implements AgentContextDataProvider {
     }
 
     private record PhotoMetadata(Path path, long creationSeconds, @Nullable Integer iso, @Nullable Double exposureTime, @Nullable Double aperture) {}
+
+    private record ReplacementCandidate(Path path, FlaggedPhoto flaggedPhoto, List<FlaggedPhoto> matches) {}
+
+    private record PhotoLocation(String placeId, String albumId) {}
 }

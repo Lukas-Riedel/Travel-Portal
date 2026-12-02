@@ -18,7 +18,10 @@ import java.time.Instant;
 public class FlaggedPhoto {
 
     @Id
-    @Column(name = "file_name")
+    @Column(name = "id")
+    private String id;
+
+    @Column(name = "file_name", nullable = false)
     private String fileName;
 
     @Column(name = "photo_id", nullable = false)
