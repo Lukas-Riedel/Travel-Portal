@@ -1,11 +1,11 @@
 import { createContext, type ReactNode, useContext } from "react"
+import { useRevalidator, useRouteLoaderData } from "react-router"
 import { v4 as uuidv4 } from "uuid"
 
-import { listConfigurationEntries, replaceConfigurationEntry } from "../clients/coreClient.ts"
+import { replaceConfigurationEntry } from "../clients/coreClient.ts"
 import { useCache } from "../hooks/useCache.ts"
-import { useQuery } from "../hooks/useQuery.ts"
+import type { RootLoaderResult } from "../types/RootLoaderResult.ts"
 import type { UseConfigurationResult } from "../types/UseConfigurationResult.ts"
-import { ONE_DAY_SECONDS } from "../utils/timeUtils.ts"
 
 const ConfigContext = createContext<UseConfigurationResult | undefined>(undefined)
 
@@ -26,17 +26,20 @@ interface ConfigProviderProps {
 }
 
 export function ConfigurationProvider({ children }: ConfigProviderProps) {
-    const { response, refetchResponse } = useQuery({
-        queryKey: ["listConfigurationEntries"],
-        queryFn: listConfigurationEntries,
-        staleTime: ONE_DAY_SECONDS * 1000
-    })
+    const rootData = useRouteLoaderData<RootLoaderResult>("root")
+    const { revalidate } = useRevalidator()
+
+    const handleConfigurationEntryUpdated = async (key: string, value: unknown) => {
+        const configuration = await replaceConfigurationEntry(key, value)
+        await revalidate()
+        return configuration
+    }
 
     return (
         <ConfigContext.Provider value={{
-            configuration: response,
+            configuration: rootData?.configuration ?? null,
             deviceId,
-            updateConfigurationEntry: (key: string, value: unknown) => replaceConfigurationEntry(key, value).then(refetchResponse)
+            updateConfigurationEntry: handleConfigurationEntryUpdated
         }}>
             {children}
         </ConfigContext.Provider>

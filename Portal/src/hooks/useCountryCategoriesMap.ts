@@ -1,13 +1,10 @@
-import { CategoryCategory, type CategoryIncludedEntity } from "../types/CoreSwaggerTypes"
+import { useRouteLoaderData } from "react-router"
+
+import type { RootLoaderResult } from "../types/RootLoaderResult"
 import type { UseCountryCategoriesMapResult } from "../types/UseCountryCategoriesMapResult"
-import { useCategories } from "./useCategories"
 
-interface UseCountryCategoriesMapProps {
-    include?: CategoryIncludedEntity[]
-}
+export const useCountryCategoriesMap = (): UseCountryCategoriesMapResult => {
+    const rootData = useRouteLoaderData<RootLoaderResult>("root")
 
-export const useCountryCategoriesMap = ({ include }: UseCountryCategoriesMapProps = {}): UseCountryCategoriesMapResult => {
-    const countryCategories = useCategories({ categories: [CategoryCategory.Country], include })
-
-    return countryCategories ? new Map(countryCategories.map(category => [category.name, category])) : null
+    return rootData?.countryCategories ? new Map(rootData.countryCategories.map(category => [category.name, category])) : null
 }

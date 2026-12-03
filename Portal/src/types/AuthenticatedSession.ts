@@ -4,6 +4,8 @@ export interface AuthenticatedSession {
     accessToken: string
     roles: UserRole[]
     user: {
+        id?: string
+        username?: string
         name?: string
     } | null
 }

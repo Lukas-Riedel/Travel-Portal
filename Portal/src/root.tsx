@@ -20,8 +20,10 @@ import { AuthProvider } from "./contexts/AuthContext.js"
 import { ConfigurationProvider } from "./contexts/ConfigContext.js"
 import { LocationProvider } from "./contexts/LocationContext.js"
 import { NotificationProvider } from "./contexts/NotificationContext.js"
-import type { AuthenticatedSession } from "./types/AuthenticatedSession.ts"
+import type { RootLoaderResult } from "./types/RootLoaderResult.ts"
 import { IS_SERVER } from "./utils/envUtils.ts"
+
+export { loader } from "./loaders/rootLoader.ts"
 
 let queryClient: QueryClient | undefined
 
@@ -68,15 +70,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
   )
 }
 
-export async function loader({ context }: { context: { authSession?: AuthenticatedSession | null } }) {
-  return {
-    authSession: context.authSession ?? null,
-  }
-}
-
 export default function App() {
   const client = queryClient || new QueryClient()
-  const { authSession } = useLoaderData<typeof loader>()
+  const { authSession } = useLoaderData<RootLoaderResult>()
 
   return (
     <QueryClientProvider client={client}>
