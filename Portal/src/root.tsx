@@ -15,6 +15,7 @@ import {
     useLoaderData,
 } from "react-router"
 
+import AppNotifications from "./components/AppNotifications.tsx"
 import { AuthProvider } from "./contexts/AuthContext.js"
 import { ConfigurationProvider } from "./contexts/ConfigContext.js"
 import { LocationProvider } from "./contexts/LocationContext.js"
@@ -83,6 +84,7 @@ export default function App() {
         <ConfigurationProvider>
           <NotificationProvider>
             <LocationProvider>
+              <AppNotifications />
               <Outlet />
             </LocationProvider>
           </NotificationProvider>

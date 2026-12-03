@@ -56,7 +56,6 @@ app.all(
     })
 )
 
-const port = process.env.PORT || 8080
-app.listen(port, () => {
-    console.log(`Node.js SSR server listening on port ${port}...`)
+app.listen(process.env.PORT, () => {
+    console.log(`Node.js SSR server listening on port ${process.env.PORT}...`)
 })

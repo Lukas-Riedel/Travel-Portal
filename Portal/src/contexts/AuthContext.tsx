@@ -8,6 +8,7 @@ import type { UserRole } from "../types/CoreSwaggerTypes.ts"
 import type { Credentials } from "../types/Credentials.ts"
 import type { UseAuthResult } from "../types/UseAuthResult.ts"
 import { GUEST_CREDENTIALS } from "../utils/authenticationUtils.ts"
+import { hasRole as hasRoleIn } from "../utils/roleUtils.ts"
 
 interface AccessTokenPayload extends JwtPayload {
     preferred_username?: string
@@ -57,18 +58,7 @@ export const AuthProvider = ({ children, initialAuth }: AuthProviderProps) => {
 
     const username = useMemo(() => decodedAccessToken?.name ?? null, [decodedAccessToken])
 
-    const hasRole = useCallback((role: UserRole) => {
-        if (roles.includes(role)) {
-            return true
-        }
-
-        const roleString = role as string
-        if (roleString?.endsWith(".read")) {
-            return roles.includes(roleString.replace(".read", ".edit") as UserRole)
-        }
-
-        return false
-    }, [roles])
+    const hasRole = useCallback((role: UserRole) => hasRoleIn(roles, role), [roles])
 
     return (
         <AuthContext.Provider value={{

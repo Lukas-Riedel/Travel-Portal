@@ -1,42 +1,13 @@
 import { useEffect } from "react"
 import { useTranslation } from "react-i18next"
-import { Navigate, Route, Routes, useLocation } from "react-router-dom"
 import { toast, Toaster } from "sonner"
 
-import { useAuth } from "./contexts/AuthContext.tsx"
-import { useEvents } from "./hooks/useEvents.ts"
-import { useFormatters } from "./hooks/useFormatters.ts"
-import MainLayout from "./layouts/MainLayout.tsx"
-import AdminPage from "./pages/AdminPage.jsx"
-import AirlinePage from "./pages/AirlinePage.jsx"
-import AirportPage from "./pages/AirportPage.jsx"
-import AlbumPage from "./pages/AlbumPage.jsx"
-import CandidateCategoryPage from "./pages/CandidateCategoryPage.jsx"
-import CandidateLabelPage from "./pages/CandidateLabelPage.jsx"
-import CategoryHighlightsPage from "./pages/CategoryHighlightsPage.jsx"
-import CategoryPage from "./pages/CategoryPage.jsx"
-import ChatPage from "./pages/ChatPage.tsx"
-import CountriesPage from "./pages/CountriesPage.jsx"
-import FlightsPage from "./pages/FlightsPage.jsx"
-import LabelHighlightsPage from "./pages/LabelHighlightsPage.jsx"
-import LabelPage from "./pages/LabelPage.jsx"
-import LifestylePage from "./pages/LifestylePage.tsx"
-import PlaceHighlightsPage from "./pages/PlaceHighlightsPage.jsx"
-import PlacePage from "./pages/PlacePage.jsx"
-import PlansPage from "./pages/PlansPage.jsx"
-import RecentPlacesPage from "./pages/RecentPlacesPage.jsx"
-import StatisticsPage from "./pages/StatisticsPage.jsx"
-import TrackerPage from "./pages/TrackerPage.jsx"
-import TripHighlightsPage from "./pages/TripHighlightsPage.jsx"
-import TripPage from "./pages/TripPage.jsx"
-import YearHighlightsPage from "./pages/YearHighlightsPage.jsx"
-import YearPage from "./pages/YearPage.jsx"
-import YearsPage from "./pages/YearsPage.jsx"
-import { UserRole } from "./types/CoreSwaggerTypes.ts"
-import { EventType } from "./types/EventType.ts"
-import { formatTimestamp } from "./utils/timeUtils.ts"
+import { useEvents } from "../hooks/useEvents.ts"
+import { useFormatters } from "../hooks/useFormatters.ts"
+import { EventType } from "../types/EventType.ts"
+import { formatTimestamp } from "../utils/timeUtils.ts"
 
-export default function App() {
+export default function AppNotifications() {
     const { t } = useTranslation()
     const { formatNewProblems } = useFormatters()
 
@@ -146,53 +117,8 @@ export default function App() {
     }, [processingFailedEvents])
 
     return (
-        <>
-            <Toaster position="top-center" offset={96} />
-            <AppContent />
-        </>
-    )
-}
-
-function AppContent() {
-    const { hasRole } = useAuth()
-    const { pathname } = useLocation()
-
-    useEffect(() => {
-        window.scrollTo(0, 0)
-    }, [pathname])
-
-    // TODO: Find a better rule for redirect to the admin page.
-    // TODO: Path prefixes are duplicated in navigationUtils.ts - find a common place for them.
-    return (
-        <Routes>
-            <Route path="/" element={<Navigate to={hasRole(UserRole.ConfigurationEdit) ? "/admin" : "/feed"} replace />} />
-            <Route path="/feed" element={<MainLayout><RecentPlacesPage /></MainLayout>} />
-            <Route path="/statistics" element={<MainLayout><StatisticsPage /></MainLayout>} />
-            <Route path="/trip" element={<MainLayout><YearsPage /></MainLayout>} />
-            <Route path="/trip/:tripId" element={<MainLayout><TripPage /></MainLayout>} />
-            <Route path="/trip/:tripId/highlight" element={<MainLayout><TripHighlightsPage /></MainLayout>} />
-            <Route path="/year/:year" element={<MainLayout><YearPage /></MainLayout>} />
-            <Route path="/year/:year/highlight" element={<MainLayout><YearHighlightsPage /></MainLayout>} />
-            <Route path="/place" element={<MainLayout><CountriesPage /></MainLayout>} />
-            <Route path="/place/:placeId" element={<MainLayout><PlacePage /></MainLayout>} />
-            <Route path="/place/:placeId/album/:albumId" element={<MainLayout><AlbumPage /></MainLayout>} />
-            <Route path="/place/:placeId/highlight" element={<MainLayout><PlaceHighlightsPage /></MainLayout>} />
-            <Route path="/category/:categoryId" element={<MainLayout><CategoryPage /></MainLayout>} />
-            <Route path="/category/:categoryId/highlight" element={<MainLayout><CategoryHighlightsPage /></MainLayout>} />
-            <Route path="/label/:labelId" element={<MainLayout><LabelPage /></MainLayout>} />
-            <Route path="/label/:labelId/highlight" element={<MainLayout><LabelHighlightsPage /></MainLayout>} />
-            <Route path="/flight" element={<MainLayout><FlightsPage /></MainLayout>} />
-            <Route path="/airport/:airportId" element={<MainLayout><AirportPage /></MainLayout>} />
-            <Route path="/airline/:airlineId" element={<MainLayout><AirlinePage /></MainLayout>} />
-            <Route path="/tracker" element={<MainLayout><TrackerPage /></MainLayout>} />
-            <Route path="/plan" element={<MainLayout><PlansPage /></MainLayout>} />
-            <Route path="/plan/place/:placeId" element={<MainLayout><PlacePage /></MainLayout>} />
-            <Route path="/plan/category/:categoryId" element={<MainLayout><CandidateCategoryPage /></MainLayout>} />
-            <Route path="/plan/label/:labelId" element={<MainLayout><CandidateLabelPage /></MainLayout>} />
-            <Route path="/plan/trip/:tripId" element={<MainLayout><TripPage /></MainLayout>} />
-            <Route path="/admin" element={<MainLayout><AdminPage /></MainLayout>} />
-            <Route path="/chat" element={<MainLayout><ChatPage /></MainLayout>} />
-            <Route path="/lifestyle" element={<MainLayout><LifestylePage /></MainLayout>} />
-        </Routes>
+        <Toaster
+            position="top-center"
+            offset={96} />
     )
 }

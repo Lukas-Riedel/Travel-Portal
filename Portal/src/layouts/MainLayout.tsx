@@ -26,7 +26,7 @@ import {
 } from "lucide-react"
 import { useEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
-import { Link, useLocation } from "react-router-dom"
+import { Link, Outlet, useLocation } from "react-router-dom"
 
 import { search } from "../clients/coreClient.ts"
 import AppLink from "../components/AppLink.tsx"
@@ -92,11 +92,7 @@ const SEARCHABLE_ENTITY_NAME_SELECTORS: Partial<Record<IndexableEntityType, (ent
 const DEFAULT_FOUND_ENTITIES_COUNT = 10
 const DEFAULT_FOUND_HIGHLIGHTS_COUNT = 6
 
-interface MainLayoutProps {
-    children: React.ReactNode
-}
-
-export default function MainLayout({ children }: MainLayoutProps) {
+export default function MainLayout() {
     const { isLoggedIn, username, login, logout, hasRole } = useAuth()
     const { configuration } = useConfiguration()
     const location = useLocation()
@@ -464,7 +460,7 @@ export default function MainLayout({ children }: MainLayoutProps) {
                 </div>
             )}
             <main className="max-w-6xl mx-auto mt-8 mb-8 rounded-2xl px-2 py-8 md:px-8 md:py-8 bg-white">
-                {children}
+                <Outlet />
                 <div className="flex justify-center mt-5">
                     <button
                         className="btn-pill"
