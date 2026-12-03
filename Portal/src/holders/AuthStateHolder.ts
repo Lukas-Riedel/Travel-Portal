@@ -1,7 +1,7 @@
-let accessToken: string | undefined
+let accessTokenResolver: () => string | undefined = () => undefined
 
-export const setAuthAccessToken = (token: string | null | undefined) => {
-    accessToken = token ?? undefined
+export const setAccessTokenResolver = (resolver: () => string | undefined) => {
+    accessTokenResolver = resolver
 }
 
-export const getAuthAccessToken = (): string | undefined => accessToken
+export const getAuthAccessToken = (): string | undefined => accessTokenResolver()

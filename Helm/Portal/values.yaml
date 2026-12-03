@@ -17,6 +17,9 @@ portal:
       base: https://iam.lriedel.cz
     core:
       base: https://api.lriedel.cz
+  core:
+    host: core
+    port: 8080
   iam:
     host: iam
     port: 8080

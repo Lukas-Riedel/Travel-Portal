@@ -2,7 +2,7 @@ import { jwtDecode, type JwtPayload } from "jwt-decode"
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from "react"
 
 import { loginWithCredentials } from "../clients/serverClient.ts"
-import { setAuthAccessToken } from "../holders/AuthStateHolder.ts"
+import { setAccessTokenResolver } from "../holders/AuthStateHolder.ts"
 import type { AuthenticatedSession } from "../types/AuthenticatedSession.ts"
 import type { UserRole } from "../types/CoreSwaggerTypes.ts"
 import type { Credentials } from "../types/Credentials.ts"
@@ -27,7 +27,7 @@ export const AuthProvider = ({ children, initialAuth }: AuthProviderProps) => {
     const roles = auth?.roles ?? []
 
     useEffect(() => {
-        setAuthAccessToken(accessToken)
+        setAccessTokenResolver(() => accessToken)
     }, [accessToken])
 
     const login = useCallback(async ({ username, password }: Credentials) => {

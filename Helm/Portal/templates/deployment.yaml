@@ -82,6 +82,10 @@ spec:
               value: "{{ .Values.portal.iam.host }}"
             - name: IAM_PORT
               value: "{{ .Values.portal.iam.port }}"
+            - name: CORE_HOST
+              value: "{{ .Values.portal.core.host }}"
+            - name: CORE_PORT
+              value: "{{ .Values.portal.core.port }}"
             - name: VITE_DEFAULT_USERNAME
               value: "{{ .Values.portal.credentials.default.username }}"
             - name: VITE_DEFAULT_PASSWORD
