@@ -1,8 +1,9 @@
 import type { UseCacheResult } from "../types/UseCacheResult.ts"
+import { IS_SERVER } from "../utils/envUtils.ts"
 import { getCurrentTimestamp } from "../utils/timeUtils.ts"
 
 export const useCache = <T>(key: string, storage?: Storage): UseCacheResult<T> => {
-    if (typeof window === "undefined") {
+    if (IS_SERVER) {
         return {
             get: () => null,
             set: () => {},

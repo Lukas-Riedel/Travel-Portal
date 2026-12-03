@@ -2,7 +2,7 @@ import { initializeApp } from "firebase/app"
 import type { Messaging } from "firebase/messaging"
 import { getMessaging } from "firebase/messaging"
 
-import { getEnv } from "../utils/envUtils.ts"
+import { getEnv, IS_SERVER } from "../utils/envUtils.ts"
 
 const firebaseConfig = {
     apiKey: getEnv("VITE_FIREBASE_API_KEY"),
@@ -16,7 +16,7 @@ const firebaseConfig = {
 
 let messaging: Messaging | undefined
 
-if (typeof window !== "undefined") {
+if (!IS_SERVER) {
     const app = initializeApp(firebaseConfig)
     messaging = getMessaging(app)
 }

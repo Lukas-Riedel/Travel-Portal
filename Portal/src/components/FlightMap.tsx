@@ -2,7 +2,7 @@
 import { useAppNavigate } from "../hooks/useAppNavigate"
 import type { Airport, Category, Flight } from "../types/CoreSwaggerTypes"
 import type { FlightPath } from "../types/FlightPath"
-import Map from "./Map"
+import Map from "./LazyMap"
 
 const PATH_COLORS = [
     "#b0b0b0",

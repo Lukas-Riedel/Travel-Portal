@@ -20,10 +20,11 @@ import { ConfigurationProvider } from "./contexts/ConfigContext.js"
 import { LocationProvider } from "./contexts/LocationContext.js"
 import { NotificationProvider } from "./contexts/NotificationContext.js"
 import type { AuthenticatedSession } from "./types/AuthenticatedSession.ts"
+import { IS_SERVER } from "./utils/envUtils.ts"
 
 let queryClient: QueryClient | undefined
 
-if (typeof window !== "undefined") {
+if (!IS_SERVER) {
     queryClient = new QueryClient({
         defaultOptions: {
             queries: {

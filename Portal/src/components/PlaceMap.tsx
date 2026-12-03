@@ -1,7 +1,7 @@
 import { useAppNavigate } from "../hooks/useAppNavigate"
 import type { Category } from "../types/CoreSwaggerTypes"
 import type { Place } from "../types/CoreSwaggerTypes.ts"
-import Map from "./Map"
+import Map from "./LazyMap"
 
 interface PlaceMapProps {
     places: Place[] | null

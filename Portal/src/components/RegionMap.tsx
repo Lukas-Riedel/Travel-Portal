@@ -2,7 +2,7 @@ import type { Feature, GeoJSON } from "geojson"
 
 import type { GeographicalRegion } from "../types/CoreSwaggerTypes"
 import { tryExtractPointCoordinates } from "../utils/geocodingUtils"
-import Map from "./Map"
+import Map from "./LazyMap"
 
 const DEFAULT_POINT_COLOR = "#4285F4"
 

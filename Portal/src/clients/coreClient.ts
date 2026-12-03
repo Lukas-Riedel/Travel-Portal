@@ -53,7 +53,7 @@ import type {
     YearIncludedEntity
 } from "../types/CoreSwaggerTypes.ts"
 import { DeviceType, FlightType, PlaceType, RegionType, SpecialPlaceType, TripType } from "../types/CoreSwaggerTypes.ts"
-import { getEnv } from "../utils/envUtils.ts"
+import { getEnv, IS_SERVER } from "../utils/envUtils.ts"
 
 export const refreshPlaceHighlights = async (placeId: string, count: number): Promise<Highlight[]> =>
     coreClient.post<Highlight[]>(createQueryPath(`places/${placeId}/highlights/refresh`,
@@ -959,7 +959,7 @@ export const createGenerativeContent = async (
     ).then(extractData)
 
 const getCoreBaseUrl = (): string | undefined => {
-    if (typeof window === "undefined" && process.env.CORE_HOST && process.env.CORE_PORT) {
+    if (IS_SERVER && process.env.CORE_HOST && process.env.CORE_PORT) {
         return `http://${process.env.CORE_HOST}:${process.env.CORE_PORT}`
     }
 
