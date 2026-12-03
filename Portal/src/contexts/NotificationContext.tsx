@@ -1,3 +1,4 @@
+import { FirebaseError } from "firebase/app"
 import { getToken, onMessage } from "firebase/messaging"
 import { createContext, type ReactNode, useContext, useEffect, useState } from "react"
 
@@ -27,13 +28,23 @@ export const NotificationProvider = ({ children }: NotificationProviderProps) =>
             return
         }
 
-        const token = await getToken(messaging, {
-            vapidKey: getEnv("VITE_FIREBASE_VAPID_KEY"),
-            serviceWorkerRegistration: registration
-        })
+        try {
+            const token = await getToken(messaging, {
+                vapidKey: getEnv("VITE_FIREBASE_VAPID_KEY"),
+                serviceWorkerRegistration: registration
+            })
 
-        if (token) {
-            setFcmToken(token)
+            if (token) {
+                setFcmToken(token)
+            }
+        }
+        catch (error) {
+            if (error instanceof FirebaseError && error.code === "messaging/permission-blocked") {
+                console.warn("Notification permission is blocked, push notifications are disabled.")
+                return
+            }
+
+            throw error
         }
     }
 
