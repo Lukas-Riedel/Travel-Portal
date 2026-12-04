@@ -57,6 +57,8 @@ import { getEntityPrettyName } from "../utils/formattingUtils.ts"
 import { getPath } from "../utils/navigationUtils.ts"
 import { getTripFullName } from "../utils/tripUtils.ts"
 
+export { loader } from "../loaders/mainLayoutLoader.ts"
+
 const SEARCHABLE_ENTITY_ICON_SELECTORS: Partial<Record<IndexableEntityType, (entity: Indexable) => typeof MapPin>> = {
     [IndexableEntityType.Category]: (entity: Indexable) => CATEGORY_CATEGORY_ICONS[(entity as CategoryIdentifier).category] ?? LocateFixed,
     [IndexableEntityType.Place]: (_: Indexable) => MapPin,

@@ -1,10 +1,9 @@
-import { useRouteLoaderData } from "react-router"
-
-import type { RootLoaderResult } from "../types/RootLoaderResult"
+import { CategoryCategory } from "../types/CoreSwaggerTypes"
 import type { UseCountryCategoriesMapResult } from "../types/UseCountryCategoriesMapResult"
+import { useCategories } from "./useCategories"
 
 export const useCountryCategoriesMap = (): UseCountryCategoriesMapResult => {
-    const rootData = useRouteLoaderData<RootLoaderResult>("root")
+    const countryCategories = useCategories({ categories: [CategoryCategory.Country] })
 
-    return rootData?.countryCategories ? new Map(rootData.countryCategories.map(category => [category.name, category])) : null
+    return countryCategories ? new Map(countryCategories.map(category => [category.name, category])) : null
 }

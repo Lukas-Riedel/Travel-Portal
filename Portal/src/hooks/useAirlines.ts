@@ -1,20 +1,19 @@
 import {
     createAirline,
     createAirlineCode,
-    listAirlines,
     removeAirline,
     removeAirlineCode,
     updateAirlineLogo,
     updateAirlineName
 } from "../clients/coreClient.ts"
+import { airlinesQuery } from "../queries/airlinesQuery.ts"
 import type { UseAirlinesResult } from "../types/UseAirlinesResult.ts"
 import { ONE_DAY_SECONDS } from "../utils/timeUtils.ts"
 import { useQuery } from "./useQuery.ts"
 
 export const useAirlines = (): UseAirlinesResult => {
     const { response, refetchResponse } = useQuery({
-        queryKey: ["listAirlines"],
-        queryFn: listAirlines,
+        ...airlinesQuery(),
         staleTime: ONE_DAY_SECONDS * 1000
     })
 

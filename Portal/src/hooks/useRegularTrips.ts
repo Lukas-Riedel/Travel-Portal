@@ -1,10 +1,10 @@
 import {
     createTripTask,
-    listRegularTrips,
     removeTripTask,
     updateTripTaskPriority,
     updateTripTaskTitle
 } from "../clients/coreClient.ts"
+import { regularTripsQuery } from "../queries/regularTripsQuery.ts"
 import type { TaskPriority, TripIncludedEntity } from "../types/CoreSwaggerTypes.ts"
 import type { UseRegularTripsResult } from "../types/UseRegularTripsResult.ts"
 import { ONE_HOUR_SECONDS } from "../utils/timeUtils.ts"
@@ -17,8 +17,7 @@ interface UseRegularTripsProps {
 
 export const useRegularTrips = ({ year, include }: UseRegularTripsProps = {}): UseRegularTripsResult => {
     const { response, refetchResponse } = useQuery({
-        queryKey: ["listRegularTrips", `${year}`, ...(include ?? [])],
-        queryFn: () => listRegularTrips({ year, include }),
+        ...regularTripsQuery({ year, include }),
         staleTime: ONE_HOUR_SECONDS * 1000
     })
 

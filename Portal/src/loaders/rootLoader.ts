@@ -1,16 +1,12 @@
-import { listCategories, listConfigurationEntries } from "../clients/coreClient.ts"
+import { listConfigurationEntries } from "../clients/coreClient.ts"
 import { withAccessToken } from "../lib/serverRequestContext.server.ts"
 import type { AuthenticatedSession } from "../types/AuthenticatedSession.ts"
-import { CategoryCategory } from "../types/CoreSwaggerTypes.ts"
 import type { RootLoaderResult } from "../types/RootLoaderResult.ts"
 
 export async function loader({ context }: { context: { authSession?: AuthenticatedSession | null } }): Promise<RootLoaderResult> {
     const authSession = context.authSession ?? null
 
-    const [configuration, countryCategories] = await withAccessToken(authSession?.accessToken, () => Promise.all([
-        listConfigurationEntries(),
-        listCategories({ categories: [CategoryCategory.Country] })
-    ]))
+    const configuration = await withAccessToken(authSession?.accessToken, () => listConfigurationEntries())
 
     return {
         // The session stored on the server contains more than the browser may see (e.g. the refresh token), so only the declared fields are passed on.
@@ -23,7 +19,6 @@ export async function loader({ context }: { context: { authSession?: Authenticat
                 name: authSession.user.name
             }
         },
-        configuration,
-        countryCategories
+        configuration
     }
 }

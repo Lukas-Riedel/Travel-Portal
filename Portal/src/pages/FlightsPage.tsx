@@ -3,15 +3,19 @@ import FlightCardGrid from "../components/FlightCardGrid"
 import FlightMap from "../components/FlightMap"
 import StaticMapFrame from "../components/StaticMapFrame.tsx"
 import { useAuth } from "../contexts/AuthContext.tsx"
+import { useAirlines } from "../hooks/useAirlines.ts"
 import { useCountryCategoriesMap } from "../hooks/useCountryCategoriesMap.ts"
 import { useRegularTrips } from "../hooks/useRegularTrips"
 import { TripIncludedEntity, UserRole } from "../types/CoreSwaggerTypes.ts"
 import { getCurrentOrMaximumAllowedTimestamp } from "../utils/timeUtils.ts"
 
+export { loader } from "../loaders/flightsLoader.ts"
+
 export default function FlightsPage() {
     const { hasRole } = useAuth()
 
     const { trips } = useRegularTrips({ include: [TripIncludedEntity.Flights] })
+    const { airlines } = useAirlines()
 
     const filteredFlights = trips?.flatMap(trip => trip.flights ?? [])?.filter(flight => flight.registration)
         ?.filter(flight => flight.end < getCurrentOrMaximumAllowedTimestamp())
@@ -29,7 +33,8 @@ export default function FlightsPage() {
             <FlightCardGrid
                 rowSize={4}
                 columnSize={6}
-                flights={flights ?? null} />
+                flights={flights ?? null}
+                airlines={airlines} />
         </>
     )
 }

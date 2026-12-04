@@ -5,6 +5,7 @@ import FlightMap from "../components/FlightMap.tsx"
 import PageHeader from "../components/PageHeader.tsx"
 import StaticMapFrame from "../components/StaticMapFrame.tsx"
 import { useAuth } from "../contexts/AuthContext.tsx"
+import { useAirlines } from "../hooks/useAirlines.ts"
 import { useAirport } from "../hooks/useAirport.ts"
 import { useCountryCategoriesMap } from "../hooks/useCountryCategoriesMap.ts"
 import { useRegularTrips } from "../hooks/useRegularTrips.ts"
@@ -17,6 +18,7 @@ export default function AirportPage() {
 
     const { airport, updateAirportLongName } = useAirport(airportId)
     const { trips } = useRegularTrips({ include: [TripIncludedEntity.Flights] })
+    const { airlines } = useAirlines()
     const countryCategoriesMap = useCountryCategoriesMap()
 
     const filteredFlights = trips?.flatMap(trip => trip.flights ?? [])
@@ -39,7 +41,8 @@ export default function AirportPage() {
             <FlightCardGrid
                 rowSize={4}
                 columnSize={6}
-                flights={flights ?? null} />
+                flights={flights ?? null}
+                airlines={airlines} />
         </>
     )
 }

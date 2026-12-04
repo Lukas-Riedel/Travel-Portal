@@ -1,9 +1,8 @@
 import { Clock, type LucideIcon, PlaneLanding, PlaneTakeoff } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
-import { useAirline } from "../hooks/useAirline.ts"
 import { useFormatters } from "../hooks/useFormatters.ts"
-import type { Airport, Flight } from "../types/CoreSwaggerTypes.ts"
+import type { Airline, Airport, Flight } from "../types/CoreSwaggerTypes.ts"
 import { getSafeSvgString } from "../utils/imageUtils.ts"
 import { getAircraftLink, getFlightLink, getFlightPriceLink } from "../utils/navigationUtils.ts"
 import { formatTimestamp, getCurrentTimestamp } from "../utils/timeUtils.ts"
@@ -13,11 +12,11 @@ import LoadingCard from "./LoadingCard.tsx"
 
 interface FlightCardProps {
     flight: Flight | null
+    airline: Airline | null
 }
 
-export default function FlightCard({ flight }: FlightCardProps) {
+export default function FlightCard({ flight, airline }: FlightCardProps) {
     const { t } = useTranslation()
-    const { airline } = useAirline(flight?.airline?.id)
     const { formatDuration, formatKilometers } = useFormatters()
 
     if (!flight) {

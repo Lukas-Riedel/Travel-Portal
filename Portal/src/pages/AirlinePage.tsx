@@ -37,7 +37,8 @@ export default function AirlinePage() {
             <FlightCardGrid
                 rowSize={4}
                 columnSize={6}
-                flights={flights ?? null} />
+                flights={flights ?? null}
+                airlines={airline ? [airline] : null} />
         </>
     )
 }

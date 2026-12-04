@@ -323,7 +323,8 @@ export default function AdminPage() {
                 <>
                     <FlightCardGrid
                         rowSize={4}
-                        flights={watchedFlights} />
+                        flights={watchedFlights}
+                        airlines={airlines} />
                     <FloatingButton
                         icon={Plus}
                         onClick={handleFlightCreated} />
