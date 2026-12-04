@@ -1,9 +1,13 @@
 import { listConfigurationEntries } from "../clients/coreClient.ts"
 import { withAccessToken } from "../lib/serverRequestContext.server.ts"
-import type { AuthenticatedSession } from "../types/AuthenticatedSession.ts"
+import type { LoaderContext } from "../types/LoaderContext.ts"
 import type { RootLoaderResult } from "../types/RootLoaderResult.ts"
 
-export async function loader({ context }: { context: { authSession?: AuthenticatedSession | null } }): Promise<RootLoaderResult> {
+interface LoaderProps {
+    context: LoaderContext
+}
+
+export async function loader({ context }: LoaderProps): Promise<RootLoaderResult> {
     const authSession = context.authSession ?? null
 
     const configuration = await withAccessToken(authSession?.accessToken, () => listConfigurationEntries())

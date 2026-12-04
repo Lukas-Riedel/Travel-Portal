@@ -1,13 +1,17 @@
 import { withAccessToken } from "../lib/serverRequestContext.server.ts"
 import { airlinesQuery } from "../queries/airlinesQuery.ts"
 import { regularTripsQuery } from "../queries/regularTripsQuery.ts"
-import type { AuthenticatedSession } from "../types/AuthenticatedSession.ts"
 import { TripIncludedEntity, UserRole } from "../types/CoreSwaggerTypes.ts"
+import type { LoaderContext } from "../types/LoaderContext.ts"
 import type { PageLoaderResult } from "../types/PageLoaderResult.ts"
 import { getQueryDataKey } from "../utils/queryUtils.ts"
 import { hasRole } from "../utils/roleUtils.ts"
 
-export async function loader({ context }: { context: { authSession?: AuthenticatedSession | null } }): Promise<PageLoaderResult> {
+interface LoaderProps {
+    context: LoaderContext
+}
+
+export async function loader({ context }: LoaderProps): Promise<PageLoaderResult> {
     const roles = context.authSession?.roles ?? []
     const regularTrips = regularTripsQuery({ include: [TripIncludedEntity.Flights] })
     const airlines = airlinesQuery()

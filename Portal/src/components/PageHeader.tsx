@@ -23,6 +23,11 @@ export default function PageHeader<T,>({ name, categories, internalAttributes, o
     const { showRemoveEntityToast, showUpdateEntityNameToast, showSelectHighlightsToast } = usePredefinedUserInput()
 
     const [isMobile, setIsMobile] = useState(false)
+    const [canShare, setCanShare] = useState(false)
+
+    useEffect(() => {
+        setCanShare((typeof Android !== "undefined" && Android.share != null) || navigator.share != null)
+    }, [])
 
     useEffect(() => {
         const onResize = () => setIsMobile(window.innerWidth < MOBILE_WIDTH_THRESHOLD)
@@ -66,7 +71,7 @@ export default function PageHeader<T,>({ name, categories, internalAttributes, o
 
     const renderButtons = () => (
         <>
-            {((typeof Android !== "undefined" && Android.share != null) || navigator.share != null) && (
+            {canShare && (
                 <button
                     onClick={handleEntityShared}
                     className="btn-chip">

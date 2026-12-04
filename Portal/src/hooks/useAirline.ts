@@ -1,12 +1,12 @@
-import { getAirline, removeAirline, updateAirlineLogo, updateAirlineName } from "../clients/coreClient.ts"
+import { removeAirline, updateAirlineLogo, updateAirlineName } from "../clients/coreClient.ts"
+import { airlineQuery } from "../queries/airlineQuery.ts"
 import type { UseAirlineResult } from "../types/UseAirlineResult.ts"
 import { ONE_DAY_SECONDS } from "../utils/timeUtils.ts"
 import { useQuery } from "./useQuery.ts"
 
 export const useAirline = (airlineId?: string): UseAirlineResult => {
     const { response, setResponse } = useQuery({
-        queryKey: ["getAirline", airlineId],
-        queryFn: () => getAirline(airlineId!),
+        ...airlineQuery(airlineId),
         enabled: !!airlineId,
         staleTime: ONE_DAY_SECONDS * 1000
     })
