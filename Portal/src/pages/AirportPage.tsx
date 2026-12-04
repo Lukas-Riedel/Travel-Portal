@@ -12,6 +12,8 @@ import { useRegularTrips } from "../hooks/useRegularTrips.ts"
 import { TripIncludedEntity, UserRole } from "../types/CoreSwaggerTypes.ts"
 import { getCurrentOrMaximumAllowedTimestamp } from "../utils/timeUtils.ts"
 
+export { loader } from "../loaders/airportLoader.ts"
+
 export default function AirportPage() {
     const { airportId } = useParams()
     const { hasRole } = useAuth()

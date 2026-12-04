@@ -1,12 +1,12 @@
-import { getAirport, updateAirportCountry, updateAirportLongName } from "../clients/coreClient.ts"
+import { updateAirportCountry, updateAirportLongName } from "../clients/coreClient.ts"
+import { airportQuery } from "../queries/airportQuery.ts"
 import type { UseAirportResult } from "../types/UseAirportResult.ts"
 import { ONE_DAY_SECONDS } from "../utils/timeUtils.ts"
 import { useQuery } from "./useQuery.ts"
 
 export const useAirport = (airportId?: string): UseAirportResult => {
     const { response, setResponse } = useQuery({
-        queryKey: ["getAirport", airportId],
-        queryFn: () => getAirport(airportId!),
+        ...airportQuery(airportId),
         enabled: !!airportId,
         staleTime: ONE_DAY_SECONDS * 1000
     })
