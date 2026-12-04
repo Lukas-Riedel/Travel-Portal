@@ -36,8 +36,7 @@ export const usePlace = (placeId?: string, nearbyPlaces?: number): UsePlaceResul
         queryKey: ["getPlace", placeId, `${nearbyPlaces}`],
         queryFn: () => getPlace(placeId!, nearbyPlaces),
         enabled: !!placeId,
-        staleTime: 0, // Always refetch in order to display latest highlights and albums.
-        refetchInterval: query => query.state.data?.dates?.some(date => (date.album?.uploadingStart && date.album?.uploadingProgress) || isBeingUploaded(date)) && ALBUM_UPLOADING_REFETCH_INTERVAL_SECONDS
+        staleTime: 0 // Always refetch in order to display latest highlights and albums.
     })
 
     useEffect(() => {
@@ -45,6 +44,17 @@ export const usePlace = (placeId?: string, nearbyPlaces?: number): UsePlaceResul
             refetchResponse(response)
         }
     }, [startedUploadingsCount])
+
+    const isAnyAlbumBeingUploaded = !!response?.dates?.some(date => (date.album?.uploadingStart && date.album?.uploadingProgress) || isBeingUploaded(date))
+
+    useEffect(() => {
+        if (!isAnyAlbumBeingUploaded) {
+            return
+        }
+
+        const interval = setInterval(() => refetchResponse(response), ALBUM_UPLOADING_REFETCH_INTERVAL_SECONDS * 1000)
+        return () => clearInterval(interval)
+    }, [isAnyAlbumBeingUploaded])
 
     return {
         place: response ?? null,

@@ -52,8 +52,8 @@ export function isFutureTrip(trip: Trip): boolean {
     return trip.start! > getCurrentOrMaximumAllowedTimestamp()
 }
 
-export function isCurrentTrip(trip: Trip): boolean {
-    return trip.start! <= getEndOfTodayOrMaximumAllowedTimestamp() && getStartOfTodayOrMaximumAllowedTimestamp() < trip.end!
+export function isCurrentTrip(trip: Trip, timezone?: string): boolean {
+    return trip.start! <= getEndOfTodayOrMaximumAllowedTimestamp(timezone) && getStartOfTodayOrMaximumAllowedTimestamp(timezone) < trip.end!
 }
 
 export function isDayInTrip(trip: Trip, date: globalThis.Date): boolean {

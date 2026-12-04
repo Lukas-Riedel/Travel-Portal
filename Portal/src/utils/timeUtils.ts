@@ -28,12 +28,18 @@ export function getCurrentOrMaximumAllowedTimestamp(): number {
     return Math.min(getCurrentTimestamp(), getMaximumAllowedTimetamp())
 }
 
-export function getStartOfTodayOrMaximumAllowedTimestamp(): number {
-    return Math.min(startOfDay(new Date()).getTime() / 1000, getMaximumAllowedTimetamp())
+export function getStartOfTodayOrMaximumAllowedTimestamp(timezone?: string): number {
+    const startOfToday = timezone
+        ? fromZonedTime(startOfDay(toZonedTime(new Date(), timezone)), timezone)
+        : startOfDay(new Date())
+    return Math.min(startOfToday.getTime() / 1000, getMaximumAllowedTimetamp())
 }
 
-export function getEndOfTodayOrMaximumAllowedTimestamp(): number {
-    return Math.min(endOfDay(new Date()).getTime() / 1000, getMaximumAllowedTimetamp())
+export function getEndOfTodayOrMaximumAllowedTimestamp(timezone?: string): number {
+    const endOfToday = timezone
+        ? fromZonedTime(endOfDay(toZonedTime(new Date(), timezone)), timezone)
+        : endOfDay(new Date())
+    return Math.min(endOfToday.getTime() / 1000, getMaximumAllowedTimetamp())
 }
 
 export function getZonedDate(dateOrTimestamp: number | Date, timezone: string): Date {

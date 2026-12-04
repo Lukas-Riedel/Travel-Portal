@@ -1,10 +1,10 @@
 import { createContext, type ReactNode, useContext } from "react"
-import { useRevalidator, useRouteLoaderData } from "react-router"
+import { useRevalidator } from "react-router"
 import { v4 as uuidv4 } from "uuid"
 
 import { replaceConfigurationEntry } from "../clients/coreClient.ts"
 import { useCache } from "../hooks/useCache.ts"
-import type { RootLoaderResult } from "../types/RootLoaderResult.ts"
+import type { AppConfiguration } from "../types/CoreSwaggerTypes.ts"
 import type { UseConfigurationResult } from "../types/UseConfigurationResult.ts"
 
 const ConfigContext = createContext<UseConfigurationResult | undefined>(undefined)
@@ -23,10 +23,10 @@ const deviceId = (() => {
 
 interface ConfigProviderProps {
     children: ReactNode
+    initialConfiguration: AppConfiguration | null
 }
 
-export function ConfigurationProvider({ children }: ConfigProviderProps) {
-    const rootData = useRouteLoaderData<RootLoaderResult>("root")
+export function ConfigurationProvider({ children, initialConfiguration }: ConfigProviderProps) {
     const { revalidate } = useRevalidator()
 
     const handleConfigurationEntryUpdated = async (key: string, value: unknown) => {
@@ -37,7 +37,7 @@ export function ConfigurationProvider({ children }: ConfigProviderProps) {
 
     return (
         <ConfigContext.Provider value={{
-            configuration: rootData?.configuration ?? null,
+            configuration: initialConfiguration,
             deviceId,
             updateConfigurationEntry: handleConfigurationEntryUpdated
         }}>

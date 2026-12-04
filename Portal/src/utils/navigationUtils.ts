@@ -1,3 +1,5 @@
+import type { ShouldRevalidateFunction } from "react-router"
+
 import { AdminMenuTabName } from "../types/AdminMenuTabName.ts"
 import type { AdminNavigationTarget } from "../types/AdminNavigationTarget.ts"
 import { AppLinkTarget } from "../types/AppLinkTarget.ts"
@@ -42,6 +44,9 @@ const TRACKER_PAGE_PREFIX = "/tracker"
 const FLIGHT_PAGE_PREFIX = "/flight"
 const STATISTICS_PAGE_PREFIX = "/statistics"
 const FEED_PAGE_PREFIX = "/feed"
+
+export const RECENT_PLACES_LIMIT_STEP = 10
+export const LIMIT_SEARCH_PARAM = "limit"
 
 const isYearNumber = (to: Navigable): to is number => typeof to === "number" && (to as number) >= 1900
 const isYearObject = (to: Navigable): to is Year | YearIdentifier => typeof to === "object" && typeof (to as Year).id === "number"
@@ -183,4 +188,17 @@ export function getPlansNavigationTarget(tab: PlansMenuTabName): PlansNavigation
 
 export function getPlansURLSearchParams(target: PlansNavigationTarget): URLSearchParams {
     return new URLSearchParams({ tab: target.tab })
+}
+
+export function getRecentPlacesLimit(searchParams: URLSearchParams): number {
+    const limit = Math.floor(Number(searchParams.get(LIMIT_SEARCH_PARAM)))
+    return limit > 0 ? limit : RECENT_PLACES_LIMIT_STEP
+}
+
+export const shouldRevalidate: ShouldRevalidateFunction = ({ currentUrl, nextUrl, formMethod, defaultShouldRevalidate }) => {
+    if (!formMethod && currentUrl.pathname === nextUrl.pathname && currentUrl.search !== nextUrl.search) {
+        return false
+    }
+
+    return defaultShouldRevalidate
 }

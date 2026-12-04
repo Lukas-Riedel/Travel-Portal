@@ -1,31 +1,35 @@
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useMemo, useRef } from "react"
 import { TailSpin } from "react-loader-spinner"
+import { useSearchParams } from "react-router"
 
 import PlaceMap from "../components/PlaceMap.jsx"
 import PlaceSummaryList from "../components/PlaceSummaryList.jsx"
 import StaticMapFrame from "../components/StaticMapFrame.tsx"
 import TripSummary from "../components/TripSummary.tsx"
 import { useAuth } from "../contexts/AuthContext.jsx"
+import { useConfiguration } from "../contexts/ConfigContext.tsx"
 import { useCountryCategoriesMap } from "../hooks/useCountryCategoriesMap.ts"
 import { useEvents } from "../hooks/useEvents.ts"
 import { useRegularPlaces } from "../hooks/useRegularPlaces.ts"
 import { useTimeFilteredRegularPlaces } from "../hooks/useTimeFilteredRegularPlaces.ts"
 import { useUpcomingOrCurrentTrip } from "../hooks/useUpcomingOrCurrentTrip.js"
-import type { Place } from "../types/CoreSwaggerTypes.ts"
 import { PlaceIncludedEntity, PlaceSortingStrategy, UserRole } from "../types/CoreSwaggerTypes.ts"
 import { getHaversineDistance } from "../utils/geocodingUtils.ts"
+import { getRecentPlacesLimit, LIMIT_SEARCH_PARAM, RECENT_PLACES_LIMIT_STEP } from "../utils/navigationUtils.ts"
 import { getCurrentOrMaximumAllowedTimestamp, getMaximumAllowedTimetamp } from "../utils/timeUtils.ts"
 import { isCurrentTrip } from "../utils/tripUtils.ts"
 
-const LIMIT_STEP = 10
+export { loader } from "../loaders/recentPlacesLoader.ts"
+
 const MAX_DISTANCE = 2000
 
 export default function RecentPlacesPage() {
     const { hasRole } = useAuth()
+    const { configuration } = useConfiguration()
     const { publishPhotosUploadingTriggeredEvent } = useEvents()
 
-    const [displayedPlaces, setDisplayedPlaces] = useState<Place[] | null>(null)
-    const [currentLimit, setCurrentLimit] = useState(LIMIT_STEP)
+    const [searchParams, setSearchParams] = useSearchParams()
+    const currentLimit = getRecentPlacesLimit(searchParams)
     const isFetching = useRef(false)
 
     const { places } = useRegularPlaces({ include: [PlaceIncludedEntity.Categories, PlaceIncludedEntity.Dates, PlaceIncludedEntity.Excerpt], limit: currentLimit, maxEnd: getCurrentOrMaximumAllowedTimestamp(), sort: PlaceSortingStrategy.ValueOldestWithTrip })
@@ -33,22 +37,22 @@ export default function RecentPlacesPage() {
     const countryCategoriesMap = useCountryCategoriesMap()
     const { trip: upcomingOrCurrentTrip, createTripNote, removeTripNote } = useUpcomingOrCurrentTrip()
 
-    useEffect(() => {
-        if (places?.length) {
-            if (places.length === LIMIT_STEP) {
-                const breakIndex = places.findIndex((place, i) => {
-                    const prev = places[i - 1]
-                    return i === 0 || prev == null ? false : getHaversineDistance(place, prev) > MAX_DISTANCE
-                })
-
-                const filteredPlaces = breakIndex === -1 ? places : places.slice(0, breakIndex)
-                setDisplayedPlaces(filteredPlaces)
-            }
-            else {
-                setDisplayedPlaces(places)
-            }
+    const displayedPlaces = useMemo(() => {
+        if (!places?.length) {
+            return null
         }
-    }, [places?.length])
+
+        if (places.length === RECENT_PLACES_LIMIT_STEP) {
+            const breakIndex = places.findIndex((place, i) => {
+                const prev = places[i - 1]
+                return i === 0 || prev == null ? false : getHaversineDistance(place, prev) > MAX_DISTANCE
+            })
+
+            return breakIndex === -1 ? places : places.slice(0, breakIndex)
+        }
+
+        return places
+    }, [places])
 
     useEffect(() => {
         const onScroll = () => {
@@ -61,7 +65,11 @@ export default function RecentPlacesPage() {
             }
 
             isFetching.current = true
-            setCurrentLimit(previous => previous + LIMIT_STEP)
+            setSearchParams(previous => {
+                const next = new URLSearchParams(previous)
+                next.set(LIMIT_SEARCH_PARAM, String(getRecentPlacesLimit(previous) + RECENT_PLACES_LIMIT_STEP))
+                return next
+            }, { replace: true, preventScrollReset: true })
             setTimeout(() => {
                 isFetching.current = false
             }, 300)
@@ -69,7 +77,7 @@ export default function RecentPlacesPage() {
 
         window.addEventListener("scroll", onScroll)
         return () => window.removeEventListener("scroll", onScroll)
-    }, [])
+    }, [setSearchParams])
 
     return hasRole(UserRole.PlaceRead) && (
         <>
@@ -79,7 +87,7 @@ export default function RecentPlacesPage() {
                     placeMainCategorySelector={place => countryCategoriesMap?.get(place.country ?? "") ?? null}
                 />
             </StaticMapFrame>
-            {(hasRole(UserRole.PortalFutureRead) || (upcomingOrCurrentTrip && isCurrentTrip(upcomingOrCurrentTrip))) && (upcomingOrCurrentTrip?.end ?? 0) < getMaximumAllowedTimetamp() && (
+            {(hasRole(UserRole.PortalFutureRead) || (upcomingOrCurrentTrip && isCurrentTrip(upcomingOrCurrentTrip, configuration?.homeLocation?.timezone))) && (upcomingOrCurrentTrip?.end ?? 0) < getMaximumAllowedTimetamp() && (
                 <TripSummary
                     trip={upcomingOrCurrentTrip}
                     displayDeviceData={hasRole(UserRole.PortalFutureRead)}

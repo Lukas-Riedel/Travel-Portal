@@ -24,6 +24,7 @@ import type { RootLoaderResult } from "./types/RootLoaderResult.ts"
 import { IS_SERVER } from "./utils/envUtils.ts"
 
 export { loader } from "./loaders/rootLoader.ts"
+export { shouldRevalidate } from "./utils/navigationUtils.ts"
 
 let queryClient: QueryClient | undefined
 
@@ -72,12 +73,12 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
 export default function App() {
   const client = queryClient || new QueryClient()
-  const { authSession } = useLoaderData<RootLoaderResult>()
+  const { authSession, configuration } = useLoaderData<RootLoaderResult>()
 
   return (
     <QueryClientProvider client={client}>
       <AuthProvider initialAuth={authSession}>
-        <ConfigurationProvider>
+        <ConfigurationProvider initialConfiguration={configuration}>
           <NotificationProvider>
             <LocationProvider>
               <AppNotifications />

@@ -1,4 +1,4 @@
-import { listDevices } from "../clients/coreClient.ts"
+import { devicesQuery } from "../queries/devicesQuery.ts"
 import type { DeviceType } from "../types/CoreSwaggerTypes.ts"
 import type { UseDevicesResults } from "../types/UseDevicesResult.ts"
 import { ONE_MINUTE_SECONDS } from "../utils/timeUtils.ts"
@@ -10,8 +10,7 @@ interface UseDevicesProps {
 
 export const useDevices = ({ type }: UseDevicesProps = {}): UseDevicesResults => {
     const { response } = useQuery({
-        queryKey: ["listDevices", type ?? ""],
-        queryFn: () => listDevices({ type }),
+        ...devicesQuery({ type }),
         staleTime: ONE_MINUTE_SECONDS * 1000
     })
 

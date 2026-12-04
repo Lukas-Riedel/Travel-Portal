@@ -1,6 +1,7 @@
 import { useEffect } from "react"
 
-import { createPermanentPlace, listRegularPlaces, removePermanentPlace } from "../clients/coreClient.ts"
+import { createPermanentPlace, removePermanentPlace } from "../clients/coreClient.ts"
+import { regularPlacesQuery } from "../queries/regularPlacesQuery.ts"
 import type { PlaceIncludedEntity, PlaceSortingStrategy } from "../types/CoreSwaggerTypes.ts"
 import type { UseRegularPlacesResult } from "../types/UseRegularPlacesResult.ts"
 import { ONE_HOUR_SECONDS } from "../utils/timeUtils.ts"
@@ -31,11 +32,9 @@ export const useRegularPlaces = ({ tripId, categoryId, labelId, year, albumId, p
     const { startedUploadingsCount, isBeingUploaded } = useAlbumsBeingUploaded()
 
     const { response, refetchResponse } = useQuery({
-        queryKey: ["listRegularPlaces", tripId, categoryId, labelId, `${year}`, albumId, photoId, `${minStart != null ? minStart - (minStart % RESPONSE_VALIDITY_SECONDS) : ""}`, `${maxEnd != null ? maxEnd - (maxEnd % RESPONSE_VALIDITY_SECONDS) : ""}`, `${maxQuality ?? ""}`, `${nearbyPlaces}`, `${limit}`, ...(include ?? []), sort ?? ""],
-        queryFn: () => listRegularPlaces({ tripId, categoryId, labelId, year, albumId, photoId, minStart, maxEnd, maxQuality, nearbyPlaces, limit, include, sort }),
+        ...regularPlacesQuery({ tripId, categoryId, labelId, year, albumId, photoId, minStart, maxEnd, maxQuality, nearbyPlaces, limit, include, sort }),
         staleTime: RESPONSE_VALIDITY_SECONDS * 1000,
-        enabled,
-        refetchInterval: query => query.state.data?.flatMap(place => place.dates ?? [])?.some(date => (date.album?.uploadingStart && date.album?.uploadingProgress) || isBeingUploaded(date)) && ALBUM_UPLOADING_REFETCH_INTERVAL_SECONDS
+        enabled
     })
 
     useEffect(() => {
@@ -43,6 +42,17 @@ export const useRegularPlaces = ({ tripId, categoryId, labelId, year, albumId, p
             refetchResponse(response)
         }
     }, [startedUploadingsCount])
+
+    const isAnyAlbumBeingUploaded = !!response?.flatMap(place => place.dates ?? []).some(date => (date.album?.uploadingStart && date.album?.uploadingProgress) || isBeingUploaded(date))
+
+    useEffect(() => {
+        if (!isAnyAlbumBeingUploaded) {
+            return
+        }
+
+        const interval = setInterval(() => refetchResponse(response), ALBUM_UPLOADING_REFETCH_INTERVAL_SECONDS * 1000)
+        return () => clearInterval(interval)
+    }, [isAnyAlbumBeingUploaded])
 
     return {
         places: response === null ? null : response,

@@ -3,7 +3,6 @@ import {
     createTripHighlight,
     createTripNote,
     createTripTask,
-    getTrip,
     refreshTripHighlights,
     removeTrip,
     removeTripExpense,
@@ -21,6 +20,7 @@ import {
     updateTripTaskPriority,
     updateTripTaskTitle
 } from "../clients/coreClient.ts"
+import { tripQuery } from "../queries/tripQuery.ts"
 import type { ExpenseCurrency, ExpenseType, HighlightTier, TaskPriority } from "../types/CoreSwaggerTypes.ts"
 import type { UseTripResult } from "../types/UseTripResult.ts"
 import { ONE_HOUR_SECONDS } from "../utils/timeUtils.ts"
@@ -28,8 +28,7 @@ import { useQuery } from "./useQuery.ts"
 
 export const useTrip = (tripId?: string): UseTripResult => {
     const { response, setResponse, refetchResponse } = useQuery({
-        queryKey: ["getTrip", tripId],
-        queryFn: () => getTrip(tripId!),
+        ...tripQuery(tripId),
         enabled: !!tripId,
         staleTime: ONE_HOUR_SECONDS * 1000
     })

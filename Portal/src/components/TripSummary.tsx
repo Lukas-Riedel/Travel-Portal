@@ -86,7 +86,7 @@ export default function TripSummary({ trip, displayDeviceData, displayWarnings, 
         return () => window.removeEventListener("resize", onResize)
     }, [])
 
-    const days = trip && getTripDays(trip, places ?? undefined, configuration?.homeLocation?.timezone)?.filter(date => isTodayOrFutureDay(date, timezone))
+    const days = trip && getTripDays(trip, places ?? undefined, configuration?.homeLocation?.timezone)?.filter(date => isTodayOrFutureDay(date, timezone ?? configuration?.homeLocation?.timezone))
 
     const tripPlacesWithoutLayover = trip && places?.filter(place => !place.dates?.some(date => date?.layover))
     const countryCategories = [...new Map(tripPlacesWithoutLayover?.map(place => getPlaceCategory(place, CategoryCategory.Country))
@@ -95,7 +95,7 @@ export default function TripSummary({ trip, displayDeviceData, displayWarnings, 
     const [targetLocation, setTargetLocation] = useState<Coordinates | null>(null)
 
     // TODO: Make this expression more readable.
-    const targetAddress = useMemo(() => trip ? getTripStay(trip, startOfDay(new Date(Date.now() - 1000 * (getCurrentHour(lastSeenBridgeXDevice?.data?.timezone) < HOTEL_STANDARD_CHECK_OUT_HOUR ? ONE_DAY_SECONDS : 0))), configuration?.homeLocation?.timezone)?.address : undefined,
+    const targetAddress = useMemo(() => trip ? getTripStay(trip, startOfDay(getZonedDate(new Date(Date.now() - 1000 * (getCurrentHour(lastSeenBridgeXDevice?.data?.timezone) < HOTEL_STANDARD_CHECK_OUT_HOUR ? ONE_DAY_SECONDS : 0)), getTimezoneOrDefault(configuration?.homeLocation?.timezone))), configuration?.homeLocation?.timezone)?.address : undefined,
         [trip, lastSeenBridgeXDevice?.data?.timezone, configuration?.homeLocation?.timezone])
 
     useEffect(() => {
@@ -116,7 +116,7 @@ export default function TripSummary({ trip, displayDeviceData, displayWarnings, 
         }
     }, [targetAddress])
 
-    const tripProgress = trip && isCurrentTrip(trip) ? Math.min(Math.max(((getCurrentTimestamp() - (trip.start ?? 0)) / ((trip.end ?? 1) - (trip.start ?? 0))) * 100, 0), 100) : undefined
+    const tripProgress = trip && isCurrentTrip(trip, configuration?.homeLocation?.timezone) ? Math.min(Math.max(((getCurrentTimestamp() - (trip.start ?? 0)) / ((trip.end ?? 1) - (trip.start ?? 0))) * 100, 0), 100) : undefined
 
     if (!trip) {
         return (
@@ -152,7 +152,7 @@ export default function TripSummary({ trip, displayDeviceData, displayWarnings, 
                         {formatDateRange(trip.start, trip.end - 1, t("general.format.date.year.included"), configuration?.homeLocation?.timezone)}
                     </div>
                 )}
-                {lastSeenBridgeXDevice && (displayDeviceData || isCurrentTrip(trip)) && (
+                {lastSeenBridgeXDevice && (displayDeviceData || isCurrentTrip(trip, configuration?.homeLocation?.timezone)) && (
                     <>
                         {lastSeenBridgeXDevice.lastSeen + LOCATION_UNAVAILABLE_THRESHOLD_SECONDS > getCurrentTimestamp() ? (
                             <div className="flex items-center justify-center w-full text-green-600 space-x-1 mt-4 link-hover hover:text-green-400">
