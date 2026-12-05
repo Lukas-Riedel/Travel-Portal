@@ -2,8 +2,9 @@ import { format, isWeekend } from "date-fns"
 import { useCallback } from "react"
 
 import { useConfiguration } from "../contexts/ConfigContext.jsx"
+import { publicHolidaysQuery } from "../queries/publicHolidaysQuery.ts"
 import type { UsePublicHolidaysResult } from "../types/UsePublicHolidaysResult.ts"
-import { getCurrentYear, ONE_MONTH_SECONDS } from "../utils/timeUtils.ts"
+import { ONE_MONTH_SECONDS } from "../utils/timeUtils.ts"
 import { useQuery } from "./useQuery.ts"
 
 export const usePublicHolidays = (maxYear?: number): UsePublicHolidaysResult => {
@@ -12,8 +13,7 @@ export const usePublicHolidays = (maxYear?: number): UsePublicHolidaysResult => 
     const countryCode = configuration?.homeLocation?.countryCode
 
     const { response, isLoading } = useQuery({
-        queryKey: ["publicHolidays", `${getCurrentYear()}`, `${maxYear}`],
-        queryFn: () => fetchAllPublicHolidays(countryCode!, maxYear),
+        ...publicHolidaysQuery({ countryCode, maxYear }),
         staleTime: ONE_MONTH_SECONDS * 1000,
         enabled: !!countryCode,
         refetchOnWindowFocus: false
@@ -42,19 +42,7 @@ export const usePublicHolidays = (maxYear?: number): UsePublicHolidaysResult => 
     }
 }
 
-async function fetchAllPublicHolidays(countryCode: string, maxYear?: number): Promise<PublicHolidaysResponse> {
-    const currentYear = getCurrentYear()
-    const years = [...Array((maxYear ?? currentYear) - currentYear + 2)].map((_, i) => currentYear - 1 + i)
-    return (await Promise.all(years.map(year => fetchPublicHolidays(year, countryCode)))).flat()
-}
-
-async function fetchPublicHolidays(year: number, countryCode: string): Promise<PublicHolidaysResponse> {
-    return (await fetch(`https://date.nager.at/api/v3/PublicHolidays/${year}/${countryCode}`)).json()
-}
-
 function formatLocalDate(date: Date): string {
     // This format matches the one used by the API.
     return format(date, "yyyy-MM-dd")
 }
-
-type PublicHolidaysResponse = { date: string }[]

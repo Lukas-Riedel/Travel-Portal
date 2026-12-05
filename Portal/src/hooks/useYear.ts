@@ -1,12 +1,12 @@
 
 import {
     createYearHighlight,
-    getYear,
     refreshYearHighlights,
     removeYearHighlight,
     updateHighlightTier,
     updateYearMainHighlight
 } from "../clients/coreClient.ts"
+import { yearQuery } from "../queries/yearQuery.ts"
 import type { HighlightTier } from "../types/CoreSwaggerTypes.ts"
 import type { UseYearResult } from "../types/UseYearResult.ts"
 import { ONE_DAY_SECONDS } from "../utils/timeUtils.ts"
@@ -14,8 +14,7 @@ import { useQuery } from "./useQuery.ts"
 
 export const useYear = (year?: number): UseYearResult => {
     const { response, setResponse, refetchResponse } = useQuery({
-        queryKey: ["getYear", `${year}`],
-        queryFn: () => getYear(year!),
+        ...yearQuery(year),
         enabled: !!year,
         staleTime: ONE_DAY_SECONDS * 1000
     })

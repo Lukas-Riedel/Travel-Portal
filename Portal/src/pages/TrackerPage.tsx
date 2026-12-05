@@ -2,6 +2,7 @@ import TimeOffBalanceSummary from "../components/TimeOffBalanceSummary"
 import TrackerCalendar from "../components/TrackerCalendar"
 import TripTable from "../components/TripTable"
 import { useAuth } from "../contexts/AuthContext"
+import { usePublicHolidays } from "../hooks/usePublicHolidays"
 import { useRegularTrips } from "../hooks/useRegularTrips"
 import { useTimeTrackingEvents } from "../hooks/useTimeTrackingEvents"
 import { TimeTrackingEventType, TripIncludedEntity, UserRole } from "../types/CoreSwaggerTypes.ts"
@@ -14,6 +15,8 @@ export default function TrackerPage() {
 
     const { trips } = useRegularTrips({ include: [TripIncludedEntity.Flights] })
     const { timeTrackingEvents, createTimeTrackingEvent, removeTimeTrackingEvent } = useTimeTrackingEvents(TRACKED_EVENT_TYPES)
+    const futureTrips = trips?.filter(trip => trip && isFutureTrip(trip)) ?? null
+    const { isFreeDay } = usePublicHolidays(futureTrips?.at(-1)?.year)
 
     return hasRole(UserRole.TrackerRead) && (
         <>
@@ -25,7 +28,8 @@ export default function TrackerPage() {
                 onEventRemoved={hasRole(UserRole.TrackerEdit) ? removeTimeTrackingEvent : undefined} />
             {hasRole(UserRole.PortalFutureRead) && (
                 <TripTable
-                    trips={trips?.filter(trip => trip && isFutureTrip(trip)) ?? null}
+                    trips={futureTrips}
+                    isFreeDay={isFreeDay}
                     timeTrackingEvents={timeTrackingEvents} />
             )}
         </>

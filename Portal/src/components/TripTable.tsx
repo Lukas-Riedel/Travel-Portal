@@ -4,7 +4,6 @@ import { useTranslation } from "react-i18next"
 import { TailSpin } from "react-loader-spinner"
 
 import { useConfiguration } from "../contexts/ConfigContext"
-import { usePublicHolidays } from "../hooks/usePublicHolidays"
 import type { Trip } from "../types/CoreSwaggerTypes"
 import type { TimeTrackingEvent } from "../types/CoreSwaggerTypes"
 import { TimeTrackingEventType } from "../types/CoreSwaggerTypes"
@@ -25,12 +24,12 @@ const LOADING_ROWS_COUNT = 5
 interface TripTableProps {
     trips: Trip[] | null
     timeTrackingEvents?: Partial<Record<TimeTrackingEventType, TimeTrackingEvent[]>>
+    isFreeDay?: (date: Date) => boolean
 }
 
-export default function TripTable({ trips, timeTrackingEvents }: TripTableProps) {
+export default function TripTable({ trips, timeTrackingEvents, isFreeDay }: TripTableProps) {
     const { t } = useTranslation()
     const { configuration } = useConfiguration()
-    const { isFreeDay } = usePublicHolidays(trips?.at(-1)?.year)
 
     // TODO: Rewrite to CSS.
     const [isMobile, setIsMobile] = useState(() => {
@@ -91,7 +90,7 @@ export default function TripTable({ trips, timeTrackingEvents }: TripTableProps)
 
                 currentExpectedOvertimeHoursBalance += doGetEventHoursSum(TimeTrackingEventType.PlannedWork)
 
-                if (!isFreeDay(day)) {
+                if (isFreeDay && !isFreeDay(day)) {
                     if ((trips ?? []).some(trip => isDayInTrip(trip, day))) {
                         currentExpectedOvertimeHoursBalance -= standardWorkingHoursPerWorkingDay - submittedTimeOffHours
                     }

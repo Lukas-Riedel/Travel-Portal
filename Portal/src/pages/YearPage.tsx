@@ -15,6 +15,7 @@ import { useAuth } from "../contexts/AuthContext"
 import { useConfiguration } from "../contexts/ConfigContext"
 import { useCountryCategoriesMap } from "../hooks/useCountryCategoriesMap.ts"
 import { useEvents } from "../hooks/useEvents"
+import { usePublicHolidays } from "../hooks/usePublicHolidays"
 import { useRegularTrips } from "../hooks/useRegularTrips"
 import { useTimeFilteredRegularPlaces } from "../hooks/useTimeFilteredRegularPlaces"
 import { useYear } from "../hooks/useYear"
@@ -30,6 +31,8 @@ import { filterPlaceDates, getPlaceCategory as doGetPlaceCategory } from "../uti
 import { getDayOfYear, getZonedDate } from "../utils/timeUtils.ts"
 import { getCalendarEvents, isCurrentTrip, isFutureTrip, isPastTrip } from "../utils/tripUtils.ts"
 
+export { loader } from "../loaders/yearLoader.ts"
+
 export default function YearPage() {
     const { year: yearParameter } = useParams()
     const { hasRole } = useAuth()
@@ -41,6 +44,8 @@ export default function YearPage() {
     const { places } = useTimeFilteredRegularPlaces({ year: Number(yearParameter), include: [PlaceIncludedEntity.Dates, PlaceIncludedEntity.Categories, PlaceIncludedEntity.Notes] })
     const { trips: yearTrips } = useRegularTrips({ year: Number(yearParameter), include: [TripIncludedEntity.Expenses, TripIncludedEntity.Flights] })
     const countryCategoriesMap = useCountryCategoriesMap()
+    const futureTrips = yearTrips?.filter(trip => isFutureTrip(trip)) ?? null
+    const { isFreeDay } = usePublicHolidays(futureTrips?.at(-1)?.year)
 
     const flights = (yearTrips ?? []).flatMap(trip => trip.flights ?? []).filter((f): f is NonNullable<typeof f> => f != null).filter(flight => flight.registration)
     const timezone = configuration?.homeLocation?.timezone
@@ -86,7 +91,9 @@ export default function YearPage() {
                 onHighlightTierUpdated={hasRole(UserRole.HighlightEdit) ? updateYearHighlightTier : undefined} />
             <StatisticsPanel statistics={year ? (year.statistics ?? []) : null} />
             {hasRole(UserRole.PortalFutureRead) && (
-                <TripTable trips={yearTrips?.filter(trip => isFutureTrip(trip)) ?? null} />
+                <TripTable
+                    trips={futureTrips}
+                    isFreeDay={isFreeDay} />
             )}
             <TripTileGrid trips={yearTrips?.filter(trip => isPastTrip(trip))?.slice()?.reverse() ?? null} />
             <CardGrid rowSize={4}>

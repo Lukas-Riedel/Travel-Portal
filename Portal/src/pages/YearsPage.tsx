@@ -4,6 +4,7 @@ import TripTable from "../components/TripTable.jsx"
 import YearTripTileGrid from "../components/YearTripTileGrid.jsx"
 import { useAuth } from "../contexts/AuthContext.jsx"
 import { useCountryCategoriesMap } from "../hooks/useCountryCategoriesMap.ts"
+import { usePublicHolidays } from "../hooks/usePublicHolidays.ts"
 import { useRegularTrips } from "../hooks/useRegularTrips.js"
 import { useTimeFilteredRegularPlaces } from "../hooks/useTimeFilteredRegularPlaces.js"
 import { useYears } from "../hooks/useYears.js"
@@ -18,6 +19,8 @@ export default function YearsPage() {
     const { places } = useTimeFilteredRegularPlaces({ sort: PlaceSortingStrategy.ValueScore })
     const { trips } = useRegularTrips()
     const countryCategoriesMap = useCountryCategoriesMap()
+    const futureTrips = trips?.filter(trip => trip && isFutureTrip(trip)) ?? null
+    const { isFreeDay } = usePublicHolidays(futureTrips?.at(-1)?.year)
 
     return hasRole(UserRole.YearRead) && (
         <>
@@ -27,7 +30,9 @@ export default function YearsPage() {
                     placeMainCategorySelector={place => countryCategoriesMap?.get(place.country ?? "") ?? null} />
             </StaticMapFrame>
             {hasRole(UserRole.PortalFutureRead) && (
-                <TripTable trips={trips?.filter(trip => trip && isFutureTrip(trip)) ?? null} />
+                <TripTable
+                    trips={futureTrips}
+                    isFreeDay={isFreeDay} />
             )}
             {(years?.filter(year => year.mainHighlight)?.map(year => year.id) ?? [getCurrentYear()]).map(year => (
                 <YearTripTileGrid
