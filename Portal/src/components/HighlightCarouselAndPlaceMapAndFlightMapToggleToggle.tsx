@@ -1,5 +1,5 @@
 import { Images, Map as MapIcon } from "lucide-react"
-import { useLayoutEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 
 import type { Place } from "../types/CoreSwaggerTypes.ts"
 import type { Airport, Category, Flight, Highlight, HighlightTier, Photo } from "../types/CoreSwaggerTypes.ts"
@@ -28,24 +28,35 @@ export default function HighlightCarouselAndPlaceMapAndFlightMapToggleToggle({ e
     const [height, setHeight] = useState(0)
     const carouselRef = useRef<HTMLDivElement | null>(null)
 
-    useLayoutEffect(() => {
-        if (!carouselRef.current) {
+    useEffect(() => {
+        const carouselElement = carouselRef.current
+        if (!carouselElement) {
             return
         }
 
-        const width = carouselRef.current.offsetWidth
-        const computedHeight = Math.floor((width * 2) / 3)
+        const updateHeight = () => {
+            const renderedCarousel = carouselElement.firstElementChild
+            const renderedHeight = renderedCarousel instanceof HTMLElement
+                ? renderedCarousel.getBoundingClientRect().height
+                : 0
+            const width = carouselElement.getBoundingClientRect().width
+            const nextHeight = Math.ceil(renderedHeight || (width * 2) / 3)
 
-        if (computedHeight > 0) {
-            setHeight(computedHeight)
+            setHeight(previousHeight => previousHeight === nextHeight ? previousHeight : nextHeight)
         }
+
+        const resizeObserver = new ResizeObserver(updateHeight)
+        resizeObserver.observe(carouselElement)
+        updateHeight()
+
+        return () => resizeObserver.disconnect()
     }, [])
 
     const filteredHighlights = entity?.highlights?.filter(highlight => (highlight.photo.timestamp ?? 0) < getCurrentOrMaximumAllowedTimestamp()) ?? []
 
     if (entity && (!Array.isArray(entity.highlights) || filteredHighlights.length === 0)) {
         return (
-            <div className="h-[365px] sm:h-[730px] my-4">
+            <div className="w-full [aspect-ratio:3/2] my-4">
                 <PlaceMapAndFlightMapToggle
                     places={places}
                     flights={flights}

@@ -1,5 +1,5 @@
 import { Images, RefreshCcw, Share2, SquarePen, Trash2 } from "lucide-react"
-import React, { useEffect, useState } from "react"
+import React, { useEffect, useRef, useState } from "react"
 
 import { usePredefinedUserInput } from "../hooks/usePredefinedUserInput.ts"
 import type { Category, Highlight } from "../types/CoreSwaggerTypes.ts"
@@ -24,17 +24,25 @@ export default function PageHeader<T,>({ name, categories, internalAttributes, o
 
     const [isMobile, setIsMobile] = useState(false)
     const [canShare, setCanShare] = useState(false)
+    const headerRef = useRef<HTMLDivElement | null>(null)
 
     useEffect(() => {
         setCanShare((typeof Android !== "undefined" && Android.share != null) || navigator.share != null)
     }, [])
 
     useEffect(() => {
-        const onResize = () => setIsMobile(window.innerWidth < MOBILE_WIDTH_THRESHOLD)
+        const header = headerRef.current
+        if (!header) {
+            return
+        }
 
-        onResize()
-        window.addEventListener("resize", onResize)
-        return () => window.removeEventListener("resize", onResize)
+        const updateIsMobile = () => setIsMobile(header.getBoundingClientRect().width < MOBILE_WIDTH_THRESHOLD)
+        const resizeObserver = new ResizeObserver(updateIsMobile)
+
+        resizeObserver.observe(header)
+        updateIsMobile()
+
+        return () => resizeObserver.disconnect()
     }, [])
 
     const handleNameChanged = () => {
@@ -117,61 +125,67 @@ export default function PageHeader<T,>({ name, categories, internalAttributes, o
             </React.Fragment>
         ))
 
-    return !isMobile && (!categories || categories.length <= 5) ? (
-        <div className="flex justify-between items-center mb-5">
-            <div>
-                <h1 className="text-5xl font-bold leading-tight text-left [text-wrap:balance]">
-                    {name && (
-                        <>
-                            {getEntityPrettyName(name)}
-                            {!!(onHighlightsRefreshed || onNameChanged || onRemoved) && (
-                                <span className="inline-flex ml-4 align-middle relative -top-[2px] space-x-2">
-                                    {renderButtons()}
-                                </span>)}
-                        </>
-                    )}
-                </h1>
-                {internalAttributes && Object.values(internalAttributes).filter(Boolean).length > 0 && (
-                    <div className="flex items-center text-md mt-1 text-gray-600 space-x-2">
-                        {renderInternalAttributes()}
+    return (
+        <div
+            ref={headerRef}
+            className="w-full">
+            {!isMobile && (!categories || categories.length <= 5) ? (
+                <div className="flex justify-between items-center mb-5">
+                    <div>
+                        <h1 className="text-5xl font-bold leading-tight text-left [text-wrap:balance]">
+                            {name && (
+                                <>
+                                    {getEntityPrettyName(name)}
+                                    {!!(onHighlightsRefreshed || onNameChanged || onRemoved) && (
+                                        <span className="inline-flex ml-4 align-middle relative -top-[2px] space-x-2">
+                                            {renderButtons()}
+                                        </span>)}
+                                </>
+                            )}
+                        </h1>
+                        {internalAttributes && Object.values(internalAttributes).filter(Boolean).length > 0 && (
+                            <div className="flex items-center text-md mt-1 text-gray-600 space-x-2">
+                                {renderInternalAttributes()}
+                            </div>
+                        )}
                     </div>
-                )}
-            </div>
-            <div className="flex">
-                {categories?.map(category => (
-                    <CategoryFlag
-                        key={category.id}
-                        category={category}
-                        className="w-14 object-cover mx-2 flex-shrink-0" />
-                ))}
-            </div>
-        </div>
-    ) : (
-        <div className="mb-5">
-            <div className="flex justify-center items-start">
-                <h1 className="text-5xl text-center font-bold leading-tight mb-3">
-                    {name && (
-                        <>
-                            {getEntityPrettyName(name)}
-                            {!!(onHighlightsRefreshed || onNameChanged || onRemoved) && (
-                                <span className="inline-flex ml-4 align-middle relative -top-[2px] space-x-2">
-                                    {renderButtons()}
-                                </span>)}
-                        </>
+                    <div className="flex">
+                        {categories?.map(category => (
+                            <CategoryFlag
+                                key={category.id}
+                                category={category}
+                                className="w-14 object-cover mx-2 flex-shrink-0" />
+                        ))}
+                    </div>
+                </div>
+            ) : (
+                <div className="mb-5">
+                    <div className="flex justify-center items-start">
+                        <h1 className="text-5xl text-center font-bold leading-tight mb-3">
+                            {name && (
+                                <>
+                                    {getEntityPrettyName(name)}
+                                    {!!(onHighlightsRefreshed || onNameChanged || onRemoved) && (
+                                        <span className="inline-flex ml-4 align-middle relative -top-[2px] space-x-2">
+                                            {renderButtons()}
+                                        </span>)}
+                                </>
+                            )}
+                        </h1>
+                    </div>
+                    <div className="flex flex-wrap justify-center gap-3">
+                        {categories?.map(category => (
+                            <CategoryFlag
+                                key={category.id}
+                                category={category}
+                                className="w-10 h-auto flex-shrink-0" />
+                        ))}
+                    </div>
+                    {internalAttributes && Object.values(internalAttributes).filter(Boolean).length > 0 && (
+                        <div className="flex justify-center items-center text-md my-2 text-gray-600 space-x-2">
+                            {renderInternalAttributes()}
+                        </div>
                     )}
-                </h1>
-            </div>
-            <div className="flex flex-wrap justify-center gap-3">
-                {categories?.map(category => (
-                    <CategoryFlag
-                        key={category.id}
-                        category={category}
-                        className="w-10 h-auto flex-shrink-0" />
-                ))}
-            </div>
-            {internalAttributes && Object.values(internalAttributes).filter(Boolean).length > 0 && (
-                <div className="flex justify-center items-center text-md my-2 text-gray-600 space-x-2">
-                    {renderInternalAttributes()}
                 </div>
             )}
         </div>

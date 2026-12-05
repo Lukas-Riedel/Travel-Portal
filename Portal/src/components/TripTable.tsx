@@ -1,5 +1,5 @@
 import { ClockPlus } from "lucide-react"
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { TailSpin } from "react-loader-spinner"
 
@@ -31,19 +31,25 @@ export default function TripTable({ trips, timeTrackingEvents, isFreeDay }: Trip
     const { t } = useTranslation()
     const { configuration } = useConfiguration()
 
-    // TODO: Rewrite to CSS.
-    const [isMobile, setIsMobile] = useState(() => {
-        if (typeof window !== "undefined") {
-            return window.innerWidth < 640
-        }
-        return false
-    })
+    const [isMobile, setIsMobile] = useState(false)
+    const tableContainerRef = useRef<HTMLDivElement | null>(null)
+
+    const shouldRenderTable = !trips || trips.length > 0
+
     useEffect(() => {
-        const onResize = () => setIsMobile(window.innerWidth < 640)
-        onResize()
-        window.addEventListener("resize", onResize)
-        return () => window.removeEventListener("resize", onResize)
-    }, [])
+        const tableContainer = tableContainerRef.current
+        if (!tableContainer) {
+            return
+        }
+
+        const updateIsMobile = () => setIsMobile(tableContainer.getBoundingClientRect().width < 640)
+        const resizeObserver = new ResizeObserver(updateIsMobile)
+
+        resizeObserver.observe(tableContainer)
+        updateIsMobile()
+
+        return () => resizeObserver.disconnect()
+    }, [shouldRenderTable])
 
     const timezone = getTimezoneOrDefault(configuration?.homeLocation?.timezone)
     const standardWorkingHoursPerWorkingDay = HOURS_PER_MAN_DAY * (configuration?.timeTracking?.currentFte ?? 1) || HOURS_PER_MAN_DAY
@@ -126,8 +132,10 @@ export default function TripTable({ trips, timeTrackingEvents, isFreeDay }: Trip
         return tripBalances
     }, [timeTrackingEvents, trips, lastTripEnd, daysOffset, timezone, standardWorkingHoursPerWorkingDay, expectedOvertimeHoursPerDay, openingTimeOffHours, isFreeDay])
 
-    return (!trips || trips.length > 0) && (
-        <div className="w-full rounded-xl my-4">
+    return shouldRenderTable && (
+        <div
+            ref={tableContainerRef}
+            className="w-full rounded-xl my-4">
             <table className="w-full table-fixed divide-y divide-gray-200">
                 <colgroup>
                     {timeTrackingEvents && !isMobile ? (

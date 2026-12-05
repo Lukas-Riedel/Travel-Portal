@@ -1,6 +1,6 @@
 import { startOfDay } from "date-fns"
 import { Battery, Bed, Clock, Earth, House, LocateFixedIcon, LocateOffIcon, Moon, Sun, SunMoon } from "lucide-react"
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { TailSpin } from "react-loader-spinner"
 
@@ -67,24 +67,28 @@ export default function TripSummary({ trip, displayDeviceData, displayWarnings, 
 
     const [timezone, setTimezone] = useState<string | undefined>(undefined)
 
-    // TODO: Rewrite to CSS.
     const [dayCardsCount, setDayCardsCount] = useState(3)
+    const summaryRef = useRef<HTMLDivElement | null>(null)
+
+    const hasTrip = !!trip
+
     useEffect(() => {
-        const onResize = () => {
-            if (window.innerWidth < 696) {
-                setDayCardsCount(1)
-            }
-            else if (window.innerWidth >= 696 && window.innerWidth < 968) {
-                setDayCardsCount(2)
-            }
-            else {
-                setDayCardsCount(3)
-            }
+        const summary = summaryRef.current
+        if (!summary) {
+            return
         }
-        onResize()
-        window.addEventListener("resize", onResize)
-        return () => window.removeEventListener("resize", onResize)
-    }, [])
+
+        const updateDayCardsCount = () => {
+            const width = summary.getBoundingClientRect().width
+            setDayCardsCount(width < 696 ? 1 : width < 968 ? 2 : 3)
+        }
+        const resizeObserver = new ResizeObserver(updateDayCardsCount)
+
+        resizeObserver.observe(summary)
+        updateDayCardsCount()
+
+        return () => resizeObserver.disconnect()
+    }, [hasTrip])
 
     const days = trip && getTripDays(trip, places ?? undefined, configuration?.homeLocation?.timezone)?.filter(date => isTodayOrFutureDay(date, timezone ?? configuration?.homeLocation?.timezone))
 
@@ -130,7 +134,9 @@ export default function TripSummary({ trip, displayDeviceData, displayWarnings, 
     }
 
     return (
-        <div className="relative w-full grid grid-cols-[repeat(auto-fill,minmax(13rem,1fr))] items-center gap-4 bg-white p-3 my-4 text-sm">
+        <div
+            ref={summaryRef}
+            className="relative w-full grid grid-cols-[repeat(auto-fill,minmax(13rem,1fr))] items-center gap-4 bg-white p-3 my-4 text-sm">
             <div className="flex flex-col items-center justify-center text-center">
                 {countryCategories && (
                     <div className="flex">

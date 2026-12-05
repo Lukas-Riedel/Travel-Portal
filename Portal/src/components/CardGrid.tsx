@@ -1,5 +1,5 @@
 import { ArrowLeft, ArrowRight } from "lucide-react"
-import { Children, useCallback, useEffect, useState } from "react"
+import { Children, useCallback, useEffect, useRef, useState } from "react"
 
 import { cn } from "../utils/formattingUtils.ts"
 import LoadingCard from "./LoadingCard.tsx"
@@ -26,19 +26,23 @@ export default function CardGrid({ children, rowSize, columnSize, className = "m
         return rowSize
     }, [rowSize])
 
-    const [gridTemplateColumns, setGridTemplateColumns] = useState(() => {
-        if (typeof window !== "undefined") {
-            return getRealRowSize(window.innerWidth)
-        }
-        return rowSize
-    })
+    const [gridTemplateColumns, setGridTemplateColumns] = useState(rowSize)
+    const gridRef = useRef<HTMLDivElement | null>(null)
     const [currentPage, setCurrentPage] = useState(1)
 
     useEffect(() => {
-        const handleGridResized = () => setGridTemplateColumns(getRealRowSize(window.innerWidth))
-        handleGridResized()
-        window.addEventListener("resize", handleGridResized)
-        return () => window.removeEventListener("resize", handleGridResized)
+        const gridElement = gridRef.current
+        if (!gridElement) {
+            return
+        }
+
+        const updateGridColumns = () => setGridTemplateColumns(getRealRowSize(gridElement.getBoundingClientRect().width))
+        const resizeObserver = new ResizeObserver(updateGridColumns)
+
+        resizeObserver.observe(gridElement)
+        updateGridColumns()
+
+        return () => resizeObserver.disconnect()
     }, [getRealRowSize])
 
     const childrenArray = Children.toArray(children)
@@ -51,6 +55,7 @@ export default function CardGrid({ children, rowSize, columnSize, className = "m
     return (
         <>
             <div
+                ref={gridRef}
                 className={cn("grid gap-4 text-sm w-full", className)}
                 style={{ gridTemplateColumns: `repeat(${gridTemplateColumns}, minmax(0, 1fr))` }}>
                 {(columnSize && childrenArray.length > 0 ? childrenArray.slice((currentPage - 1) * rowSize * columnSize, currentPage * rowSize * columnSize) : children) || Array.from({ length: gridTemplateColumns }, (_, index) => (
