@@ -1,7 +1,6 @@
 import { Plus, Trash2 } from "lucide-react"
 
 import { useConfiguration } from "../contexts/ConfigContext.tsx"
-import { useLabels } from "../hooks/useLabels.ts"
 import { usePredefinedUserInput } from "../hooks/usePredefinedUserInput.ts"
 import type { Label } from "../types/CoreSwaggerTypes.ts"
 import { getUnicode } from "../utils/formattingUtils.ts"
@@ -11,17 +10,17 @@ import BarItem from "./BarItem.tsx"
 
 interface LabelBarProps {
     labels: Label[] | null
+    allKnownLabels: Label[] | null
     onLabelAdded?: (label: string) => Promise<Label>
     onLabelRemoved?: (labelId: string) => Promise<void>
 }
 
 type DynamicLabel = { name: string }
 
-export default function LabelBar({ labels, onLabelAdded, onLabelRemoved }: LabelBarProps) {
+export default function LabelBar({ labels, allKnownLabels, onLabelAdded, onLabelRemoved }: LabelBarProps) {
     const { showCreateLabelToast, showAssignLabelToast, showUnassignLabelToast } = usePredefinedUserInput()
     const { configuration } = useConfiguration()
 
-    const allKnownLabels = useLabels()
     const unassignedLabels = allKnownLabels?.filter(label => !labels?.some(existingLabel => existingLabel.id === label.id)
         && !configuration?.dynamicLabels?.some((dynamicLabel: DynamicLabel) => dynamicLabel.name == label.name))
 

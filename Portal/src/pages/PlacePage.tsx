@@ -16,11 +16,14 @@ import TripBar from "../components/TripBar.jsx"
 import { useAuth } from "../contexts/AuthContext.jsx"
 import { useEvents } from "../hooks/useEvents.js"
 import { useFormatters } from "../hooks/useFormatters.ts"
+import { useLabels } from "../hooks/useLabels.ts"
 import { usePlace } from "../hooks/usePlace.js"
 import { UserRole } from "../types/CoreSwaggerTypes.ts"
 import { InternalCategoryCategory } from "../types/InternalCategoryCategory.ts"
 import { getAllPlaceTrips, getPastPlaceTrips, getPlaceAlbums, getPlaceCategory } from "../utils/placeUtils.ts"
 import { getCurrentOrMaximumAllowedTimestamp } from "../utils/timeUtils.ts"
+
+export { loader } from "../loaders/placeLoader.ts"
 
 const NEARBY_PLACES_COUNT = 3
 
@@ -30,10 +33,12 @@ export default function PlacePage() {
     const { publishPhotosUploadingTriggeredEvent, publishPhotoReplacingTriggeredEvent, publishPhotoFlaggedEvent } = useEvents()
     const { t } = useTranslation()
     const { formatMeters } = useFormatters()
+
     const { place, updatePlaceName, updatePlaceAddress, removePlaceHighlight, updatePlaceAlbumsReviewed,
         updatePlaceMainHighlight, createPlaceLabel, removePlaceLabel, updatePlaceExcerpt, updatePlaceNoteContent,
         refreshPlaceExcerpt, updatePlaceLocation, refreshPlaceAlbum, updatePlaceHighlightTier,
         createPlaceNote, removePlaceNote, refreshPlaceHighlights, removePlace } = usePlace(placeId, NEARBY_PLACES_COUNT)
+    const allKnownLabels = useLabels()
 
     const doRemovePlace = () => removeCandidatePlace(placeId!).catch(() => removePlace())
 
@@ -75,6 +80,7 @@ export default function PlacePage() {
             <CategoryBar categories={place ? (place.categories ?? []) : null} />
             <LabelBar
                 labels={place ? (place.labels ?? []) : null}
+                allKnownLabels={allKnownLabels}
                 onLabelAdded={hasRole(UserRole.PlaceLabelEdit) ? createPlaceLabel : undefined}
                 onLabelRemoved={hasRole(UserRole.PlaceLabelEdit) ? removePlaceLabel : undefined} />
             <PlaceContent

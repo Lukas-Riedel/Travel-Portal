@@ -5,7 +5,6 @@ import {
     createPlaceLabel,
     createPlaceNote,
     getCoordinates,
-    getPlace,
     refreshPlaceAlbum,
     refreshPlaceHighlights,
     removePlaceHighlight,
@@ -21,6 +20,7 @@ import {
     updatePlaceName,
     updatePlaceNoteContent
 } from "../clients/coreClient.ts"
+import { placeQuery } from "../queries/placeQuery.ts"
 import type { HighlightTier } from "../types/CoreSwaggerTypes.ts"
 import type { UsePlaceResult } from "../types/UsePlaceResult.ts"
 import { useAlbumsBeingUploaded } from "./useAlbumsBeingUploaded.ts"
@@ -33,8 +33,7 @@ export const usePlace = (placeId?: string, nearbyPlaces?: number): UsePlaceResul
 
     // Do not use setResponse due to the nearbyPlaces configuration (which is not reflected in the response of the update operations).
     const { response, refetchResponse } = useQuery({
-        queryKey: ["getPlace", placeId, `${nearbyPlaces}`],
-        queryFn: () => getPlace(placeId!, nearbyPlaces),
+        ...placeQuery(placeId, nearbyPlaces),
         enabled: !!placeId,
         staleTime: 0 // Always refetch in order to display latest highlights and albums.
     })
