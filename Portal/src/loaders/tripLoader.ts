@@ -53,14 +53,14 @@ export async function loader({ context, params }: LoaderProps): Promise<PageLoad
 
         return {
             queries: {
-                ...(tripResult !== undefined && { [getQueryDataKey(trip.queryKey)]: tripResult }),
-                ...(regularPlacesResult !== undefined && { [getQueryDataKey(regularPlaces.queryKey)]: regularPlacesResult }),
-                ...(candidatePlacesResult !== undefined && { [getQueryDataKey(candidatePlaces.queryKey)]: candidatePlacesResult }),
-                ...(candidateTripsResult !== undefined && { [getQueryDataKey(candidateTrips.queryKey)]: candidateTripsResult }),
-                ...(regularTripsResult !== undefined && { [getQueryDataKey(regularTrips.queryKey)]: regularTripsResult }),
-                ...(agentDevicesResult !== undefined && { [getQueryDataKey(agentDevices.queryKey)]: agentDevicesResult }),
-                ...(subscriptionsResult !== undefined && { [getQueryDataKey(subscriptions.queryKey)]: subscriptionsResult }),
-                ...(vouchersResult !== undefined && { [getQueryDataKey(vouchers.queryKey)]: vouchersResult })
+                [getQueryDataKey(trip.queryKey)]: tripResult ?? null,
+                [getQueryDataKey(regularPlaces.queryKey)]: regularPlacesResult ?? null,
+                [getQueryDataKey(candidatePlaces.queryKey)]: candidatePlacesResult ?? null,
+                [getQueryDataKey(candidateTrips.queryKey)]: candidateTripsResult ?? null,
+                [getQueryDataKey(regularTrips.queryKey)]: regularTripsResult ?? null,
+                [getQueryDataKey(agentDevices.queryKey)]: agentDevicesResult ?? null,
+                [getQueryDataKey(subscriptions.queryKey)]: subscriptionsResult ?? null,
+                [getQueryDataKey(vouchers.queryKey)]: vouchersResult ?? null
             }
         }
     })

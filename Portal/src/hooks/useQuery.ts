@@ -27,7 +27,7 @@ export const useQuery = <T>(options: UndefinedInitialDataOptions<T, Error, T, (s
 
     if (loaderQueries) {
         return {
-            response: loaderQueries[dataKey] as T,
+            response: (loaderQueries[dataKey] as T | null | undefined) ?? null,
             isLoading: false,
             setResponse: <V>(response: V) => {
                 revalidate()

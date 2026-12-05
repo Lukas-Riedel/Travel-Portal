@@ -56,13 +56,13 @@ export async function loader({ context, request }: LoaderProps): Promise<PageLoa
 
         return {
             queries: {
-                ...(recentPlacesResult !== undefined && { [getQueryDataKey(recentPlaces.queryKey)]: recentPlacesResult }),
-                ...(mapPlacesResult !== undefined && { [getQueryDataKey(mapPlaces.queryKey)]: mapPlacesResult }),
-                ...(tripsResult !== undefined && { [getQueryDataKey(regularTrips.queryKey)]: tripsResult }),
-                ...(bridgeXDevicesResult !== undefined && { [getQueryDataKey(bridgeXDevices.queryKey)]: bridgeXDevicesResult }),
-                ...(agentDevicesResult !== undefined && { [getQueryDataKey(agentDevices.queryKey)]: agentDevicesResult }),
-                ...(tripResult !== undefined && { [getQueryDataKey(upcomingOrCurrentTrip.queryKey)]: tripResult }),
-                ...(tripPlacesResult !== undefined && { [getQueryDataKey(tripPlaces.queryKey)]: tripPlacesResult })
+                [getQueryDataKey(recentPlaces.queryKey)]: recentPlacesResult ?? null,
+                [getQueryDataKey(mapPlaces.queryKey)]: mapPlacesResult ?? null,
+                [getQueryDataKey(regularTrips.queryKey)]: tripsResult ?? null,
+                [getQueryDataKey(bridgeXDevices.queryKey)]: bridgeXDevicesResult ?? null,
+                [getQueryDataKey(agentDevices.queryKey)]: agentDevicesResult ?? null,
+                [getQueryDataKey(upcomingOrCurrentTrip.queryKey)]: tripResult ?? null,
+                [getQueryDataKey(tripPlaces.queryKey)]: tripPlacesResult ?? null
             }
         }
     })

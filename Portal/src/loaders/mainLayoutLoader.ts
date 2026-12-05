@@ -20,7 +20,7 @@ export async function loader({ context }: LoaderProps): Promise<PageLoaderResult
 
     return {
         queries: {
-            ...(countryCategoriesResult !== undefined && { [getQueryDataKey(countryCategories.queryKey)]: countryCategoriesResult })
+            [getQueryDataKey(countryCategories.queryKey)]: countryCategoriesResult ?? null
         }
     }
 }

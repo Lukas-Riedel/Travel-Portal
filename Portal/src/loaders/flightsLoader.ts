@@ -23,8 +23,8 @@ export async function loader({ context }: LoaderProps): Promise<PageLoaderResult
 
     return {
         queries: {
-            ...(tripsResult !== undefined && { [getQueryDataKey(regularTrips.queryKey)]: tripsResult }),
-            ...(airlinesResult !== undefined && { [getQueryDataKey(airlines.queryKey)]: airlinesResult })
+            [getQueryDataKey(regularTrips.queryKey)]: tripsResult ?? null,
+            [getQueryDataKey(airlines.queryKey)]: airlinesResult ?? null
         }
     }
 }
