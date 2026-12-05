@@ -60,7 +60,7 @@ export default function HighlightCarousel({ highlights, place, onPhotoReplaced, 
 
     const slideshowAutostartEnabled = !(onPhotoReplaced || onPhotoFlagged || onPhotoCorrected || onHighlightRemoved || onMainHighlightUpdated || onHighlightTierUpdated)
 
-    const [shuffledHighlights, setShuffledHighlights] = useState<Highlight[]>([])
+    const [shuffledHighlights, setShuffledHighlights] = useState<Highlight[]>(() => getShuffledHighlights(highlights, slideshowAutostartEnabled))
     const [currentHighlightIndex, setCurrentHighlightIndex] = useState(0)
     const [isPaused, setIsPaused] = useState(!slideshowAutostartEnabled)
     const [showEditor, setShowEditor] = useState(false)
@@ -96,14 +96,12 @@ export default function HighlightCarousel({ highlights, place, onPhotoReplaced, 
     }, [])
 
     useEffect(() => {
-        const newHighlights = slideshowAutostartEnabled
-            ? [...(highlights ?? [])].sort(() => Math.random() - 0.5)
-            : (highlights ?? [])
+        const newHighlights = getShuffledHighlights(highlights, slideshowAutostartEnabled)
         setShuffledHighlights(newHighlights)
         if (newHighlights.length > 0) {
             setCurrentHighlightIndex(previous => Math.min(previous, newHighlights.length - 1))
         }
-    }, [highlights])
+    }, [highlights, slideshowAutostartEnabled])
 
     useEffect(() => {
         if (isPaused) {
@@ -398,7 +396,7 @@ const getCroppedImg = async (imageSrc: string, pixelCrop: Area, rotation: number
     const canvas = document.createElement("canvas")
     const ctx = canvas.getContext("2d")
     if (!ctx) {
-        throw new Error("Could not get 2d context")
+        throw new Error("An error occurred when obtaining 2D context.")
     }
 
     const safeArea = Math.max(image.naturalWidth, image.naturalHeight) * 2
@@ -431,4 +429,30 @@ const getCroppedImg = async (imageSrc: string, pixelCrop: Area, rotation: number
     const finalBase64 = piexif.insert(exifBytes, croppedBase64)
 
     return finalBase64.split(",")[1]
+}
+
+const getShuffledHighlights = (highlights: Highlight[] | null, shouldShuffle: boolean): Highlight[] => {
+    if (!highlights || !shouldShuffle) {
+        return highlights ?? []
+    }
+
+    const shuffledHighlights = [...highlights]
+    let seed = highlights.reduce((hash, highlight) => {
+        const value = `${highlight.id}:${highlight.photo.id}`
+        for (let index = 0; index < value.length; index++) {
+            hash ^= value.charCodeAt(index)
+            hash = Math.imul(hash, 16777619)
+        }
+        return hash
+    }, 2166136261) >>> 0
+
+    for (let index = shuffledHighlights.length - 1; index > 0; index--) {
+        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
+        const swapIndex = seed % (index + 1)
+        const current = shuffledHighlights[index]!
+        shuffledHighlights[index] = shuffledHighlights[swapIndex]!
+        shuffledHighlights[swapIndex] = current
+    }
+
+    return shuffledHighlights
 }
