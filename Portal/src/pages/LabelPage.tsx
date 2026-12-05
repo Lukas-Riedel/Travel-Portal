@@ -16,6 +16,8 @@ import { AppLinkTarget } from "../types/AppLinkTarget.ts"
 import { CategoryCategory, PlaceIncludedEntity, PlaceSortingStrategy, UserRole } from "../types/CoreSwaggerTypes.ts"
 import { getPlaceCategory } from "../utils/placeUtils.ts"
 
+export { loader } from "../loaders/labelLoader.ts"
+
 export default function LabelPage() {
     const { labelId } = useParams()
     const { t } = useTranslation()

@@ -1,7 +1,6 @@
 
 import {
     createLabelHighlight,
-    getLabel,
     refreshLabelHighlights,
     removeLabel,
     removeLabelHighlight,
@@ -10,6 +9,7 @@ import {
     updateLabelMetadata,
     updateLabelName
 } from "../clients/coreClient.ts"
+import { labelQuery } from "../queries/labelQuery.ts"
 import type { HighlightTier, LabelMetadata } from "../types/CoreSwaggerTypes.ts"
 import type { UseLabelResult } from "../types/UseLabelResult.ts"
 import { ONE_DAY_SECONDS } from "../utils/timeUtils.ts"
@@ -17,8 +17,7 @@ import { useQuery } from "./useQuery.ts"
 
 export const useLabel = (labelId?: string): UseLabelResult => {
     const { response, setResponse, refetchResponse } = useQuery({
-        queryKey: ["getLabel", labelId],
-        queryFn: () => getLabel(labelId!),
+        ...labelQuery(labelId),
         enabled: !!labelId,
         staleTime: ONE_DAY_SECONDS * 1000
     })
