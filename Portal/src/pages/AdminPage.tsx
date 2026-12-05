@@ -312,10 +312,14 @@ export default function AdminPage() {
                     {hasRole(UserRole.TripExpenseRead) && (
                         <ExpenseSummary
                             expenses={upcomingOrCurrentTrip ? (upcomingOrCurrentTrip.expenses ?? []) : null}
+                            subscriptions={subscriptions}
+                            vouchers={vouchers}
                             onExpenseCreated={hasRole(UserRole.TripExpenseEdit) ? createTripExpense : undefined}
                             onExpenseDescriptionUpdated={hasRole(UserRole.TripExpenseEdit) ? updateTripExpenseDescription : undefined}
                             onExpenseValueUpdated={hasRole(UserRole.TripExpenseEdit) ? updateTripExpenseValue : undefined}
-                            onExpenseRemoved={hasRole(UserRole.TripExpenseEdit) ? removeTripExpense : undefined} />
+                            onExpenseRemoved={hasRole(UserRole.TripExpenseEdit) ? removeTripExpense : undefined}
+                            onVoucherValueUpdated={hasRole(UserRole.VoucherEdit) ? updateVoucherValue : undefined}
+                            onVoucherRemoved={hasRole(UserRole.VoucherEdit) ? removeVoucher : undefined} />
                     )}
                 </>
             )}

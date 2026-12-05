@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react"
 
-import { createCandidatePlace, listCandidatePlaces, removeCandidatePlace } from "../clients/coreClient.ts"
+import { createCandidatePlace, removeCandidatePlace } from "../clients/coreClient.ts"
 import { useLocation } from "../contexts/LocationContext.jsx"
+import { candidatePlacesQuery } from "../queries/candidatePlacesQuery.ts"
 import type { PlaceIncludedEntity, PlaceSortingStrategy } from "../types/CoreSwaggerTypes.ts"
 import type { UseCandidatePlacesResult } from "../types/UseCandidatePlacesResult.ts"
 import { getHaversineDistance } from "../utils/geocodingUtils.ts"
@@ -29,8 +30,7 @@ export const useCandidatePlaces = ({ tripId, categoryId, labelId, nearbyPlaces, 
     }, [resolvedLocation])
 
     const { response, refetchResponse } = useQuery({
-        queryKey: ["listCandidatePlaces", tripId, categoryId, labelId, `${nearbyPlaces}`, ...(include ?? []), sort ?? ""],
-        queryFn: () => listCandidatePlaces({ tripId, categoryId, labelId, nearbyPlaces, include, sort }),
+        ...candidatePlacesQuery({ tripId, categoryId, labelId, nearbyPlaces, include, sort }),
         staleTime: ONE_DAY_SECONDS * 1000
     })
 

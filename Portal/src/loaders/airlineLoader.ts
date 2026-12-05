@@ -9,7 +9,9 @@ import { hasRole } from "../utils/roleUtils.ts"
 
 interface LoaderProps {
     context: LoaderContext
-    params: { airlineId?: string }
+    params: {
+        airlineId?: string
+    }
 }
 
 export async function loader({ context, params }: LoaderProps): Promise<PageLoaderResult> {

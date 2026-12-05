@@ -20,8 +20,16 @@ interface LoaderProps {
 export async function loader({ context, request }: LoaderProps): Promise<PageLoaderResult> {
     const roles = context.authSession?.roles ?? []
     const limit = getRecentPlacesLimit(new URL(request.url).searchParams)
-    const recentPlaces = regularPlacesQuery({ include: [PlaceIncludedEntity.Categories, PlaceIncludedEntity.Dates, PlaceIncludedEntity.Excerpt], limit, maxEnd: getCurrentOrMaximumAllowedTimestamp(), sort: PlaceSortingStrategy.ValueOldestWithTrip })
-    const mapPlaces = regularPlacesQuery({ maxEnd: hasRole(roles, UserRole.PortalFutureRead) ? Number.MAX_SAFE_INTEGER : getCurrentOrMaximumAllowedTimestamp(), sort: PlaceSortingStrategy.ValueScore })
+    const recentPlaces = regularPlacesQuery({
+        include: [PlaceIncludedEntity.Categories, PlaceIncludedEntity.Dates, PlaceIncludedEntity.Excerpt],
+        maxEnd: getCurrentOrMaximumAllowedTimestamp(),
+        sort: PlaceSortingStrategy.ValueOldestWithTrip,
+        limit
+    })
+    const mapPlaces = regularPlacesQuery({
+        maxEnd: hasRole(roles, UserRole.PortalFutureRead) ? Number.MAX_SAFE_INTEGER : getCurrentOrMaximumAllowedTimestamp(),
+        sort: PlaceSortingStrategy.ValueScore
+    })
     const regularTrips = regularTripsQuery()
     const bridgeXDevices = devicesQuery({ type: DeviceType.Bridgex })
     const agentDevices = devicesQuery({ type: DeviceType.Agent })

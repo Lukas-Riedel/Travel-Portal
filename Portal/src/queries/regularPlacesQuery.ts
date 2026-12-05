@@ -22,6 +22,6 @@ interface RegularPlacesQueryProps {
 }
 
 export const regularPlacesQuery = ({ tripId, categoryId, labelId, year, albumId, photoId, minStart, maxEnd, maxQuality, nearbyPlaces, limit, include, sort }: RegularPlacesQueryProps = {}): QueryDefinition<Place[]> => ({
-    queryKey: ["listRegularPlaces", tripId, categoryId, labelId, `${year}`, albumId, photoId, `${minStart != null ? minStart - (minStart % RESPONSE_VALIDITY_SECONDS) : ""}`, `${maxEnd != null ? maxEnd - (maxEnd % RESPONSE_VALIDITY_SECONDS) : ""}`, `${maxQuality ?? ""}`, `${nearbyPlaces}`, `${limit}`, ...(include ?? []), sort ?? ""],
+    queryKey: ["listRegularPlaces", tripId, categoryId, labelId, `${year}`, albumId, photoId, `${minStart != null ? minStart - (minStart % RESPONSE_VALIDITY_SECONDS) : ""}`, `${maxEnd != null ? maxEnd - (maxEnd % RESPONSE_VALIDITY_SECONDS) : ""}`, `${maxQuality ?? ""}`, `${nearbyPlaces}`, `${limit}`, ...(include ?? []), sort],
     queryFn: () => listRegularPlaces({ tripId, categoryId, labelId, year, albumId, photoId, minStart, maxEnd, maxQuality, nearbyPlaces, limit, include, sort })
 })

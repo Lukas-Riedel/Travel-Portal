@@ -292,7 +292,7 @@ export const usePredefinedUserInput = (): UsePredefinedUserInputResult => {
             t("album.prompt.update.cover.failed")
         )
 
-    const showCreateExpenseToast = (subscriptions: Subscription[], vouchers: Voucher[], createExpense: (subscriptionId?: string) => Promise<Expense>, updateVoucherValue: (voucherId: string, value: number) => Promise<Voucher>, removeVoucher: (voucherId: string) => Promise<void>) =>
+    const showCreateExpenseToast = (subscriptions: Subscription[], vouchers: Voucher[], createExpense: (subscriptionId?: string) => Promise<Expense>, updateVoucherValue?: (voucherId: string, value: number) => Promise<Voucher>, removeVoucher?: (voucherId: string) => Promise<void>) =>
         showFormToast(
             t("expense.prompt.create.message"),
             [
@@ -330,10 +330,14 @@ export const usePredefinedUserInput = (): UsePredefinedUserInputResult => {
                         }
 
                         if (voucher.value <= expense.value) {
-                            await removeVoucher(voucherId)
+                            if (removeVoucher) {
+                                await removeVoucher(voucherId)
+                            }
                         }
                         else {
-                            await updateVoucherValue(voucherId, voucher.value - expense.value)
+                            if (updateVoucherValue) {
+                                await updateVoucherValue(voucherId, voucher.value - expense.value)
+                            }
                         }
                     }
 

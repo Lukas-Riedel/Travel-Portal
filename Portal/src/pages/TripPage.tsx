@@ -16,7 +16,9 @@ import { useCandidateTrips } from "../hooks/useCandidateTrips"
 import { useCountryCategoriesMap } from "../hooks/useCountryCategoriesMap.ts"
 import { useEvents } from "../hooks/useEvents"
 import { useRegularPlaces } from "../hooks/useRegularPlaces"
+import { useSubscriptions } from "../hooks/useSubscriptions.ts"
 import { useTrip } from "../hooks/useTrip"
+import { useVouchers } from "../hooks/useVouchers.ts"
 import type { Place } from "../types/CoreSwaggerTypes.ts"
 import {
     type Airport,
@@ -31,6 +33,8 @@ import { InternalCategoryCategory } from "../types/InternalCategoryCategory.ts"
 import { getPlaceCategory as doGetPlaceCategory } from "../utils/placeUtils.ts"
 import { getTripFullName, isPastTrip, isTripCandidate } from "../utils/tripUtils.ts"
 
+export { loader } from "../loaders/tripLoader.ts"
+
 export default function TripPage() {
     const { tripId } = useParams()
     const { hasRole } = useAuth()
@@ -44,6 +48,8 @@ export default function TripPage() {
     const { places } = useRegularPlaces({ tripId, include: [PlaceIncludedEntity.Categories, PlaceIncludedEntity.Dates, PlaceIncludedEntity.Notes], sort: PlaceSortingStrategy.ValueScore })
     const { candidatePlaces } = useCandidatePlaces({ tripId, include: [PlaceIncludedEntity.Categories, PlaceIncludedEntity.Dates, PlaceIncludedEntity.Notes], sort: PlaceSortingStrategy.ValueScore })
     const countryCategoriesMap = useCountryCategoriesMap()
+    const { subscriptions } = useSubscriptions()
+    const { vouchers, updateVoucherValue, removeVoucher } = useVouchers()
 
     const tripPlaces = trip && isTripCandidate(trip) ? candidatePlaces : places
     const tripPlacesWithoutLayover = trip && (tripPlaces?.filter(place => !place.dates?.some(date => date?.layover)) ?? null)
@@ -106,6 +112,8 @@ export default function TripPage() {
             {hasRole(UserRole.TripExpenseRead) && !(trip && isTripCandidate(trip)) && (
                 <ExpenseSummary
                     expenses={trip ? (trip.expenses ?? []) : null}
+                    subscriptions={subscriptions}
+                    vouchers={vouchers}
                     expenseCandidates={trip && isPastTrip(trip) ? [] : [
                         ...(trip?.flights?.map(flight => ({ type: ExpenseType.Flight, description: `${flight.from?.shortName} - ${flight.to?.shortName}` })) ?? []),
                         ...(trip?.stays?.map(stay => ({ type: ExpenseType.Hotel, description: stay.name })) ?? []),
@@ -114,7 +122,9 @@ export default function TripPage() {
                     onExpenseCreated={hasRole(UserRole.TripExpenseEdit) ? createTripExpense : undefined}
                     onExpenseDescriptionUpdated={hasRole(UserRole.TripExpenseEdit) ? updateTripExpenseDescription : undefined}
                     onExpenseValueUpdated={hasRole(UserRole.TripExpenseEdit) ? updateTripExpenseValue : undefined}
-                    onExpenseRemoved={hasRole(UserRole.TripExpenseEdit) ? removeTripExpense : undefined} />
+                    onExpenseRemoved={hasRole(UserRole.TripExpenseEdit) ? removeTripExpense : undefined}
+                    onVoucherValueUpdated={hasRole(UserRole.VoucherEdit) ? updateVoucherValue : undefined}
+                    onVoucherRemoved={hasRole(UserRole.VoucherEdit) ? removeVoucher : undefined} />
             )}
             {hasRole(UserRole.TripNoteRead) && (
                 <NoteGroupCardGrid

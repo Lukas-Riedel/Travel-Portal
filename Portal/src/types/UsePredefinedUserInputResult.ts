@@ -76,7 +76,7 @@ export interface UsePredefinedUserInputResult {
     showRefreshAlbumToast: (refreshAlbum: () => Promise<Album>) => Promise<boolean>
     showRemoveAlbumToast: (removeAlbum: () => Promise<void>) => Promise<boolean>
     showUpdateAlbumMainPhotoToast: (updateAlbumMainPhoto: () => Promise<Album>) => Promise<boolean>
-    showCreateExpenseToast: (subscriptions: Subscription[], vouchers: Voucher[], createExpense: (subscriptionId?: string) => Promise<Expense>, updateVoucherValue: (voucherId: string, value: number) => Promise<Voucher>, removeVoucher: (voucherId: string) => Promise<void>) => Promise<boolean>
+    showCreateExpenseToast: (subscriptions: Subscription[], vouchers: Voucher[], createExpense: (subscriptionId?: string) => Promise<Expense>, updateVoucherValue?: (voucherId: string, value: number) => Promise<Voucher>, removeVoucher?: (voucherId: string) => Promise<void>) => Promise<boolean>
     showUpdateExpenseValueToast: (expense: Expense, updateExpenseValue: (value: number, currency: ExpenseCurrency) => Promise<Expense>) => Promise<boolean>
     showUpdateExpenseDescriptionToast: (expense: Expense, updateExpenseDescription: (description: string) => Promise<Expense>) => Promise<boolean>
     showRemoveExpenseToast: (removeExpense: () => Promise<void>) => Promise<boolean>

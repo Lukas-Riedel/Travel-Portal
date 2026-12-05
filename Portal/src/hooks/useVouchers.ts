@@ -1,4 +1,5 @@
-import { createVoucher, listVouchers, removeVoucher, updateVoucherValue } from "../clients/coreClient.ts"
+import { createVoucher, removeVoucher, updateVoucherValue } from "../clients/coreClient.ts"
+import { vouchersQuery } from "../queries/vouchersQuery.ts"
 import type { ExpenseCurrency } from "../types/CoreSwaggerTypes.ts"
 import type { UseVouchersResult } from "../types/UseVouchersResult.ts"
 import { ONE_DAY_SECONDS } from "../utils/timeUtils.ts"
@@ -6,8 +7,7 @@ import { useQuery } from "./useQuery.ts"
 
 export const useVouchers = (): UseVouchersResult => {
     const { response, refetchResponse } = useQuery({
-        queryKey: ["listVouchers"],
-        queryFn: listVouchers,
+        ...vouchersQuery(),
         staleTime: ONE_DAY_SECONDS * 1000
     })
 

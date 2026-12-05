@@ -20,9 +20,7 @@ import { TailSpin } from "react-loader-spinner"
 
 import { useConfiguration } from "../contexts/ConfigContext"
 import { usePredefinedUserInput } from "../hooks/usePredefinedUserInput.ts"
-import { useSubscriptions } from "../hooks/useSubscriptions"
-import { useVouchers } from "../hooks/useVouchers"
-import { type Expense, ExpenseCurrency, ExpenseType } from "../types/CoreSwaggerTypes.ts"
+import { type Expense, ExpenseCurrency, ExpenseType, type Subscription, type Voucher } from "../types/CoreSwaggerTypes.ts"
 import type { ExpenseCandidate } from "../types/ExpenseCandidate.ts"
 
 const EXPENSE_TYPES = {
@@ -65,14 +63,18 @@ const LOADING_ROWS_COUNT = 5
 interface ExpenseSummaryProps {
     expenses: Expense[] | null
     expenseCandidates?: ExpenseCandidate[]
+    subscriptions?: Subscription[] | null
+    vouchers?: Voucher[] | null
     onExpenseCreated?: (type: ExpenseType, description: string, value: number, currency: ExpenseCurrency, subscriptionId?: string) => Promise<Expense>
     onExpenseDescriptionUpdated?: (expenseId: string, description: string) => Promise<Expense>
     onExpenseValueUpdated?: (expenseId: string, value: number, currency: ExpenseCurrency) => Promise<Expense>
     onExpenseRemoved?: (expenseId: string) => Promise<void>
+    onVoucherValueUpdated?: (voucherId: string, value: number) => Promise<Voucher>
+    onVoucherRemoved?: (voucherId: string) => Promise<void>
 }
 
-export default function ExpenseSummary({ expenses, expenseCandidates, onExpenseCreated,
-    onExpenseDescriptionUpdated, onExpenseValueUpdated, onExpenseRemoved }: ExpenseSummaryProps) {
+export default function ExpenseSummary({ expenses, expenseCandidates, subscriptions, vouchers, onExpenseCreated,
+    onExpenseDescriptionUpdated, onExpenseValueUpdated, onExpenseRemoved, onVoucherValueUpdated, onVoucherRemoved }: ExpenseSummaryProps) {
     const { t } = useTranslation()
     const { configuration } = useConfiguration()
 
@@ -120,7 +122,11 @@ export default function ExpenseSummary({ expenses, expenseCandidates, onExpenseC
             key={index}
             lastAddedExpense={expenses?.at(-1)}
             expenseCandidate={expenseCandidate}
-            onExpenseCreated={onExpenseCreated} />
+            subscriptions={subscriptions}
+            vouchers={vouchers}
+            onExpenseCreated={onExpenseCreated}
+            onVoucherValueUpdated={onVoucherValueUpdated}
+            onVoucherRemoved={onVoucherRemoved} />
     ))
 
     const actualRows = (() => {
@@ -344,16 +350,18 @@ function DetailedExpenseRow({ expense, onExpenseDescriptionUpdated, onExpenseVal
 interface ExpenseCandidateRowProps {
     expenseCandidate: ExpenseCandidate
     lastAddedExpense?: Expense
+    subscriptions?: Subscription[] | null
+    vouchers?: Voucher[] | null
     onExpenseCreated?: (type: ExpenseType, description: string, value: number, currency: ExpenseCurrency, subscriptionId?: string) => Promise<Expense>
+    onVoucherValueUpdated?: (voucherId: string, value: number) => Promise<Voucher>
+    onVoucherRemoved?: (voucherId: string) => Promise<void>
 }
 
-function ExpenseCandidateRow({ expenseCandidate, lastAddedExpense, onExpenseCreated }: ExpenseCandidateRowProps) {
+function ExpenseCandidateRow({ expenseCandidate, lastAddedExpense, subscriptions, vouchers,
+    onExpenseCreated, onVoucherValueUpdated, onVoucherRemoved }: ExpenseCandidateRowProps) {
     const { t, i18n } = useTranslation()
     const { configuration } = useConfiguration()
     const { showCreateExpenseToast } = usePredefinedUserInput()
-
-    const { subscriptions } = useSubscriptions()
-    const { vouchers, updateVoucherValue, removeVoucher } = useVouchers()
 
     const getSortedExpenseTypes = () => Object.values(ExpenseType).sort((a, b) => t(`expense.name.${a}`).localeCompare(t(`expense.name.${b}`), i18n.language))
 
@@ -376,7 +384,7 @@ function ExpenseCandidateRow({ expenseCandidate, lastAddedExpense, onExpenseCrea
         if (onExpenseCreated) {
             showCreateExpenseToast(subscriptions ?? [], (vouchers ?? []).filter(voucher => voucher.currency === newCurrency),
                 (subscriptionId) => onExpenseCreated(newType!, newDescription, newValue ?? 0, newCurrency, subscriptionId),
-                (voucherId, value) => updateVoucherValue(voucherId, value), (voucherId) => removeVoucher(voucherId))
+                onVoucherValueUpdated, onVoucherRemoved)
         }
     }
 
