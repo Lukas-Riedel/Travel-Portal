@@ -19,6 +19,8 @@ import { CategoryCategory, PlaceIncludedEntity, PlaceSortingStrategy, UserRole }
 import { InternalCategoryCategory } from "../types/InternalCategoryCategory.ts"
 import { getPlaceCategory as doGetPlaceCategory } from "../utils/placeUtils.ts"
 
+export { loader } from "../loaders/categoryLoader.ts"
+
 export default function CategoryPage() {
     const { categoryId } = useParams()
     const { t } = useTranslation()

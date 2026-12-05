@@ -1,6 +1,5 @@
 import {
     createCategoryHighlight,
-    getCategory,
     refreshCategoryHighlights,
     removeCategory,
     removeCategoryHighlight,
@@ -10,6 +9,7 @@ import {
     updateCategoryName,
     updateHighlightTier
 } from "../clients/coreClient.ts"
+import { categoryQuery } from "../queries/categoryQuery.ts"
 import type { CategoryCategory, CategoryMetadata, HighlightTier } from "../types/CoreSwaggerTypes.ts"
 import type { UseCategoryResult } from "../types/UseCategoryResult.ts"
 import { ONE_DAY_SECONDS } from "../utils/timeUtils.ts"
@@ -17,8 +17,7 @@ import { useQuery } from "./useQuery.ts"
 
 export const useCategory = (categoryId?: string): UseCategoryResult => {
     const { response, setResponse, refetchResponse } = useQuery({
-        queryKey: ["getCategory", categoryId],
-        queryFn: () => getCategory(categoryId!),
+        ...categoryQuery(categoryId),
         enabled: !!categoryId,
         staleTime: ONE_DAY_SECONDS * 1000
     })
