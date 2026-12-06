@@ -18,6 +18,8 @@ import {
 } from "../types/CoreSwaggerTypes.ts"
 import { getTripFullName } from "../utils/tripUtils.ts"
 
+export { loader } from "../loaders/yearHighlightsLoader.ts"
+
 export default function YearHighlightsPage() {
     const { year: yearParameter } = useParams()
     const { hasRole } = useAuth()

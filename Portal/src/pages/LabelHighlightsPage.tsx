@@ -14,6 +14,8 @@ import {
     UserRole
 } from "../types/CoreSwaggerTypes.ts"
 
+export { loader } from "../loaders/labelHighlightsLoader.ts"
+
 export default function LabelHighlightsPage() {
     const { labelId } = useParams()
     const { hasRole } = useAuth()

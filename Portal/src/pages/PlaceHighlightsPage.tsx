@@ -12,6 +12,8 @@ import { InternalCategoryCategory } from "../types/InternalCategoryCategory.ts"
 import { getPlaceCategory } from "../utils/placeUtils.ts"
 import { formatTimestamp, getCurrentTimestamp } from "../utils/timeUtils.ts"
 
+export { loader } from "../loaders/placeHighlightsLoader.ts"
+
 export default function PlaceHighlightsPage() {
     const { placeId } = useParams()
     const { hasRole } = useAuth()

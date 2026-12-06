@@ -21,6 +21,8 @@ import { getPlaceCategory } from "../utils/placeUtils.ts"
 import { formatDateRange } from "../utils/timeUtils.ts"
 import { getTripFullName } from "../utils/tripUtils.ts"
 
+export { loader } from "../loaders/tripHighlightsLoader.ts"
+
 export default function TripHighlightsPage() {
     const { tripId } = useParams()
     const { hasRole } = useAuth()

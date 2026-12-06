@@ -14,6 +14,8 @@ import {
     UserRole
 } from "../types/CoreSwaggerTypes.ts"
 
+export { loader } from "../loaders/categoryHighlightsLoader.ts"
+
 export default function CategoryHighlightsPage() {
     const { categoryId } = useParams()
     const { hasRole } = useAuth()
