@@ -69,6 +69,10 @@ spec:
           env:
             - name: PORT
               value: "{{ .Values.portal.service.port }}"
+            - name: APP_NAME
+              value: "{{ .Release.Name }}"
+            - name: PORTAL_VERSION
+              value: "{{ .Values.portal.tag }}"
             - name: REDIS_HOST
               value: "{{ .Values.portal.redis.hostname }}"
             - name: REDIS_PORT
