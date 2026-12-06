@@ -1,11 +1,10 @@
-FROM node:20-alpine AS build-stage
+FROM node:26-alpine AS build-stage
 WORKDIR /app
 COPY Portal/package*.json ./
 RUN npm install --legacy-peer-deps
 COPY Portal/ ./
 RUN npm run build
-
-FROM node:20-alpine AS runtime-stage
+FROM node:26-alpine AS runtime-stage
 WORKDIR /app
 COPY Portal/package*.json ./
 RUN npm install --omit=dev --legacy-peer-deps
