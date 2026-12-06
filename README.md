@@ -84,7 +84,7 @@ Data integrity is critical. A scheduled **cronjob** runs periodically to handle 
 3.  The resulting backups are automatically uploaded to a secure **Google Drive** folder.
 
 ### 📊 Monitoring & Observability
-* **Grafana:** Centralized dashboard for tracking system logs and health.
+* **Grafana:** Centralized dashboard for tracking system logs and health, with request tracing across all services through a shared transaction identifier per a user request.
 * **OpenLineage:** To ensure data integrity across this distributed ecosystem, the system implements **OpenLineage**. A dedicated producer captures lineage events (metadata about data transformations and movements) and sends them to a central server. This allows for:
     * **Visualizing Data Flow:** Tracking how a Google Calendar event transforms into a rich AI-narrative.
     * **Impact Analysis:** Understanding how a schema change in one service affects downstream search indexes or mapping data.

@@ -1,6 +1,8 @@
 import fs from "node:fs"
 import path from "node:path"
 
+import { logger } from "./logger.js"
+
 export const loadClientEnv = () => {
     try {
         const envPath = path.join(process.cwd(), "build/client/env.js")
@@ -12,14 +14,14 @@ export const loadClientEnv = () => {
                 for (const [key, value] of Object.entries(envObj)) {
                     process.env[key] = value
                 }
-                console.log("Successfully loaded env.js into process.env.")
+                logger.info("Successfully loaded env.js into process.env.")
             }
             else {
-                console.warn("Found env.js, but could not find the envValues object in it. Client environment was not loaded.")
+                logger.warn("Found env.js, but could not find the envValues object in it. Client environment was not loaded.")
             }
         }
     }
     catch (error) {
-        console.error("Failed to load env.js into process.env.", error)
+        logger.error("Failed to load env.js into process.env.", error)
     }
 }

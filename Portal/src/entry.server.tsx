@@ -7,6 +7,8 @@ import { renderToPipeableStream } from "react-dom/server"
 import type { AppLoadContext, EntryContext } from "react-router"
 import { ServerRouter } from "react-router"
 
+import { logger } from "../server/logger.js"
+
 export default function handleRequest(
   request: Request,
   responseStatusCode: number,
@@ -50,13 +52,13 @@ export default function handleRequest(
           )
         },
         onShellError(error: unknown) {
-          console.error("An SSR shell error occurred.", error)
+          logger.error("An SSR shell error occurred.", error)
           reject(error)
         },
         onError(error: unknown) {
           responseStatusCode = 500
           if (shellRendered) {
-            console.error(error)
+            logger.error("An SSR render error occurred.", error)
           }
         },
       },

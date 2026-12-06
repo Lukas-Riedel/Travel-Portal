@@ -5,6 +5,7 @@ import {
     isAccessTokenExpired,
     refreshSession,
 } from "./session.js"
+import { logger } from "./logger.js"
 
 export const sessionAuthMiddleware = async (req, res, next) => {
     try {
@@ -30,7 +31,7 @@ export const sessionAuthMiddleware = async (req, res, next) => {
         next()
     }
     catch (error) {
-        console.error("Failed to initialize session.", error)
+        logger.error("Failed to initialize session.", error)
         req.authSession = null
         next()
     }

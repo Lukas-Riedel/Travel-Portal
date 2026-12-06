@@ -1,5 +1,7 @@
 import axios from "axios"
 
+import { getRequestContext } from "./requestContext.js"
+
 export const getIamResponseWithCredentials = async (username, password) =>
     iamClient.post("token", {
         username,
@@ -31,6 +33,15 @@ const iamClient = axios.create({
     baseURL: getBaseUrl(),
     headers: {
         "Content-Type": "application/json",
-        "Request-Origin": process.env.VITE_APP_NAME,
+        "Request-Origin": process.env.APP_NAME,
     },
+})
+
+iamClient.interceptors.request.use(config => {
+    const transactionId = getRequestContext()?.transactionId
+    if (transactionId) {
+        config.headers.set("Transaction-Id", transactionId)
+    }
+
+    return config
 })

@@ -8,6 +8,7 @@ import {
     getIamResponseWithRefresh,
     getUserRoles,
 } from "./iamClient.js"
+import { logger } from "./logger.js"
 import { redisClient } from "./redis.js"
 
 const SESSION_CACHE_KEY_PREFIX = "Session:"
@@ -91,7 +92,7 @@ export const refreshSession = async (sessionId, session) => {
         return refreshedSession
     }
     catch (error) {
-        console.error("Failed to refresh session for ID:", sessionId, error)
+        logger.error("Failed to refresh session.", error)
         return null
     }
 }

@@ -3,6 +3,7 @@ import express from "express"
 
 import { parseCookies, SESSION_COOKIE_NAME, setSessionCookie } from "./cookieUtils.js"
 import { getIamResponseWithCredentials } from "./iamClient.js"
+import { logger } from "./logger.js"
 import {
     createSessionData,
     deleteSession,
@@ -33,7 +34,7 @@ authRouter.post("/login", async (req, res) => {
         })
     }
     catch (error) {
-        console.error("An error occurred when trying to log in.", error)
+        logger.error("An error occurred when trying to log in.", error)
         res.status(401).json({
             error: "Unable to log in with the provided credentials.",
             details: error?.response?.data || error?.message || undefined,

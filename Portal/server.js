@@ -1,12 +1,16 @@
+import { randomUUID } from "node:crypto"
 import { readFile } from "node:fs/promises"
 
 import { createRequestHandler } from "@react-router/express"
 import express from "express"
+import pinoHttp from "pino-http"
 
 import { sessionAuthMiddleware } from "./server/authMiddleware.js"
 import { authRouter } from "./server/authRoutes.js"
 import { loadClientEnv } from "./server/env.js"
+import { logger, pinoLogger } from "./server/logger.js"
 import { managementRouter } from "./server/managementRoutes.js"
+import { runWithRequestContext } from "./server/requestContext.js"
 
 const SERVICE_WORKER_ENV_KEYS = [
     "VITE_PORTAL_BASE_URL",
@@ -22,6 +26,47 @@ const SERVICE_WORKER_ENV_KEYS = [
 loadClientEnv()
 
 const app = express()
+
+const isValidTransactionId = transactionId => typeof transactionId === "string" && transactionId.length > 0
+const isHealthCheckRequest = req => ["/management/liveness", "/management/readiness"].includes(req.path)
+
+app.use(pinoHttp({
+    logger: pinoLogger,
+    autoLogging: false,
+    genReqId: req => {
+        const transactionId = req.get("Transaction-Id")
+        return isValidTransactionId(transactionId) ? transactionId : randomUUID()
+    },
+    customProps: req => ({
+        transaction_id: req.id,
+        request_origin: req.get("Request-Origin") || process.env.APP_NAME,
+    }),
+}))
+
+app.use((req, res, next) => {
+    const start = process.hrtime.bigint()
+    const isHealthCheck = isHealthCheckRequest(req)
+    const requestContext = {
+        transactionId: req.id,
+        requestOrigin: req.get("Request-Origin") || process.env.APP_NAME,
+    }
+
+    res.setHeader("Transaction-Id", requestContext.transactionId)
+    runWithRequestContext(requestContext, () => {
+        if (!isHealthCheck) {
+            logger.debug(`Received the '${req.method} ${req.originalUrl}' request...`)
+        }
+
+        res.on("finish", () => {
+            if (!isHealthCheck) {
+                const durationMilliseconds = Number(process.hrtime.bigint() - start) / 1000000
+                logger.info(`The '${req.method} ${req.originalUrl}' request was processed in ${Math.round(durationMilliseconds)} milliseconds.`)
+            }
+        })
+
+        next()
+    })
+})
 
 app.use(express.json())
 
@@ -57,5 +102,5 @@ app.all(
 )
 
 app.listen(process.env.PORT, () => {
-    console.log(`Node.js SSR server listening on port ${process.env.PORT}...`)
+    logger.info(`Node.js SSR server listening on port ${process.env.PORT}...`)
 })

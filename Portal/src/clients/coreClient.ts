@@ -3,6 +3,7 @@ import axios from "axios"
 import type { GeoJSON } from "geojson"
 
 import { getAuthAccessToken } from "../holders/AuthStateHolder.ts"
+import { getTransactionId } from "../holders/TransactionIdHolder.ts"
 import type { AppConfiguration } from "../types/CoreSwaggerTypes.ts"
 import type {
     Address,
@@ -978,6 +979,11 @@ coreClient.interceptors.request.use(config => {
     const accessToken = getAuthAccessToken()
     if (accessToken) {
         config.headers.set("Authorization", `Bearer ${accessToken}`)
+    }
+
+    const transactionId = IS_SERVER ? getTransactionId() : undefined
+    if (transactionId) {
+        config.headers.set("Transaction-Id", transactionId)
     }
 
     return config
