@@ -15,6 +15,8 @@ import { useYears } from "../hooks/useYears.ts"
 import { PlaceSortingStrategy, StatisticsName, TripIncludedEntity, UserRole, YearIncludedEntity } from "../types/CoreSwaggerTypes.ts"
 import { StatisticsMenuTabName } from "../types/StatisticsMenuTabName.ts"
 
+export { loader } from "../loaders/statisticsLoader.ts"
+
 const TAB_URL_QUERY_PARAM_NAME = "tab"
 
 const STATISTICS_TABS: Record<StatisticsName, StatisticsMenuTabName> = {
