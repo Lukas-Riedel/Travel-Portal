@@ -55,6 +55,8 @@ import { useDataConsistencyIssues } from "../hooks/useDataConsistencyIssues.ts"
 import { useDevices } from "../hooks/useDevices.ts"
 import { useDocuments } from "../hooks/useDocuments.ts"
 import { useEvents } from "../hooks/useEvents.ts"
+import { useLastSeenBridgeXDevice } from "../hooks/useLastSeenBridgeXDevice.ts"
+import { useOnlineAgents } from "../hooks/useOnlineAgents.ts"
 import { usePredefinedUserInput } from "../hooks/usePredefinedUserInput.ts"
 import { useQueryParamState } from "../hooks/useQueryParamState.ts"
 import { useRegions } from "../hooks/useRegions.ts"
@@ -98,12 +100,15 @@ export default function AdminPage() {
     const { trips, createTripTask, removeTripTask, updateTripTaskTitle, updateTripTaskPriority } = useRegularTrips({ include: [TripIncludedEntity.WatchedFlights, TripIncludedEntity.Tasks] })
     const { trip: upcomingOrCurrentTrip, createTripNote, removeTripNote, createTripExpense, updateTripNoteContent,
         updateTripExpenseDescription, updateTripExpenseValue, removeTripExpense } = useUpcomingOrCurrentTrip()
+    const { places: tripPlaces } = useRegularPlaces({ tripId: upcomingOrCurrentTrip?.id, include: [PlaceIncludedEntity.Categories, PlaceIncludedEntity.Dates, PlaceIncludedEntity.Notes] })
+    const lastSeenBridgeXDevice = useLastSeenBridgeXDevice()
+    const onlineAgents = useOnlineAgents()
     const { places: permanentPlaces, createPermanentPlace, removePermanentPlace } = useRegularPlaces({ include: [PlaceIncludedEntity.Categories], minStart: 0, maxEnd: 0 })
     const { subscriptions, createSubscription, removeSubscription } = useSubscriptions()
     const { documents, createDocument, removeDocument } = useDocuments()
     const { vouchers, createVoucher, updateVoucherValue, removeVoucher } = useVouchers()
     const categories = useCategories()
-    const { createGeographicalRegion, createCompositeRegion } = useRegions()
+    const { regions, createGeographicalRegion, createCompositeRegion, createOrUpdateGeographicalRegion, createOrUpdateCompositeRegion } = useRegions({ name: selectedKey ?? undefined })
     const countryCategories = useCategories({ categories: [CategoryCategory.Country] })
     const dataConsistencyIssues = useDataConsistencyIssues()
 
@@ -296,6 +301,9 @@ export default function AdminPage() {
                 <>
                     <TripSummary
                         trip={upcomingOrCurrentTrip}
+                        places={tripPlaces}
+                        onlineAgents={onlineAgents}
+                        lastSeenBridgeXDevice={lastSeenBridgeXDevice}
                         displayWarnings={hasRole(UserRole.PortalWarningRead)}
                         displayDeviceData={hasRole(UserRole.PortalFutureRead)}
                         onNoteAdded={hasRole(UserRole.TripNoteEdit) ? createTripNote : undefined}
@@ -427,8 +435,11 @@ export default function AdminPage() {
                 <>
                     <RegionEditor
                         categories={categoriesWithRegions}
+                        regions={regions}
                         selectedKey={selectedKey ?? undefined}
-                        onKeySelected={setSelectedKey} />
+                        onKeySelected={setSelectedKey}
+                        onGeographicalRegionUpdated={createOrUpdateGeographicalRegion}
+                        onCompositeRegionUpdated={createOrUpdateCompositeRegion} />
                     <FloatingButton
                         icon={Plus}
                         onClick={handleRegionCreated} />

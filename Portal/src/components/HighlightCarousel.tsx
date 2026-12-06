@@ -10,10 +10,10 @@ import { v4 as uuidv4 } from "uuid"
 
 import { listPlaceAlbumPhotos, listRegularPlaces } from "../clients/coreClient.ts"
 import Slider from "../components/Slider.tsx"
-import { useOnlineAgents } from "../hooks/useOnlineAgents.ts"
 import { usePredefinedUserInput } from "../hooks/usePredefinedUserInput.ts"
 import { type Highlight, type HighlightTier, type Photo, type Place, PlaceIncludedEntity } from "../types/CoreSwaggerTypes.ts"
 import type { Highlightable } from "../types/Highlightable.ts"
+import type { UseDevicesResults } from "../types/UseDevicesResult.ts"
 import { getOnlyElement } from "../utils/collectionUtils.ts"
 
 const DEFAULT_ROTATION = 0
@@ -40,6 +40,7 @@ const SLIDESHOW_INTERVAL_MS = 7000
 interface HighlightCarouselProps {
     highlights: Highlight[] | null
     place?: Place
+    onlineAgents: UseDevicesResults
     onPhotoReplaced?: (agentId: string, placeId: string, albumId: string, placeName: string, photoId: string, path: string, sendNotification: boolean) => Promise<void>
     onPhotoFlagged?: (agentId: string, albumName: string, photo: Photo, sendNotification: boolean) => Promise<void>
     onPhotoCorrected?: (placeId: string, albumId: string, fileName: string, base64Data: string, photoId: string) => Promise<Photo>
@@ -50,10 +51,9 @@ interface HighlightCarouselProps {
     onHighlightCreated?: (photoId: string, tier?: HighlightTier) => Promise<Highlight>
 }
 
-export default function HighlightCarousel({ highlights, place, onPhotoReplaced, onPhotoFlagged, onPhotoCorrected, onHighlightRemoved, onMainHighlightUpdated, onHighlightTierUpdated, shouldAskForTier, onHighlightCreated }: HighlightCarouselProps) {
+export default function HighlightCarousel({ highlights, place, onlineAgents, onPhotoReplaced, onPhotoFlagged, onPhotoCorrected, onHighlightRemoved, onMainHighlightUpdated, onHighlightTierUpdated, shouldAskForTier, onHighlightCreated }: HighlightCarouselProps) {
     const { t } = useTranslation()
 
-    const onlineAgents = useOnlineAgents()
     const { showCreateHighlightToast, showCreateHighlightWithTierToast, showUpdateHighlightToast, showRemoveHighlightToast, showUpdateMainHighlightToast, showReplacePhotoToast, showFlagPhotoToast, showUpdateHighlightTierToast } = usePredefinedUserInput()
 
     const slideshowAutostartEnabled = !(onPhotoReplaced || onPhotoFlagged || onPhotoCorrected || onHighlightRemoved || onMainHighlightUpdated || onHighlightTierUpdated)

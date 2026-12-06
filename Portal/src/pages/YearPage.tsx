@@ -15,6 +15,7 @@ import { useAuth } from "../contexts/AuthContext"
 import { useConfiguration } from "../contexts/ConfigContext"
 import { useCountryCategoriesMap } from "../hooks/useCountryCategoriesMap.ts"
 import { useEvents } from "../hooks/useEvents"
+import { useOnlineAgents } from "../hooks/useOnlineAgents.ts"
 import { usePublicHolidays } from "../hooks/usePublicHolidays"
 import { useRegularTrips } from "../hooks/useRegularTrips"
 import { useTimeFilteredRegularPlaces } from "../hooks/useTimeFilteredRegularPlaces"
@@ -46,6 +47,7 @@ export default function YearPage() {
     const countryCategoriesMap = useCountryCategoriesMap()
     const futureTrips = yearTrips?.filter(trip => isFutureTrip(trip)) ?? null
     const { isFreeDay } = usePublicHolidays(futureTrips?.at(-1)?.year)
+    const onlineAgents = useOnlineAgents()
 
     const flights = (yearTrips ?? []).flatMap(trip => trip.flights ?? []).filter((f): f is NonNullable<typeof f> => f != null).filter(flight => flight.registration)
     const timezone = configuration?.homeLocation?.timezone
@@ -80,6 +82,7 @@ export default function YearPage() {
             <HighlightCarouselAndPlaceMapAndFlightMapToggleToggle
                 entity={year}
                 places={places}
+                onlineAgents={onlineAgents}
                 flights={flights}
                 placeMainCategorySelector={getPlaceCategory}
                 airportMainCategorySelector={getAirportCategory}
@@ -101,6 +104,7 @@ export default function YearPage() {
                     <DayCard
                         key={index}
                         day={day}
+                        onlineAgents={onlineAgents}
                         events={placesWithoutTrip ? getCalendarEvents(day, [], [], placesWithoutTrip, timezone) as Parameters<typeof DayCard>[0]["events"] : null}
                         fitness={year?.fitness ? year.fitness[getDayOfYear(day)] : undefined}
                         timezone={timezone}

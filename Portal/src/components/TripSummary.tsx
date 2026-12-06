@@ -7,12 +7,13 @@ import { TailSpin } from "react-loader-spinner"
 import { useConfiguration } from "../contexts/ConfigContext"
 import { useCachedCoordinates } from "../hooks/useCachedCoordinates.ts"
 import { useFormatters } from "../hooks/useFormatters.ts"
-import { useLastSeenBridgeXDevice } from "../hooks/useLastSeenBridgeXDevice"
-import { useRegularPlaces } from "../hooks/useRegularPlaces"
+import type { BridgeXDeviceData } from "../types/BridgeXDeviceData.ts"
 import type { Coordinates } from "../types/Coordinates.ts"
 import type { Trip } from "../types/CoreSwaggerTypes.ts"
 import { type Date as PlaceDate, type Flight, type Note, type Place } from "../types/CoreSwaggerTypes.ts"
-import { CategoryCategory, PlaceIncludedEntity } from "../types/CoreSwaggerTypes.ts"
+import { CategoryCategory } from "../types/CoreSwaggerTypes.ts"
+import type { SpecificDevice } from "../types/SpecificDevice.ts"
+import type { UseDevicesResults } from "../types/UseDevicesResult.ts"
 import { getHaversineDistance } from "../utils/geocodingUtils.ts"
 import { getMapLink } from "../utils/navigationUtils.ts"
 import { getPlaceCategory } from "../utils/placeUtils.ts"
@@ -46,6 +47,9 @@ const LOCATION_UNAVAILABLE_THRESHOLD_SECONDS = 1800
 
 interface TripSummaryProps {
     trip: Trip | null
+    places: Place[] | null
+    onlineAgents: UseDevicesResults
+    lastSeenBridgeXDevice?: SpecificDevice<BridgeXDeviceData>
     displayDeviceData?: boolean
     displayWarnings?: boolean
     onNoteAdded?: (content: string) => Promise<Note>
@@ -53,14 +57,11 @@ interface TripSummaryProps {
     onPhotosAdded?: (agentId: string, placeId: string, placeName: string, path: string, sendNotification: boolean, albumId?: string, timestamp?: number, mainPhotoPosition?: number) => Promise<void>
 }
 
-export default function TripSummary({ trip, displayDeviceData, displayWarnings, onNoteAdded, onNoteRemoved, onPhotosAdded }: TripSummaryProps) {
+export default function TripSummary({ trip, places, onlineAgents, lastSeenBridgeXDevice, displayDeviceData, displayWarnings, onNoteAdded, onNoteRemoved, onPhotosAdded }: TripSummaryProps) {
     const { configuration } = useConfiguration()
     const { t } = useTranslation()
     const { formatRefreshedBefore } = useFormatters()
     const getCachedCoordinates = useCachedCoordinates()
-
-    const { places } = useRegularPlaces({ tripId: trip?.id, include: [PlaceIncludedEntity.Categories, PlaceIncludedEntity.Dates, PlaceIncludedEntity.Notes] })
-    const lastSeenBridgeXDevice = useLastSeenBridgeXDevice()
 
     const currentSunAltitude = lastSeenBridgeXDevice?.data?.latitude && lastSeenBridgeXDevice?.data?.longitude ? Math.round(getSunAltitude(getCurrentTimestamp(), lastSeenBridgeXDevice.data as Coordinates)) : undefined
     const SunAltitudeIcon = currentSunAltitude && currentSunAltitude > SUNSET_OR_SUNRISE_SUN_ALTITUDE_THRESHOLD ? Sun : currentSunAltitude && currentSunAltitude < (-1) * SUNSET_OR_SUNRISE_SUN_ALTITUDE_THRESHOLD ? Moon : SunMoon
@@ -273,6 +274,7 @@ export default function TripSummary({ trip, displayDeviceData, displayWarnings, 
                 <DayCard
                     key={index}
                     day={day}
+                    onlineAgents={onlineAgents}
                     events={(places && getCalendarEvents(day, trip?.flights, trip?.watchedFlights, places, timezone) as (Flight | (Place & PlaceDate))[]) ?? null}
                     stay={trip ? getTripStay(trip, day, configuration?.homeLocation?.timezone) : undefined}
                     carRentals={trip ? getTripCarRentals(trip, day, configuration?.homeLocation?.timezone) : undefined}

@@ -17,6 +17,7 @@ import { useAuth } from "../contexts/AuthContext.jsx"
 import { useEvents } from "../hooks/useEvents.js"
 import { useFormatters } from "../hooks/useFormatters.ts"
 import { useLabels } from "../hooks/useLabels.ts"
+import { useOnlineAgents } from "../hooks/useOnlineAgents.ts"
 import { usePlace } from "../hooks/usePlace.js"
 import { UserRole } from "../types/CoreSwaggerTypes.ts"
 import { InternalCategoryCategory } from "../types/InternalCategoryCategory.ts"
@@ -39,6 +40,7 @@ export default function PlacePage() {
         refreshPlaceExcerpt, updatePlaceLocation, refreshPlaceAlbum, updatePlaceHighlightTier,
         createPlaceNote, removePlaceNote, refreshPlaceHighlights, removePlace } = usePlace(placeId, NEARBY_PLACES_COUNT)
     const allKnownLabels = useLabels()
+    const onlineAgents = useOnlineAgents()
 
     const doRemovePlace = () => removeCandidatePlace(placeId!).catch(() => removePlace())
 
@@ -70,6 +72,7 @@ export default function PlacePage() {
                 onRemoved={hasRole(UserRole.PlaceEdit) ? doRemovePlace : undefined} />
             <HighlightCarousel
                 place={place ?? undefined}
+                onlineAgents={onlineAgents}
                 highlights={place ? (place.highlights ?? []).filter(highlight => (highlight.photo.timestamp ?? 0) < getCurrentOrMaximumAllowedTimestamp()) : null}
                 onPhotoReplaced={hasRole(UserRole.PlaceAlbumEdit) ? publishPhotoReplacingTriggeredEvent : undefined}
                 onPhotoFlagged={hasRole(UserRole.PlaceAlbumEdit) ? publishPhotoFlaggedEvent : undefined}
@@ -85,6 +88,7 @@ export default function PlacePage() {
                 onLabelRemoved={hasRole(UserRole.PlaceLabelEdit) ? removePlaceLabel : undefined} />
             <PlaceContent
                 place={place}
+                onlineAgents={onlineAgents}
                 onPhotosAdded={hasRole(UserRole.PlaceAlbumEdit) ? publishPhotosUploadingTriggeredEvent : undefined}
                 onExcerptChanged={hasRole(UserRole.PlaceEdit) ? updatePlaceExcerpt : undefined}
                 onExcerptRefreshed={hasRole(UserRole.PlaceEdit) ? refreshPlaceExcerpt : undefined}

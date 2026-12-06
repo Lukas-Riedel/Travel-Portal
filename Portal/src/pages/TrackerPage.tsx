@@ -25,6 +25,7 @@ export default function TrackerPage() {
             <TimeOffBalanceSummary timeTrackingEvents={timeTrackingEvents} />
             <TrackerCalendar
                 trips={trips}
+                isFreeDay={isFreeDay}
                 timeTrackingEvents={timeTrackingEvents}
                 onEventCreated={hasRole(UserRole.TrackerEdit) ? createTimeTrackingEvent : undefined}
                 onEventRemoved={hasRole(UserRole.TrackerEdit) ? removeTimeTrackingEvent : undefined} />

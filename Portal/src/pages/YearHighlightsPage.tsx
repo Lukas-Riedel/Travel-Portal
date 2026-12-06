@@ -5,6 +5,7 @@ import { listPlaceAlbumPhotos } from "../clients/coreClient"
 import HighlightCandidateTileGrid from "../components/HighlightCandidateTileGrid"
 import HighlightCarousel from "../components/HighlightCarousel.tsx"
 import { useAuth } from "../contexts/AuthContext.tsx"
+import { useOnlineAgents } from "../hooks/useOnlineAgents.ts"
 import { useRegularPlaces } from "../hooks/useRegularPlaces"
 import { useRegularTrips } from "../hooks/useRegularTrips"
 import { useYear } from "../hooks/useYear"
@@ -27,6 +28,7 @@ export default function YearHighlightsPage() {
     const { year, createYearHighlight } = useYear(Number(yearParameter))
     const { trips } = useRegularTrips({ year: Number(yearParameter), include: [TripIncludedEntity.Highlights] })
     const { places } = useRegularPlaces({ year: Number(yearParameter), include: [PlaceIncludedEntity.Dates], sort: PlaceSortingStrategy.ValueOldest })
+    const onlineAgents = useOnlineAgents()
 
     const [currentPhotos, setCurrentPhotos] = useState<Photo[] | null>(null)
 
@@ -75,6 +77,7 @@ export default function YearHighlightsPage() {
         <>
             {currentPhotos && (
                 <HighlightCarousel
+                    onlineAgents={onlineAgents}
                     highlights={currentPhotos?.map(currentHighlightCandidate => ({ id: currentHighlightCandidate.id, photo: currentHighlightCandidate, url: { full: currentHighlightCandidate.url, thumbnail: currentHighlightCandidate.url }, tier: HighlightTier.S }))}
                     shouldAskForTier={shouldAskForTier}
                     onHighlightCreated={hasRole(UserRole.YearHighlightEdit) ? handleHighlightCreated : undefined}

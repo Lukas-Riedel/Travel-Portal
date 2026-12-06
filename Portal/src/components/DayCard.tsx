@@ -23,7 +23,6 @@ import ReactMarkdown from "react-markdown"
 
 import { useFormatters } from "../hooks/useFormatters.ts"
 import { useLocale } from "../hooks/useLocale.ts"
-import { useOnlineAgents } from "../hooks/useOnlineAgents.ts"
 import { usePredefinedUserInput } from "../hooks/usePredefinedUserInput.ts"
 import type { Coordinates } from "../types/Coordinates.ts"
 import {
@@ -38,6 +37,7 @@ import {
     type Stay,
     type TripIdentifier
 } from "../types/CoreSwaggerTypes.ts"
+import type { UseDevicesResults } from "../types/UseDevicesResult.ts"
 import { getEntityPrettyName } from "../utils/formattingUtils.ts"
 import { getFlightLink, getMapLink, getSatelliteLink } from "../utils/navigationUtils.ts"
 import { getSunAltitude, getSunrise, getSunset } from "../utils/sunUtils.ts"
@@ -60,6 +60,7 @@ const isPlace = (event: DayEvent): event is Place & PlaceDate => "name" in event
 interface DayCardProps {
     day: globalThis.Date | null
     events: DayEvent[] | null
+    onlineAgents: UseDevicesResults
     stay?: Stay
     carRentals?: CarRental[]
     fitness?: Fitness
@@ -72,10 +73,9 @@ interface DayCardProps {
     onNoteAdded?: (content: string) => Promise<Note>
 }
 
-export default function DayCard({ day, events, stay, carRentals, fitness, publicHoliday, timezone, displayWarnings, noteSelector, onPhotosAdded, onNoteRemoved, onNoteAdded }: DayCardProps) {
+export default function DayCard({ day, events, onlineAgents, stay, carRentals, fitness, publicHoliday, timezone, displayWarnings, noteSelector, onPhotosAdded, onNoteRemoved, onNoteAdded }: DayCardProps) {
     const { t } = useTranslation()
     const locale = useLocale()
-    const onlineAgents = useOnlineAgents()
     const { formatDuration, formatSteps, formatKilometers } = useFormatters()
     const { showCreateNoteToast, showRemoveNoteToast, showUploadPhotosToast, showCopyDayItineraryToast } = usePredefinedUserInput()
 

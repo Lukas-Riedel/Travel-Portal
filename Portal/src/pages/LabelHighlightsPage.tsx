@@ -5,6 +5,7 @@ import HighlightCandidateTileGrid from "../components/HighlightCandidateTileGrid
 import HighlightCarousel from "../components/HighlightCarousel.tsx"
 import { useAuth } from "../contexts/AuthContext.tsx"
 import { useLabel } from "../hooks/useLabel.ts"
+import { useOnlineAgents } from "../hooks/useOnlineAgents.ts"
 import { useRegularPlaces } from "../hooks/useRegularPlaces.ts"
 import {
     HighlightTier,
@@ -22,6 +23,7 @@ export default function LabelHighlightsPage() {
 
     const { label, createLabelHighlight } = useLabel(labelId)
     const { places } = useRegularPlaces({ labelId, include: [PlaceIncludedEntity.Highlights], sort: PlaceSortingStrategy.ValueScore })
+    const onlineAgents = useOnlineAgents()
 
     const [currentPhotos, setCurrentPhotos] = useState<Photo[] | null>(null)
 
@@ -48,6 +50,7 @@ export default function LabelHighlightsPage() {
         <>
             {currentPhotos && (
                 <HighlightCarousel
+                    onlineAgents={onlineAgents}
                     highlights={currentPhotos?.map(currentHighlightCandidate => ({ id: currentHighlightCandidate.id, photo: currentHighlightCandidate, url: { full: currentHighlightCandidate.url, thumbnail: currentHighlightCandidate.url }, tier: HighlightTier.S }))}
                     onHighlightCreated={hasRole(UserRole.LabelHighlightEdit) ? handleHighlightCreated : undefined}
                     onHighlightRemoved={hasRole(UserRole.LabelHighlightEdit) ? handleHighlightRemoved : undefined} />

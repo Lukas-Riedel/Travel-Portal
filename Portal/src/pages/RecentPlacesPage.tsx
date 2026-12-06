@@ -10,6 +10,8 @@ import { useAuth } from "../contexts/AuthContext.jsx"
 import { useConfiguration } from "../contexts/ConfigContext.tsx"
 import { useCountryCategoriesMap } from "../hooks/useCountryCategoriesMap.ts"
 import { useEvents } from "../hooks/useEvents.ts"
+import { useLastSeenBridgeXDevice } from "../hooks/useLastSeenBridgeXDevice.ts"
+import { useOnlineAgents } from "../hooks/useOnlineAgents.ts"
 import { useRegularPlaces } from "../hooks/useRegularPlaces.ts"
 import { useTimeFilteredRegularPlaces } from "../hooks/useTimeFilteredRegularPlaces.ts"
 import { useUpcomingOrCurrentTrip } from "../hooks/useUpcomingOrCurrentTrip.js"
@@ -36,6 +38,9 @@ export default function RecentPlacesPage() {
     const { places: allPlaces } = useTimeFilteredRegularPlaces({ sort: PlaceSortingStrategy.ValueScore })
     const countryCategoriesMap = useCountryCategoriesMap()
     const { trip: upcomingOrCurrentTrip, createTripNote, removeTripNote } = useUpcomingOrCurrentTrip()
+    const { places: tripPlaces } = useRegularPlaces({ tripId: upcomingOrCurrentTrip?.id, include: [PlaceIncludedEntity.Categories, PlaceIncludedEntity.Dates, PlaceIncludedEntity.Notes] })
+    const lastSeenBridgeXDevice = useLastSeenBridgeXDevice()
+    const onlineAgents = useOnlineAgents()
 
     const displayedPlaces = useMemo(() => {
         if (!places?.length) {
@@ -90,6 +95,9 @@ export default function RecentPlacesPage() {
             {(hasRole(UserRole.PortalFutureRead) || (upcomingOrCurrentTrip && isCurrentTrip(upcomingOrCurrentTrip, configuration?.homeLocation?.timezone))) && (upcomingOrCurrentTrip?.end ?? 0) < getMaximumAllowedTimetamp() && (
                 <TripSummary
                     trip={upcomingOrCurrentTrip}
+                    places={tripPlaces}
+                    onlineAgents={onlineAgents}
+                    lastSeenBridgeXDevice={lastSeenBridgeXDevice}
                     displayDeviceData={hasRole(UserRole.PortalFutureRead)}
                     onNoteAdded={hasRole(UserRole.TripNoteEdit) ? createTripNote : undefined}
                     onNoteRemoved={hasRole(UserRole.TripNoteEdit) ? removeTripNote : undefined}

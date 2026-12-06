@@ -11,6 +11,7 @@ import StatisticsPanel from "../components/StatisticsPanel.tsx"
 import { useAuth } from "../contexts/AuthContext.tsx"
 import { useCategory } from "../hooks/useCategory.ts"
 import { useEvents } from "../hooks/useEvents.ts"
+import { useOnlineAgents } from "../hooks/useOnlineAgents.ts"
 import { usePredefinedUserInput } from "../hooks/usePredefinedUserInput.ts"
 import { useTimeFilteredRegularPlaces } from "../hooks/useTimeFilteredRegularPlaces.ts"
 import { AppLinkTarget } from "../types/AppLinkTarget.ts"
@@ -31,6 +32,7 @@ export default function CategoryPage() {
     const { category, updateCategoryName, updateCategoryCategory, updateCategoryMetadata, removeCategory, refreshCategoryHighlights,
         removeCategoryHighlight, updateCategoryMainHighlight, updateCategoryHighlightTier } = useCategory(categoryId)
     const { places } = useTimeFilteredRegularPlaces({ categoryId, include: [PlaceIncludedEntity.Categories], sort: PlaceSortingStrategy.ValueScore })
+    const onlineAgents = useOnlineAgents()
 
     const countryCategoriesMap = new Map(places?.map(place => doGetPlaceCategory(place, CategoryCategory.Country))
         ?.filter((c): c is NonNullable<typeof c> => c != null)?.map(category => [category.name, category]))
@@ -81,6 +83,7 @@ export default function CategoryPage() {
             <HighlightCarouselAndPlaceMapAndFlightMapToggleToggle
                 entity={category}
                 places={places}
+                onlineAgents={onlineAgents}
                 placeMainCategorySelector={getPlaceCategory}
                 onPhotoReplaced={hasRole(UserRole.PlaceAlbumEdit) ? publishPhotoReplacingTriggeredEvent : undefined}
                 onPhotoFlagged={hasRole(UserRole.PlaceAlbumEdit) ? publishPhotoFlaggedEvent : undefined}

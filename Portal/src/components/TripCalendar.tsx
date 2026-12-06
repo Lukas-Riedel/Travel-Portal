@@ -8,6 +8,7 @@ import { useConfiguration } from "../contexts/ConfigContext"
 import { usePredefinedUserInput } from "../hooks/usePredefinedUserInput.ts"
 import type { Place, Trip } from "../types/CoreSwaggerTypes.ts"
 import type { Date as PlaceDate, Flight, Note } from "../types/CoreSwaggerTypes.ts"
+import type { UseDevicesResults } from "../types/UseDevicesResult.ts"
 import { getGoogleCalendarLink } from "../utils/navigationUtils.ts"
 import { formatTimestamp, getTripDays, ONE_DAY_SECONDS } from "../utils/timeUtils.ts"
 import { getCalendarEvents, getTripCarRentals, getTripPublicHoliday, getTripStay } from "../utils/tripUtils.ts"
@@ -17,6 +18,7 @@ import DayCard from "./DayCard.tsx"
 interface TripCalendarProps {
     trip: Trip | null
     places: Place[] | null
+    onlineAgents: UseDevicesResults
     tripCandidates?: Trip[] | null
     displayWarnings?: boolean
     onTripMoved?: (start: number) => Promise<Trip>
@@ -26,7 +28,7 @@ interface TripCalendarProps {
     onNoteRemoved?: (noteId: string) => Promise<void>
 }
 
-export default function TripCalendar({ trip, places, tripCandidates, displayWarnings, onTripMoved, onTripLoaded, onPhotosAdded, onNoteAdded, onNoteRemoved }: TripCalendarProps) {
+export default function TripCalendar({ trip, places, onlineAgents, tripCandidates, displayWarnings, onTripMoved, onTripLoaded, onPhotosAdded, onNoteAdded, onNoteRemoved }: TripCalendarProps) {
     const { t } = useTranslation()
     const { configuration } = useConfiguration()
     const { showMoveTripToast, showLoadTripToast, showCopyTripItineraryToast } = usePredefinedUserInput()
@@ -72,6 +74,7 @@ export default function TripCalendar({ trip, places, tripCandidates, displayWarn
                     <DayCard
                         key={day.getTime()}
                         day={day}
+                        onlineAgents={onlineAgents}
                         events={(places && getCalendarEvents(day, trip?.flights, trip?.watchedFlights, places, timezone) as (Flight | (Place & PlaceDate))[]) ?? null}
                         stay={trip ? getTripStay(trip, day, configuration?.homeLocation?.timezone) : undefined}
                         carRentals={trip ? getTripCarRentals(trip, day, configuration?.homeLocation?.timezone) : undefined}

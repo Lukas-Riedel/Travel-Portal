@@ -2,15 +2,16 @@ import { getTime, parseISO } from "date-fns"
 import { ImagePlus, LocationEdit, RefreshCcw, SquarePen } from "lucide-react"
 import { TailSpin } from "react-loader-spinner"
 
-import { useOnlineAgents } from "../hooks/useOnlineAgents.ts"
 import { usePredefinedUserInput } from "../hooks/usePredefinedUserInput.ts"
 import type { Place } from "../types/CoreSwaggerTypes.ts"
 import { InternalCategoryCategory } from "../types/InternalCategoryCategory.ts"
+import type { UseDevicesResults } from "../types/UseDevicesResult.ts"
 import { getPlaceCategory, getPlaceDate, isPlacePermanent } from "../utils/placeUtils.ts"
 import PlaceMap from "./PlaceMap.jsx"
 
 interface PlaceContentProps {
     place: Place | null
+    onlineAgents: UseDevicesResults
     onPhotosAdded?: (agentId: string, placeId: string, placeName: string, path: string, sendNotification: boolean, albumId?: string, timestamp?: number, mainPhotoPosition?: number) => Promise<void>
     onExcerptChanged?: (excerpt: string) => Promise<Place>
     onAddressChanged?: (address: string) => Promise<Place>
@@ -18,8 +19,7 @@ interface PlaceContentProps {
     onLocationChanged?: (latitude: number, longitude: number) => Promise<Place>
 }
 
-export default function PlaceContent({ place, onPhotosAdded, onExcerptChanged, onAddressChanged, onExcerptRefreshed, onLocationChanged }: PlaceContentProps) {
-    const onlineAgents = useOnlineAgents()
+export default function PlaceContent({ place, onlineAgents, onPhotosAdded, onExcerptChanged, onAddressChanged, onExcerptRefreshed, onLocationChanged }: PlaceContentProps) {
     const { showUploadPhotosToast, showRefreshPlaceExcerptToast, showUpdatePlaceLocationToast, showUpdatePlaceExcerptToast, showUpdatePlaceAddressToast } = usePredefinedUserInput()
 
     const handleExcerptChanged = () => {

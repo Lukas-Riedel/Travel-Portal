@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react"
 import type { Place } from "../types/CoreSwaggerTypes.ts"
 import type { Airport, Category, Flight, Highlight, HighlightTier, Photo } from "../types/CoreSwaggerTypes.ts"
 import type { Highlightable } from "../types/Highlightable.ts"
+import type { UseDevicesResults } from "../types/UseDevicesResult.ts"
 import { getCurrentOrMaximumAllowedTimestamp } from "../utils/timeUtils.ts"
 import HighlightCarousel from "./HighlightCarousel.tsx"
 import PlaceMapAndFlightMapToggle from "./PlaceMapAndFlightMapToggle.tsx"
@@ -11,6 +12,7 @@ import PlaceMapAndFlightMapToggle from "./PlaceMapAndFlightMapToggle.tsx"
 interface HighlightCarouselAndPlaceMapAndFlightMapToggleToggleProps {
     entity: Highlightable | null
     places: Place[] | null
+    onlineAgents: UseDevicesResults
     flights?: Flight[] | null
     placeMainCategorySelector?: (place: Place) => Category | null
     airportMainCategorySelector?: (airport: Airport) => Category | null
@@ -23,7 +25,7 @@ interface HighlightCarouselAndPlaceMapAndFlightMapToggleToggleProps {
     onRightClick?: (latitude: number, longitude: number) => Promise<void>
 }
 
-export default function HighlightCarouselAndPlaceMapAndFlightMapToggleToggle({ entity, places, flights, placeMainCategorySelector, airportMainCategorySelector, onPhotoReplaced, onPhotoFlagged, onPhotoCorrected, onHighlightRemoved, onMainHighlightUpdated, onHighlightTierUpdated, onRightClick }: HighlightCarouselAndPlaceMapAndFlightMapToggleToggleProps) {
+export default function HighlightCarouselAndPlaceMapAndFlightMapToggleToggle({ entity, places, onlineAgents, flights, placeMainCategorySelector, airportMainCategorySelector, onPhotoReplaced, onPhotoFlagged, onPhotoCorrected, onHighlightRemoved, onMainHighlightUpdated, onHighlightTierUpdated, onRightClick }: HighlightCarouselAndPlaceMapAndFlightMapToggleToggleProps) {
     const [showMap, setShowMap] = useState(false)
     const [height, setHeight] = useState(0)
     const carouselRef = useRef<HTMLDivElement | null>(null)
@@ -53,7 +55,6 @@ export default function HighlightCarouselAndPlaceMapAndFlightMapToggleToggle({ e
     }, [])
 
     const filteredHighlights = entity?.highlights?.filter(highlight => (highlight.photo.timestamp ?? 0) < getCurrentOrMaximumAllowedTimestamp()) ?? []
-
     if (entity && (!Array.isArray(entity.highlights) || filteredHighlights.length === 0)) {
         return (
             <div className="w-full [aspect-ratio:3/2] my-4">
@@ -74,6 +75,7 @@ export default function HighlightCarouselAndPlaceMapAndFlightMapToggleToggle({ e
                 style={showMap ? { position: "absolute", left: "-9999px", top: 0, width: "100%" } : { width: "100%" }}>
                 <HighlightCarousel
                     place={undefined}
+                    onlineAgents={onlineAgents}
                     highlights={entity && filteredHighlights}
                     onPhotoReplaced={onPhotoReplaced}
                     onPhotoFlagged={onPhotoFlagged}

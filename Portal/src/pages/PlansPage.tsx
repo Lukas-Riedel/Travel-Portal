@@ -18,6 +18,7 @@ import { useFormatters } from "../hooks/useFormatters.ts"
 import { usePredefinedUserInput } from "../hooks/usePredefinedUserInput.ts"
 import { useQueryParamState } from "../hooks/useQueryParamState.ts"
 import { useTimeFilteredRegularPlaces } from "../hooks/useTimeFilteredRegularPlaces"
+import { useTripsPlaces } from "../hooks/useTripsPlaces.ts"
 import type { Place } from "../types/CoreSwaggerTypes.ts"
 import { PlaceIncludedEntity, PlaceSortingStrategy, UserRole } from "../types/CoreSwaggerTypes.ts"
 import { PlansMenuTabName } from "../types/PlansMenuTabName.ts"
@@ -42,6 +43,7 @@ export default function PlansPage() {
     const { candidatePlaces, changeCurrentLocation, createCandidatePlace, removeCandidatePlace } = useCandidatePlaces({ include: [PlaceIncludedEntity.Categories] })
     const { places: visitedPlaces } = useTimeFilteredRegularPlaces({ include: [PlaceIncludedEntity.Categories], sort: PlaceSortingStrategy.Quality, maxEnd: getCurrentOrMaximumAllowedTimestamp() })
     const { trips, removeTrip } = useCandidateTrips()
+    const tripsPlaces = useTripsPlaces(trips)
     const countryCategoriesMap = useCountryCategoriesMap()
 
     const [maxDistance, setMaxDistance] = useState(DEFAULT_MAX_DISTANCE)
@@ -146,6 +148,7 @@ export default function PlansPage() {
                 <TripCardGrid
                     rowSize={3}
                     trips={trips}
+                    tripsPlaces={tripsPlaces}
                     onTripRemoved={hasRole(UserRole.TripEdit) ? removeTrip : undefined} />
             )}
             {hasRole(UserRole.PlaceEdit) && (

@@ -6,6 +6,7 @@ import { listPlaceAlbumPhotos } from "../clients/coreClient"
 import HighlightCandidateTileGrid from "../components/HighlightCandidateTileGrid"
 import HighlightCarousel from "../components/HighlightCarousel.tsx"
 import { useAuth } from "../contexts/AuthContext.tsx"
+import { useOnlineAgents } from "../hooks/useOnlineAgents.ts"
 import { usePlace } from "../hooks/usePlace"
 import { HighlightTier, type Photo, UserRole } from "../types/CoreSwaggerTypes.ts"
 import { InternalCategoryCategory } from "../types/InternalCategoryCategory.ts"
@@ -20,6 +21,7 @@ export default function PlaceHighlightsPage() {
     const { t } = useTranslation()
 
     const { place, createPlaceHighlight } = usePlace(placeId)
+    const onlineAgents = useOnlineAgents()
 
     const [currentPhotos, setCurrentPhotos] = useState<Photo[] | null>(null)
 
@@ -52,6 +54,7 @@ export default function PlaceHighlightsPage() {
         <>
             {currentPhotos && (
                 <HighlightCarousel
+                    onlineAgents={onlineAgents}
                     // TODO: Create a class with the method to obtain the full/thumbnail URL.
                     highlights={currentPhotos?.map(currentHighlightCandidate => ({ id: currentHighlightCandidate.id, photo: currentHighlightCandidate, url: { full: currentHighlightCandidate.url + "=w1200-h800", thumbnail: currentHighlightCandidate.url + "=w350-h233" }, tier: HighlightTier.S }))}
                     shouldAskForTier={shouldAskForTier}

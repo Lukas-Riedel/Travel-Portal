@@ -15,7 +15,9 @@ import { useCandidatePlaces } from "../hooks/useCandidatePlaces"
 import { useCandidateTrips } from "../hooks/useCandidateTrips"
 import { useCountryCategoriesMap } from "../hooks/useCountryCategoriesMap.ts"
 import { useEvents } from "../hooks/useEvents"
+import { useOnlineAgents } from "../hooks/useOnlineAgents.ts"
 import { useRegularPlaces } from "../hooks/useRegularPlaces"
+import { useRegularTrips } from "../hooks/useRegularTrips.ts"
 import { useSubscriptions } from "../hooks/useSubscriptions.ts"
 import { useTrip } from "../hooks/useTrip"
 import { useVouchers } from "../hooks/useVouchers.ts"
@@ -44,7 +46,9 @@ export default function TripPage() {
     const { trip, removeTrip, moveTrip, loadTrip, updateTripName, removeTripHighlight, updateTripMainHighlight,
         createTripExpense, updateTripExpenseDescription, updateTripExpenseValue, updateTripNoteContent,
         removeTripExpense, createTripNote, removeTripNote, updateTripHighlightTier, refreshTripHighlights } = useTrip(tripId)
+    const onlineAgents = useOnlineAgents()
     const { trips: candidateTrips } = useCandidateTrips()
+    const { trips: regularTrips } = useRegularTrips()
     const { places } = useRegularPlaces({ tripId, include: [PlaceIncludedEntity.Categories, PlaceIncludedEntity.Dates, PlaceIncludedEntity.Notes], sort: PlaceSortingStrategy.ValueScore })
     const { candidatePlaces } = useCandidatePlaces({ tripId, include: [PlaceIncludedEntity.Categories, PlaceIncludedEntity.Dates, PlaceIncludedEntity.Notes], sort: PlaceSortingStrategy.ValueScore })
     const countryCategoriesMap = useCountryCategoriesMap()
@@ -86,6 +90,7 @@ export default function TripPage() {
             <HighlightCarouselAndPlaceMapAndFlightMapToggleToggle
                 entity={trip}
                 places={tripPlacesWithoutLayover}
+                onlineAgents={onlineAgents}
                 flights={trip ? (trip.flights ?? []).filter(flight => flight.registration) : null}
                 placeMainCategorySelector={getPlaceCategory}
                 airportMainCategorySelector={getAirportCategory}
@@ -99,6 +104,7 @@ export default function TripPage() {
             <TripCalendar
                 trip={trip}
                 places={tripPlaces}
+                onlineAgents={onlineAgents}
                 tripCandidates={candidateTrips}
                 displayWarnings={hasRole(UserRole.PortalWarningRead)}
                 onPhotosAdded={hasRole(UserRole.PlaceAlbumEdit) && !(trip && isTripCandidate(trip)) ? publishPhotosUploadingTriggeredEvent : undefined}
@@ -136,6 +142,7 @@ export default function TripPage() {
             )}
             <TripNavigation
                 trip={trip}
+                trips={regularTrips}
                 canDisplayFutureTrips={hasRole(UserRole.PortalFutureRead)} />
         </>
     )

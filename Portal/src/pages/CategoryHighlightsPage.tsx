@@ -5,6 +5,7 @@ import HighlightCandidateTileGrid from "../components/HighlightCandidateTileGrid
 import HighlightCarousel from "../components/HighlightCarousel.tsx"
 import { useAuth } from "../contexts/AuthContext.tsx"
 import { useCategory } from "../hooks/useCategory.ts"
+import { useOnlineAgents } from "../hooks/useOnlineAgents.ts"
 import { useRegularPlaces } from "../hooks/useRegularPlaces.ts"
 import {
     HighlightTier,
@@ -22,6 +23,7 @@ export default function CategoryHighlightsPage() {
 
     const { category, createCategoryHighlight } = useCategory(categoryId)
     const { places } = useRegularPlaces({ categoryId, include: [PlaceIncludedEntity.Highlights], sort: PlaceSortingStrategy.ValueScore })
+    const onlineAgents = useOnlineAgents()
 
     const [currentPhotos, setCurrentPhotos] = useState<Photo[] | null>(null)
 
@@ -48,6 +50,7 @@ export default function CategoryHighlightsPage() {
         <>
             {currentPhotos && (
                 <HighlightCarousel
+                    onlineAgents={onlineAgents}
                     highlights={currentPhotos?.map(currentHighlightCandidate => ({ id: currentHighlightCandidate.id, photo: currentHighlightCandidate, url: { full: currentHighlightCandidate.url, thumbnail: currentHighlightCandidate.url }, tier: HighlightTier.S }))}
                     onHighlightCreated={hasRole(UserRole.CategoryHighlightEdit) ? handleHighlightCreated : undefined}
                     onHighlightRemoved={hasRole(UserRole.CategoryHighlightEdit) ? handleHighlightRemoved : undefined} />

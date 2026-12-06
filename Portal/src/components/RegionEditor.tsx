@@ -1,18 +1,21 @@
 import { useEffect, useState } from "react"
 
-import { useRegions } from "../hooks/useRegions"
 import type { Category, GeographicalRegion } from "../types/CoreSwaggerTypes"
+import type { UseRegionsResult } from "../types/UseRegionsResult.ts"
 import Editor from "./Editor"
 import RegionCardGrid from "./RegionCardGrid"
 import RegionMap from "./RegionMap"
 
 interface RegionEditorProps {
     categories: Category[] | null
+    regions: UseRegionsResult["regions"]
     selectedKey?: string
     onKeySelected?: (key: string) => void
+    onGeographicalRegionUpdated: UseRegionsResult["createOrUpdateGeographicalRegion"]
+    onCompositeRegionUpdated: UseRegionsResult["createOrUpdateCompositeRegion"]
 }
 
-export default function RegionEditor({ categories, selectedKey, onKeySelected }: RegionEditorProps) {
+export default function RegionEditor({ categories, regions, selectedKey, onKeySelected, onGeographicalRegionUpdated, onCompositeRegionUpdated }: RegionEditorProps) {
     const keys = categories?.map(category => ({ name: category.name, label: category.name, target: category })) ?? null
     const selectedCategory = categories?.find(category => category.name === selectedKey)
 
@@ -24,7 +27,10 @@ export default function RegionEditor({ categories, selectedKey, onKeySelected }:
             {selectedCategory && (
                 <EditedRegionContent
                     category={selectedCategory}
-                    onCategorySelected={category => onKeySelected?.(category.name)} />
+                    regions={regions}
+                    onCategorySelected={category => onKeySelected?.(category.name)}
+                    onGeographicalRegionUpdated={onGeographicalRegionUpdated}
+                    onCompositeRegionUpdated={onCompositeRegionUpdated} />
             )}
         </Editor>
     )
@@ -32,12 +38,13 @@ export default function RegionEditor({ categories, selectedKey, onKeySelected }:
 
 interface EditedRegionContentProps {
     category: Category
+    regions: UseRegionsResult["regions"]
     onCategorySelected: (category: Category) => void
+    onGeographicalRegionUpdated: UseRegionsResult["createOrUpdateGeographicalRegion"]
+    onCompositeRegionUpdated: UseRegionsResult["createOrUpdateCompositeRegion"]
 }
 
-function EditedRegionContent({ category, onCategorySelected }: EditedRegionContentProps) {
-    const { regions, createOrUpdateGeographicalRegion, createOrUpdateCompositeRegion } = useRegions({ name: category.name })
-
+function EditedRegionContent({ category, regions, onCategorySelected, onGeographicalRegionUpdated, onCompositeRegionUpdated }: EditedRegionContentProps) {
     const [activeRegion, setActiveRegion] = useState<GeographicalRegion | null>(null)
 
     useEffect(() => setActiveRegion(null), [category])
@@ -48,8 +55,8 @@ function EditedRegionContent({ category, onCategorySelected }: EditedRegionConte
                 rowSize={3}
                 regions={regions ?? null}
                 onCategorySelected={onCategorySelected}
-                onGeographicalRegionUpdated={createOrUpdateGeographicalRegion}
-                onCompositeRegionUpdated={createOrUpdateCompositeRegion}
+                onGeographicalRegionUpdated={onGeographicalRegionUpdated}
+                onCompositeRegionUpdated={onCompositeRegionUpdated}
                 onRegionVisualized={setActiveRegion} />
             {activeRegion && (
                 <RegionMap regions={[activeRegion]} />

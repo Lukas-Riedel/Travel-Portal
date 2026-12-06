@@ -33,7 +33,6 @@ import { useConfiguration } from "../contexts/ConfigContext.tsx"
 import { useFormatters } from "../hooks/useFormatters.ts"
 import { useLocale } from "../hooks/useLocale.ts"
 import { usePredefinedUserInput } from "../hooks/usePredefinedUserInput.ts"
-import { usePublicHolidays } from "../hooks/usePublicHolidays.ts"
 import type { Trip } from "../types/CoreSwaggerTypes.ts"
 import { type TimeTrackingEvent, TimeTrackingEventType } from "../types/CoreSwaggerTypes.ts"
 import { getEventHoursSum, getEvents, HOURS_PER_MAN_DAY, TIME_TRACKING_EVENT_TYPE_ICONS } from "../utils/eventUtils.ts"
@@ -57,15 +56,15 @@ const PLANNED_WORK_EVENT_DESCRIPTION = "Planned work"
 
 interface TrackerCalendarProps {
     trips: Trip[] | null
+    isFreeDay: (date: Date) => boolean
     timeTrackingEvents?: Partial<Record<TimeTrackingEventType, TimeTrackingEvent[]>>
     onEventCreated?: (type: TimeTrackingEventType, description: string, hours: number, timestamp: number) => Promise<TimeTrackingEvent>
     onEventRemoved?: (eventId: string) => Promise<void>
 }
 
-export default function TrackerCalendar({ trips, timeTrackingEvents, onEventCreated, onEventRemoved }: TrackerCalendarProps) {
+export default function TrackerCalendar({ trips, isFreeDay, timeTrackingEvents, onEventCreated, onEventRemoved }: TrackerCalendarProps) {
     const { configuration } = useConfiguration()
     const locale = useLocale()
-    const { isFreeDay } = usePublicHolidays(trips?.at(-1)?.year)
     const { formatDuration } = useFormatters()
     const { showCreateNegativeTimeTrackingEventToast, showRemoveTimeTrackingEventToast, showCopyTimeTrackingEventDescriptionToast, showCreateOvertimeToast, showCreatePlannedWorkToast } = usePredefinedUserInput()
 

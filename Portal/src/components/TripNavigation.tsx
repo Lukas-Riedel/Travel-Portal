@@ -1,7 +1,6 @@
 import { MoveLeft, MoveRight } from "lucide-react"
 import { TailSpin } from "react-loader-spinner"
 
-import { useRegularTrips } from "../hooks/useRegularTrips.ts"
 import type { Trip } from "../types/CoreSwaggerTypes.ts"
 import { getCurrentOrMaximumAllowedTimestamp } from "../utils/timeUtils.ts"
 import { getTripFullName, isTripCandidate } from "../utils/tripUtils.ts"
@@ -9,12 +8,11 @@ import AppLink from "./AppLink.tsx"
 
 interface TripNavigationProps {
     trip: Trip | null
+    trips: Trip[] | null
     canDisplayFutureTrips: boolean
 }
 
-export default function TripNavigation({ trip, canDisplayFutureTrips }: TripNavigationProps) {
-    const { trips } = useRegularTrips()
-
+export default function TripNavigation({ trip, trips, canDisplayFutureTrips }: TripNavigationProps) {
     const previousTrip = trip && isTripCandidate(trip) ? null : trips?.findLast(t => (t?.start ?? 0) < (trip?.start ?? 0)) ?? null
     const nextTrip = trip && isTripCandidate(trip) ? null : trips?.find(t => (t?.start ?? Infinity) > (trip?.start ?? Infinity)) ?? null
 

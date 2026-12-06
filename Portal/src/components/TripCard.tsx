@@ -1,10 +1,8 @@
 import { Calendar, Trash2 } from "lucide-react"
 
-import { useCandidatePlaces } from "../hooks/useCandidatePlaces.js"
 import { useFormatters } from "../hooks/useFormatters.ts"
 import { usePredefinedUserInput } from "../hooks/usePredefinedUserInput.ts"
-import { useRegularPlaces } from "../hooks/useRegularPlaces.js"
-import { CategoryCategory, type Date, type Place, PlaceIncludedEntity, type Trip } from "../types/CoreSwaggerTypes.ts"
+import { CategoryCategory, type Date, type Place, type Trip } from "../types/CoreSwaggerTypes.ts"
 import { getEntityPrettyName } from "../utils/formattingUtils.ts"
 import { getPlaceCategory } from "../utils/placeUtils.ts"
 import { ONE_DAY_SECONDS } from "../utils/timeUtils.ts"
@@ -15,17 +13,14 @@ import LoadingCard from "./LoadingCard.tsx"
 
 interface TripCardProps {
     trip: Trip | null
+    tripPlaces: Place[] | null
     onTripRemoved?: (tripId: string) => Promise<void>
 }
 
-export default function TripCard({ trip, onTripRemoved }: TripCardProps) {
+export default function TripCard({ trip, tripPlaces, onTripRemoved }: TripCardProps) {
     const { showRemoveTripToast } = usePredefinedUserInput()
     const { formatDays } = useFormatters()
 
-    const { places } = useRegularPlaces({ tripId: trip?.id, include: [PlaceIncludedEntity.Categories, PlaceIncludedEntity.Dates] })
-    const { candidatePlaces } = useCandidatePlaces({ tripId: trip?.id, include: [PlaceIncludedEntity.Categories, PlaceIncludedEntity.Dates] })
-
-    const tripPlaces = trip && (places?.length ? places : candidatePlaces)
     const tripPlacesWithoutLayover = trip && tripPlaces?.filter(place => !place.dates?.some((date => date?.layover)))
 
     const countryCategories = (() => {

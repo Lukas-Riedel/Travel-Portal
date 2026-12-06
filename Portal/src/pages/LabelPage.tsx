@@ -10,6 +10,7 @@ import PlaceTileGrid from "../components/PlaceTileGrid"
 import { useAuth } from "../contexts/AuthContext.tsx"
 import { useEvents } from "../hooks/useEvents.ts"
 import { useLabel } from "../hooks/useLabel"
+import { useOnlineAgents } from "../hooks/useOnlineAgents.ts"
 import { usePredefinedUserInput } from "../hooks/usePredefinedUserInput.ts"
 import { useTimeFilteredRegularPlaces } from "../hooks/useTimeFilteredRegularPlaces"
 import { AppLinkTarget } from "../types/AppLinkTarget.ts"
@@ -28,6 +29,7 @@ export default function LabelPage() {
     const { label, removeLabel, updateLabelName, updateLabelMetadata, refreshLabelHighlights,
         removeLabelHighlight, updateLabelMainHighlight, updateLabelHighlightTier } = useLabel(labelId)
     const { places } = useTimeFilteredRegularPlaces({ labelId, include: [PlaceIncludedEntity.Categories], sort: PlaceSortingStrategy.ValueScore })
+    const onlineAgents = useOnlineAgents()
 
     const countryCategoriesMap = new Map(places?.map(place => getPlaceCategory(place, CategoryCategory.Country))
         ?.filter((c): c is NonNullable<typeof c> => c != null)?.map(category => [category.name, category]))
@@ -62,6 +64,7 @@ export default function LabelPage() {
             <HighlightCarouselAndPlaceMapAndFlightMapToggleToggle
                 entity={label}
                 places={places}
+                onlineAgents={onlineAgents}
                 placeMainCategorySelector={place => countryCategoriesMap.get(place.country ?? "") ?? null}
                 onPhotoReplaced={hasRole(UserRole.PlaceAlbumEdit) ? publishPhotoReplacingTriggeredEvent : undefined}
                 onPhotoFlagged={hasRole(UserRole.PlaceAlbumEdit) ? publishPhotoFlaggedEvent : undefined}
