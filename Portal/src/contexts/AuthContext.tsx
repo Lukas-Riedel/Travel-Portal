@@ -1,13 +1,12 @@
 import { jwtDecode, type JwtPayload } from "jwt-decode"
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from "react"
 
-import { loginWithCredentials } from "../clients/serverClient.ts"
+import { loginWithCredentials, logout as logoutFromServer } from "../clients/serverClient.ts"
 import { setAccessTokenResolver } from "../holders/AuthStateHolder.ts"
 import type { AuthenticatedSession } from "../types/AuthenticatedSession.ts"
 import type { UserRole } from "../types/CoreSwaggerTypes.ts"
 import type { Credentials } from "../types/Credentials.ts"
 import type { UseAuthResult } from "../types/UseAuthResult.ts"
-import { GUEST_CREDENTIALS } from "../utils/authenticationUtils.ts"
 import { hasRole as hasRoleIn } from "../utils/roleUtils.ts"
 
 interface AccessTokenPayload extends JwtPayload {
@@ -20,9 +19,10 @@ const AuthContext = createContext<UseAuthResult | undefined>(undefined)
 interface AuthProviderProps {
     children: ReactNode
     initialAuth?: AuthenticatedSession | null
+    guestUsername: string
 }
 
-export const AuthProvider = ({ children, initialAuth }: AuthProviderProps) => {
+export const AuthProvider = ({ children, initialAuth, guestUsername }: AuthProviderProps) => {
     const [auth, setAuth] = useState(initialAuth ?? null)
     const accessToken = auth?.accessToken
     const roles = auth?.roles ?? []
@@ -53,8 +53,8 @@ export const AuthProvider = ({ children, initialAuth }: AuthProviderProps) => {
     }, [accessToken])
 
     const isLoggedIn = useMemo(() =>
-        !!(decodedAccessToken?.preferred_username && decodedAccessToken.preferred_username !== GUEST_CREDENTIALS.username),
-    [decodedAccessToken])
+        !!(decodedAccessToken?.preferred_username && decodedAccessToken.preferred_username !== guestUsername),
+    [decodedAccessToken, guestUsername])
 
     const username = useMemo(() => decodedAccessToken?.name ?? null, [decodedAccessToken])
 
@@ -67,9 +67,7 @@ export const AuthProvider = ({ children, initialAuth }: AuthProviderProps) => {
             isLoggedIn,
             username: isLoggedIn ? username ?? undefined : undefined,
             login,
-            logout: async () => {
-                setAuth(await loginWithCredentials(GUEST_CREDENTIALS))
-            }
+            logout: async () => setAuth(await logoutFromServer())
         }}>
             {children}
         </AuthContext.Provider>

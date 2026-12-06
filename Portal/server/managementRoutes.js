@@ -7,7 +7,7 @@ export const managementRouter = express.Router()
 managementRouter.get("/liveness", (_req, res) => {
     res.json({
         name: process.env.APP_NAME,
-        version: process.env.PORTAL_VERSION,
+        version: process.env.VERSION_TAG,
         status: "up",
     })
 })
@@ -25,7 +25,7 @@ managementRouter.get("/readiness", async (_req, res) => {
 
     res.status(isReady ? 200 : 503).json({
         name: process.env.APP_NAME,
-        version: process.env.PORTAL_VERSION,
+        version: process.env.VERSION_TAG,
         status: "up",
         dependencies: {
             redis: {

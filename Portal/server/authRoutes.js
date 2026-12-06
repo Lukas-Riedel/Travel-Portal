@@ -10,6 +10,7 @@ import {
     getSession,
     refreshSession,
     saveSession,
+    createDefaultSession,
 } from "./session.js"
 
 export const authRouter = express.Router()
@@ -67,4 +68,22 @@ authRouter.post("/refresh", async (req, res) => {
         roles: refreshedSession.roles,
         user: refreshedSession.user,
     })
+})
+
+authRouter.post("/logout", async (req, res) => {
+    const previousSessionId = parseCookies(req.headers.cookie)[SESSION_COOKIE_NAME]
+    await deleteSession(previousSessionId)
+
+    try {
+        const { session } = await createDefaultSession(res)
+        res.json({
+            accessToken: session.accessToken,
+            roles: session.roles,
+            user: session.user,
+        })
+    }
+    catch (error) {
+        logger.error("An error occurred when trying to log out.", error)
+        res.status(500).json({ error: "Unable to create the default session." })
+    }
 })

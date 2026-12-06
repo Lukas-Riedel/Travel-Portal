@@ -7,23 +7,20 @@ import pinoHttp from "pino-http"
 
 import { sessionAuthMiddleware } from "./server/authMiddleware.js"
 import { authRouter } from "./server/authRoutes.js"
-import { loadClientEnv } from "./server/env.js"
 import { logger, pinoLogger } from "./server/logger.js"
 import { managementRouter } from "./server/managementRoutes.js"
 import { runWithRequestContext } from "./server/requestContext.js"
 
 const SERVICE_WORKER_ENV_KEYS = [
-    "VITE_PORTAL_BASE_URL",
-    "VITE_FIREBASE_API_KEY",
-    "VITE_FIREBASE_AUTH_DOMAIN",
-    "VITE_FIREBASE_PROJECT_ID",
-    "VITE_FIREBASE_STORAGE_BUCKET",
-    "VITE_FIREBASE_MESSAGING_SENDER_ID",
-    "VITE_FIREBASE_APP_ID",
-    "VITE_FIREBASE_MEASUREMENT_ID",
+    "PORTAL_BASE_URL",
+    "FIREBASE_API_KEY",
+    "FIREBASE_AUTH_DOMAIN",
+    "FIREBASE_PROJECT_ID",
+    "FIREBASE_STORAGE_BUCKET",
+    "FIREBASE_MESSAGING_SENDER_ID",
+    "FIREBASE_APP_ID",
+    "FIREBASE_MEASUREMENT_ID",
 ]
-
-loadClientEnv()
 
 const app = express()
 

@@ -169,7 +169,7 @@ export function getGoogleCalendarLink(date: Date): string {
 }
 
 export function getGoogleCloudAuthenticationLink(): string {
-    return (getEnv("VITE_IAM_BASE_URL") || "") + "/google/auth"
+    return (getEnv("IAM_BASE_URL") || "") + "/google/auth"
 }
 
 export function getAdminNavigationTarget(tab: AdminMenuTabName, key?: string): AdminNavigationTarget {

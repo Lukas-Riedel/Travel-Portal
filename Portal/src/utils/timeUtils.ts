@@ -20,7 +20,7 @@ export function getCurrentTimestamp(): number {
 }
 
 export function getMaximumAllowedTimetamp(): number {
-    const val = getEnv("VITE_MAXIMUM_ALLOWED_TIMESTAMP")
+    const val = getEnv("MAXIMUM_ALLOWED_TIMESTAMP")
     return val ? Number(val) : 0
 }
 

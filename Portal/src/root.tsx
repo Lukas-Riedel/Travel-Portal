@@ -29,7 +29,6 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <link rel="icon" type="image/svg+xml" href="/icon.svg" />
         <link rel="manifest" href="/manifest.webmanifest" />
-        <script src="/env.js" type="text/javascript"></script>
         <Meta />
         <Links />
       </head>
@@ -43,10 +42,14 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 
 export default function App() {
-  const { authSession, configuration } = useLoaderData<RootLoaderResult>()
+  const { authSession, configuration, guestUsername, env } = useLoaderData<RootLoaderResult>()
+  const serializedEnvironment = JSON.stringify(env).replace(/</g, "\\u003c")
 
   return (
-    <AuthProvider initialAuth={authSession}>
+    <>
+      <script
+        dangerouslySetInnerHTML={{ __html: `window.env = ${serializedEnvironment}` }} />
+      <AuthProvider initialAuth={authSession} guestUsername={guestUsername}>
       <ConfigurationProvider initialConfiguration={configuration}>
         <NotificationProvider>
           <LocationProvider>
@@ -55,6 +58,7 @@ export default function App() {
           </LocationProvider>
         </NotificationProvider>
       </ConfigurationProvider>
-    </AuthProvider>
+      </AuthProvider>
+    </>
   )
 }

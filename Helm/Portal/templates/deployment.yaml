@@ -71,8 +71,38 @@ spec:
               value: "{{ .Values.portal.service.port }}"
             - name: APP_NAME
               value: "{{ .Release.Name }}"
-            - name: PORTAL_VERSION
+            - name: VERSION_TAG
               value: "{{ .Values.portal.tag }}"
+            - name: PORTAL_BASE_URL
+              value: "{{ .Values.portal.url.base }}"
+            - name: CORE_BASE_URL
+              value: "{{ .Values.portal.url.core.base }}"
+            - name: IAM_BASE_URL
+              value: "{{ .Values.portal.url.iam.base }}"
+            - name: FIREBASE_API_KEY
+              value: "{{ .Values.portal.fcm.key.api }}"
+            - name: FIREBASE_VAPID_KEY
+              value: "{{ .Values.portal.fcm.key.vapid }}"
+            - name: FIREBASE_AUTH_DOMAIN
+              value: "{{ .Values.portal.fcm.domain.auth }}"
+            - name: FIREBASE_PROJECT_ID
+              value: "{{ .Values.portal.fcm.project.id }}"
+            - name: FIREBASE_STORAGE_BUCKET
+              value: "{{ .Values.portal.fcm.bucket.storage }}"
+            - name: FIREBASE_MESSAGING_SENDER_ID
+              value: "{{ .Values.portal.fcm.messaging.sender.id }}"
+            - name: FIREBASE_APP_ID
+              value: "{{ .Values.portal.fcm.app.id }}"
+            - name: FIREBASE_MEASUREMENT_ID
+              value: "{{ .Values.portal.fcm.measurement.id }}"
+            - name: FRONTEND_GOOGLE_MAPS_API_KEY
+              value: "{{ .Values.portal.google.maps.key.api }}"
+            - name: MAXIMUM_ALLOWED_TIMESTAMP
+              value: "{{ (((.Values.portal).content).range).max | default 9007199254740991 }}"
+            - name: DEFAULT_USERNAME
+              value: "{{ .Values.portal.credentials.default.username }}"
+            - name: DEFAULT_PASSWORD
+              value: "{{ .Values.portal.credentials.default.password }}"
             - name: REDIS_HOST
               value: "{{ .Values.portal.redis.hostname }}"
             - name: REDIS_PORT
@@ -90,20 +120,10 @@ spec:
               value: "{{ .Values.portal.core.host }}"
             - name: CORE_PORT
               value: "{{ .Values.portal.core.port }}"
-            - name: VITE_DEFAULT_USERNAME
-              value: "{{ .Values.portal.credentials.default.username }}"
-            - name: VITE_DEFAULT_PASSWORD
-              value: "{{ .Values.portal.credentials.default.password }}"
           volumeMounts:
-            - name: {{ .Release.Name }}-config
-              mountPath: /app/build/client/env.js
-              subPath: env.js
             - name: {{ .Release.Name }}-tmp
               mountPath: /tmp
       volumes:
-        - name: {{ .Release.Name }}-config
-          configMap:
-            name: {{ .Release.Name }}-configmap
         - name: {{ .Release.Name }}-tmp
           emptyDir: {}
 {{- end }}

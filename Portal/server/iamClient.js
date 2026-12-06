@@ -26,7 +26,7 @@ const getBaseUrl = () => {
     if (process.env.IAM_HOST && process.env.IAM_PORT) {
         return `http://${process.env.IAM_HOST}:${process.env.IAM_PORT}`
     }
-    return process.env.INTERNAL_IAM_BASE_URL || process.env.VITE_IAM_BASE_URL
+    return process.env.INTERNAL_IAM_BASE_URL || process.env.IAM_BASE_URL
 }
 
 const iamClient = axios.create({

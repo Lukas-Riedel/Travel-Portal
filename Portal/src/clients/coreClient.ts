@@ -964,14 +964,14 @@ const getCoreBaseUrl = (): string | undefined => {
         return `http://${process.env.CORE_HOST}:${process.env.CORE_PORT}`
     }
 
-    return getEnv("VITE_CORE_BASE_URL")
+    return getEnv("CORE_BASE_URL")
 }
 
 const coreClient: AxiosInstance = axios.create({
     baseURL: getCoreBaseUrl(),
     headers: {
         "Content-Type": "application/json",
-        "Request-Origin": getEnv("VITE_APP_NAME")
+        "Request-Origin": getEnv("APP_NAME")
     }
 })
 

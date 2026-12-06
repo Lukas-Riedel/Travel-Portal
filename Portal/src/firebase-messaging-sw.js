@@ -13,16 +13,16 @@ self.addEventListener("activate", _ => {
 })
 
 const firebaseConfig = {
-    apiKey: __VITE_FIREBASE_API_KEY__,
-    authDomain: __VITE_FIREBASE_AUTH_DOMAIN__,
-    projectId: __VITE_FIREBASE_PROJECT_ID__,
-    storageBucket: __VITE_FIREBASE_STORAGE_BUCKET__,
-    messagingSenderId: __VITE_FIREBASE_MESSAGING_SENDER_ID__,
-    appId: __VITE_FIREBASE_APP_ID__,
-    measurementId: __VITE_FIREBASE_MEASUREMENT_ID__,
+    apiKey: __FIREBASE_API_KEY__,
+    authDomain: __FIREBASE_AUTH_DOMAIN__,
+    projectId: __FIREBASE_PROJECT_ID__,
+    storageBucket: __FIREBASE_STORAGE_BUCKET__,
+    messagingSenderId: __FIREBASE_MESSAGING_SENDER_ID__,
+    appId: __FIREBASE_APP_ID__,
+    measurementId: __FIREBASE_MEASUREMENT_ID__,
 }
 
-const portalBaseUrl = __VITE_PORTAL_BASE_URL__
+const portalBaseUrl = __PORTAL_BASE_URL__
 
 const app = initializeApp(firebaseConfig)
 const messaging = getMessaging(app)

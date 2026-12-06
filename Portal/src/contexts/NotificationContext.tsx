@@ -30,7 +30,7 @@ export const NotificationProvider = ({ children }: NotificationProviderProps) =>
 
         try {
             const token = await getToken(messaging, {
-                vapidKey: getEnv("VITE_FIREBASE_VAPID_KEY"),
+                vapidKey: getEnv("FIREBASE_VAPID_KEY"),
                 serviceWorkerRegistration: registration
             })
 
@@ -54,7 +54,7 @@ export const NotificationProvider = ({ children }: NotificationProviderProps) =>
         }
 
         if ("serviceWorker" in navigator) {
-            const swVersion = getEnv("VITE_SW_VERSION") || Date.now()
+            const swVersion = getEnv("VERSION_TAG") || Date.now()
             navigator.serviceWorker.register("/firebase-messaging-sw.js?v=" + swVersion).then(fetchToken)
         }
 

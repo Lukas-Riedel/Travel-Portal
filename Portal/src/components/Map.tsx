@@ -8,6 +8,7 @@ import { TailSpin } from "react-loader-spinner"
 
 import type { MapLine } from "../types/MapLine.ts"
 import type { MapPoint } from "../types/MapPoint.ts"
+import { getEnv } from "../utils/envUtils.ts"
 import { getEntityPrettyName } from "../utils/formattingUtils.ts"
 
 const DEFAULT_MAP_ZOOM = 8
@@ -242,7 +243,7 @@ export default function Map({ points, lines, geoJsons, onClick, onRightClick }: 
     }, [])
 
     const { isLoaded } = useJsApiLoader({
-        googleMapsApiKey: (typeof window !== "undefined" ? window.env?.VITE_FRONTEND_GOOGLE_MAPS_API_KEY : undefined) || import.meta.env.VITE_FRONTEND_GOOGLE_MAPS_API_KEY,
+        googleMapsApiKey: getEnv("FRONTEND_GOOGLE_MAPS_API_KEY") || "",
         // TODO: Use i18n from useTranslation?
         language: "cs",
         region: "CZ"

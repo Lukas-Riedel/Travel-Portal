@@ -100,8 +100,8 @@ export const refreshSession = async (sessionId, session) => {
 export const createDefaultSession = async res => {
     const sessionId = crypto.randomUUID()
     const iamResponse = await getIamResponseWithCredentials(
-        process.env.VITE_DEFAULT_USERNAME || "",
-        process.env.VITE_DEFAULT_PASSWORD || ""
+        process.env.DEFAULT_USERNAME,
+        process.env.DEFAULT_PASSWORD
     )
     const session = await createSessionData(iamResponse)
     const ttl = iamResponse.refreshExpiresIn || iamResponse.expiresIn
