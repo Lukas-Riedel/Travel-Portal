@@ -8,7 +8,7 @@ This project is the culmination of a long journey that started with a simple nee
 
 * **The WordPress Era:** It began on a standard **shared webhosting**. I spent over a year trying to force WordPress into this role, but it just sucked. It was bloated, inflexible, and required endless manual input. 
 * **The Hybrid Era:** After scrapping WordPress, the first version of this project still lived on **shared hosting**. It was a "distributed-lite" setup using external cloud providers for **RabbitMQ** and **Redis**, with data stored in a shared **MySQL** instance. It worked, but it was fragmented and limited.
-* **The Single-Node Kubernetes Era:** To have everything under one roof and fully under my control, I migrated the entire stack into my own **VPS running a Kubernetes cluster**. 
+* **The Single-Node Kubernetes Era:** To have everything under one roof and fully under my control, I migrated the entire stack into my own **VPS running a Kubernetes cluster**. The frontend had previously been a client-rendered SPA due to shared-hosting constraints, and moving to Kubernetes opened the door to migrating it to React Router v7 SSR.
 * **The Multi-Node Kubernetes Era:** As the ecosystem grew, the resource limits of a single budget-friendly VPS became a bottleneck. Instead of paying for expensive cloud scale-ups, I expanded the cluster into a **hybrid multi-node topology**. Using a **Tailscale VPN mesh**, I linked the cloud instance with an **energy-efficient, local mini-PC node**. This allowed me to offload memory-hungry workloads to dedicated local hardware while keeping the idle power footprint at an absolute minimum.
 
 As a developer, I believe in automation. I'm too lazy to write everything manually, so I built a **"self-writing" portal** - a platform where I don't spend time filling out forms. Instead, the portal acts as a **high-end UI and API layer** that orchestrates data from my existing digital footprint.
@@ -48,7 +48,7 @@ The system is decoupled into specialized services, utilizing **RabbitMQ** for as
 * **Zero Trust & Service Identities:** Every service has its own Keycloak client, and each request is authenticated and authorized rather than trusted implicitly based on its origin. Receiving services allow-list calling clients, while user-scoped service-to-service calls use token exchange to preserve the authenticated user identity. User roles and permissions are checked separately.
 
 ### 🧱 Specialized Services
-* **Portal (React):** A high-performance PWA serving as the main interface. Focused on map visualizations and gallery rendering. By implementing **Service Workers**, the portal supports offline caching and handles **Web Push Notifications** via **FCM**, ensuring real-time updates reach the desktop even when the browser tab is inactive.
+* **Portal (React Router v7):** A server-rendered PWA serving as the main interface. The Node.js SSR server renders the initial route, loads page data through route loaders, and serves the hydrated client application. Browser-only features such as maps and **FCM** notifications remain client-only. Authentication uses HTTP-only session cookies backed by Redis.
 * **Core (PHP / REST API):** The central brain. Since PHP is single-threaded, Core includes a **dedicated background worker** that consumes **RabbitMQ** tasks to handle complex API integrations without blocking the API response. **Maintained in PHP for historical reasons** (originally built for shared hosting), it has since been modernized into a cloud-native service.
 * **Cortex (Python / REST API):** The AI heart of the system. A **high-performance REST API** responsible for transforming raw data into **high-dimensional vectors (embeddings)** for semantic search, and serving as the **agentic AI orchestrator**, managing the Gemini function-calling loop, tool registry, and persistent conversation history.
 * **Agent (Java / RabbitMQ Client):** A worker for heavy lifting, such as high-volume image processing, metadata extraction, and massive data synchronization.
@@ -66,7 +66,7 @@ The agentic layer is orchestrated by **Cortex**, which manages the tool registry
 
 ### 📉 Storage & Caching Strategy
 * **MinIO (S3):** High-speed media caching to bypass Google Photos API limitations.
-* **Redis:** Used exclusively for data with specific **TTL (Time To Live)**. No traditional sessions are used; Redis handles the lifecycle of temporary data automatically.
+* **Redis:** Used for Portal server-side sessions and other data with a specific **TTL (Time To Live)**. The browser stores only an HTTP-only session identifier, access and refresh tokens remain in Redis.
 * **PostgreSQL:** The robust relational foundation for all structured business data.
 * **OpenSearch:** The primary engine for high-performance discovery, decoupling search from the relational database. Beyond full-text search, it acts as a **Vector Database**, enabling **semantic k-NN search** across trips, locations, and photos.
 
