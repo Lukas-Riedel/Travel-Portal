@@ -16,9 +16,10 @@ interface UseCandidatePlacesProps {
     nearbyPlaces?: number
     include?: PlaceIncludedEntity[]
     sort?: PlaceSortingStrategy
+    enabled?: boolean
 }
 
-export const useCandidatePlaces = ({ tripId, categoryId, labelId, nearbyPlaces, include, sort }: UseCandidatePlacesProps = {}): UseCandidatePlacesResult => {
+export const useCandidatePlaces = ({ tripId, categoryId, labelId, nearbyPlaces, include, sort, enabled }: UseCandidatePlacesProps = {}): UseCandidatePlacesResult => {
     const resolvedLocation = useLocation()
 
     const [currentLocation, setCurrentLocation] = useState(resolvedLocation)
@@ -31,7 +32,8 @@ export const useCandidatePlaces = ({ tripId, categoryId, labelId, nearbyPlaces, 
 
     const { response, refetchResponse } = useQuery({
         ...candidatePlacesQuery({ tripId, categoryId, labelId, nearbyPlaces, include, sort }),
-        staleTime: ONE_DAY_SECONDS * 1000
+        staleTime: ONE_DAY_SECONDS * 1000,
+        enabled
     })
 
     return {

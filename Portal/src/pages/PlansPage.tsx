@@ -23,6 +23,8 @@ import { PlaceIncludedEntity, PlaceSortingStrategy, UserRole } from "../types/Co
 import { PlansMenuTabName } from "../types/PlansMenuTabName.ts"
 import { getCurrentOrMaximumAllowedTimestamp } from "../utils/timeUtils.ts"
 
+export { loader } from "../loaders/plansLoader.ts"
+
 const DEFAULT_MAX_DISTANCE = 250
 const DEFAULT_MAX_QUALITY = 80
 
@@ -36,10 +38,13 @@ export default function PlansPage() {
     const navigate = useAppNavigate()
 
     const [selectedTab, setSelectedTab] = useQueryParamState(TAB_URL_QUERY_PARAM_NAME, PlansMenuTabName.ConsideredPlaces)
+    const isConsideredPlacesTab = selectedTab === PlansMenuTabName.ConsideredPlaces
+    const isVisitedPlacesTab = selectedTab === PlansMenuTabName.VisitedPlaces
+    const isConsideredTripsTab = selectedTab === PlansMenuTabName.ConsideredTrips
 
-    const { candidatePlaces, changeCurrentLocation, createCandidatePlace, removeCandidatePlace } = useCandidatePlaces({ include: [PlaceIncludedEntity.Categories] })
-    const { places: visitedPlaces } = useTimeFilteredRegularPlaces({ include: [PlaceIncludedEntity.Categories], sort: PlaceSortingStrategy.Quality, maxEnd: getCurrentOrMaximumAllowedTimestamp() })
-    const { trips, removeTrip } = useCandidateTrips()
+    const { candidatePlaces, changeCurrentLocation, createCandidatePlace, removeCandidatePlace } = useCandidatePlaces({ include: [PlaceIncludedEntity.Categories], enabled: isConsideredPlacesTab })
+    const { places: visitedPlaces } = useTimeFilteredRegularPlaces({ include: [PlaceIncludedEntity.Categories], sort: PlaceSortingStrategy.Quality, maxEnd: getCurrentOrMaximumAllowedTimestamp(), enabled: isVisitedPlacesTab })
+    const { trips, removeTrip } = useCandidateTrips({ enabled: isConsideredTripsTab })
     const countryCategoriesMap = useCountryCategoriesMap()
 
     const [maxDistance, setMaxDistance] = useState(DEFAULT_MAX_DISTANCE)
