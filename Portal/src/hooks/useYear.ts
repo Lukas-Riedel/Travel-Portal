@@ -9,23 +9,20 @@ import {
 import { yearQuery } from "../queries/yearQuery.ts"
 import type { HighlightTier } from "../types/CoreSwaggerTypes.ts"
 import type { UseYearResult } from "../types/UseYearResult.ts"
-import { ONE_DAY_SECONDS } from "../utils/timeUtils.ts"
 import { useQuery } from "./useQuery.ts"
 
 export const useYear = (year?: number): UseYearResult => {
-    const { response, setResponse, refetchResponse } = useQuery({
+    const { response, revalidateResponse } = useQuery({
         ...yearQuery(year),
-        enabled: !!year,
-        staleTime: ONE_DAY_SECONDS * 1000
     })
 
     return {
         year: response,
-        createYearHighlight: (photoId: string, tier?: HighlightTier) => createYearHighlight(year!, photoId, tier).then(refetchResponse),
-        removeYearHighlight: (highlightId: string) => removeYearHighlight(year!, highlightId).then(refetchResponse),
-        updateYearMainHighlight: (highlightId: string) => updateYearMainHighlight(year!, highlightId).then(setResponse),
+        createYearHighlight: (photoId: string, tier?: HighlightTier) => createYearHighlight(year!, photoId, tier).then(revalidateResponse),
+        removeYearHighlight: (highlightId: string) => removeYearHighlight(year!, highlightId).then(revalidateResponse),
+        updateYearMainHighlight: (highlightId: string) => updateYearMainHighlight(year!, highlightId).then(revalidateResponse),
         updateYearHighlightTier: (highlightId: string, tier: HighlightTier) =>
-            updateHighlightTier(highlightId, tier).then(refetchResponse),
-        refreshYearHighlights: (count: number) => refreshYearHighlights(year!, count).then(refetchResponse)
+            updateHighlightTier(highlightId, tier).then(revalidateResponse),
+        refreshYearHighlights: (count: number) => refreshYearHighlights(year!, count).then(revalidateResponse)
     }
 }

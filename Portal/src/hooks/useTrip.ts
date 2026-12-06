@@ -23,38 +23,35 @@ import {
 import { tripQuery } from "../queries/tripQuery.ts"
 import type { ExpenseCurrency, ExpenseType, HighlightTier, TaskPriority } from "../types/CoreSwaggerTypes.ts"
 import type { UseTripResult } from "../types/UseTripResult.ts"
-import { ONE_HOUR_SECONDS } from "../utils/timeUtils.ts"
 import { useQuery } from "./useQuery.ts"
 
 export const useTrip = (tripId?: string): UseTripResult => {
-    const { response, setResponse, refetchResponse } = useQuery({
+    const { response, revalidateResponse } = useQuery({
         ...tripQuery(tripId),
-        enabled: !!tripId,
-        staleTime: ONE_HOUR_SECONDS * 1000
     })
 
     return {
         trip: response ?? null,
         removeTrip: () => removeTrip(tripId!),
-        loadTrip: (candidateTripId: string) => replaceTrip(tripId!, candidateTripId).then(setResponse),
-        moveTrip: (start: number) => updateTripStart(tripId!, start).then(setResponse),
-        updateTripName: (name: string) => updateTripName(tripId!, name).then(setResponse),
-        createTripHighlight: (photoId: string, tier?: HighlightTier) => createTripHighlight(tripId!, photoId, tier).then(refetchResponse),
-        removeTripHighlight: (highlightId: string) => removeTripHighlight(tripId!, highlightId).then(refetchResponse),
-        updateTripMainHighlight: (highlightId: string) => updateTripMainHighlight(tripId!, highlightId).then(setResponse),
+        loadTrip: (candidateTripId: string) => replaceTrip(tripId!, candidateTripId).then(revalidateResponse),
+        moveTrip: (start: number) => updateTripStart(tripId!, start).then(revalidateResponse),
+        updateTripName: (name: string) => updateTripName(tripId!, name).then(revalidateResponse),
+        createTripHighlight: (photoId: string, tier?: HighlightTier) => createTripHighlight(tripId!, photoId, tier).then(revalidateResponse),
+        removeTripHighlight: (highlightId: string) => removeTripHighlight(tripId!, highlightId).then(revalidateResponse),
+        updateTripMainHighlight: (highlightId: string) => updateTripMainHighlight(tripId!, highlightId).then(revalidateResponse),
         updateTripHighlightTier: (highlightId: string, tier: HighlightTier) =>
-            updateHighlightTier(highlightId, tier).then(refetchResponse),
-        createTripExpense: (type: ExpenseType, description: string, value: number, currency: ExpenseCurrency, subscriptionId?: string) => createTripExpense(tripId!, type, description, value, currency, subscriptionId).then(refetchResponse),
-        removeTripExpense: (expenseId: string) => removeTripExpense(tripId!, expenseId).then(refetchResponse),
-        updateTripExpenseDescription: (expenseId: string, description: string) => updateTripExpenseDescription(tripId!, expenseId, description).then(refetchResponse),
-        updateTripExpenseValue: (expenseId: string, value: number, currency: ExpenseCurrency) => updateTripExpenseValue(tripId!, expenseId, value, currency).then(refetchResponse),
-        createTripTask: (tripId: string, title: string, priority: TaskPriority, deadline: number, notificationInterval?: number, description?: string) => createTripTask(tripId, title, priority, deadline, notificationInterval, description).then(refetchResponse),
-        updateTripTaskTitle: (tripId: string, taskId: string, title: string, description?: string) => updateTripTaskTitle(tripId, taskId, title, description).then(refetchResponse),
-        updateTripTaskPriority: (tripId: string, taskId: string, priority: TaskPriority) => updateTripTaskPriority(tripId, taskId, priority).then(refetchResponse),
-        removeTripTask: (tripId: string, taskId: string) => removeTripTask(tripId, taskId).then(refetchResponse),
-        createTripNote: (name: string) => createTripNote(tripId!, name).then(refetchResponse),
-        updateTripNoteContent: (noteId: string, content: string) => updateTripNoteContent(tripId!, noteId, content).then(refetchResponse),
-        removeTripNote: (noteId: string) => removeTripNote(tripId!, noteId).then(refetchResponse),
-        refreshTripHighlights: (count: number) => refreshTripHighlights(tripId!, count).then(refetchResponse)
+            updateHighlightTier(highlightId, tier).then(revalidateResponse),
+        createTripExpense: (type: ExpenseType, description: string, value: number, currency: ExpenseCurrency, subscriptionId?: string) => createTripExpense(tripId!, type, description, value, currency, subscriptionId).then(revalidateResponse),
+        removeTripExpense: (expenseId: string) => removeTripExpense(tripId!, expenseId).then(revalidateResponse),
+        updateTripExpenseDescription: (expenseId: string, description: string) => updateTripExpenseDescription(tripId!, expenseId, description).then(revalidateResponse),
+        updateTripExpenseValue: (expenseId: string, value: number, currency: ExpenseCurrency) => updateTripExpenseValue(tripId!, expenseId, value, currency).then(revalidateResponse),
+        createTripTask: (tripId: string, title: string, priority: TaskPriority, deadline: number, notificationInterval?: number, description?: string) => createTripTask(tripId, title, priority, deadline, notificationInterval, description).then(revalidateResponse),
+        updateTripTaskTitle: (tripId: string, taskId: string, title: string, description?: string) => updateTripTaskTitle(tripId, taskId, title, description).then(revalidateResponse),
+        updateTripTaskPriority: (tripId: string, taskId: string, priority: TaskPriority) => updateTripTaskPriority(tripId, taskId, priority).then(revalidateResponse),
+        removeTripTask: (tripId: string, taskId: string) => removeTripTask(tripId, taskId).then(revalidateResponse),
+        createTripNote: (name: string) => createTripNote(tripId!, name).then(revalidateResponse),
+        updateTripNoteContent: (noteId: string, content: string) => updateTripNoteContent(tripId!, noteId, content).then(revalidateResponse),
+        removeTripNote: (noteId: string) => removeTripNote(tripId!, noteId).then(revalidateResponse),
+        refreshTripHighlights: (count: number) => refreshTripHighlights(tripId!, count).then(revalidateResponse)
     }
 }

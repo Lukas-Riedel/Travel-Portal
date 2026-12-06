@@ -4,7 +4,6 @@ import { createTimeTrackingEvent, removeTimeTrackingEvent } from "../clients/cor
 import { timeTrackingEventsQuery } from "../queries/timeTrackingEventsQuery.ts"
 import type { TimeTrackingEventType } from "../types/CoreSwaggerTypes.ts"
 import type { UseTimeTrackingEventsResult } from "../types/UseTimeTrackingEventsResult.ts"
-import { ONE_HOUR_SECONDS } from "../utils/timeUtils.ts"
 import { useQuery } from "./useQuery.ts"
 
 // TODO: Rewrite to avoid calling hooks inside a .map() callback.
@@ -13,12 +12,11 @@ export const useTimeTrackingEvents = (allowedTypes: TimeTrackingEventType[]): Us
         // eslint-disable-next-line react-hooks/rules-of-hooks
         useQuery({
             ...timeTrackingEventsQuery(type),
-            staleTime: ONE_HOUR_SECONDS * 1000
         })
     )
 
     const refetchTimeTrackingEvents = async <T>(input: T) => {
-        await Promise.all(queries.map(query => query.refetchResponse(query)))
+        await Promise.all(queries.map(query => query.revalidateResponse(query)))
         return input
     }
 

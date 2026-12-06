@@ -17,12 +17,11 @@ interface UseTimeFilteredRegularPlacesProps {
     limit?: number
     include?: PlaceIncludedEntity[]
     sort?: PlaceSortingStrategy
-    enabled?: boolean
 }
 
-export const useTimeFilteredRegularPlaces = ({ tripId, categoryId, labelId, year, albumId, photoId, minStart, maxEnd, maxQuality, limit, include, sort, enabled }: UseTimeFilteredRegularPlacesProps = {}): UseTimeFilteredRegularPlacesResult => {
+export const useTimeFilteredRegularPlaces = ({ tripId, categoryId, labelId, year, albumId, photoId, minStart, maxEnd, maxQuality, limit, include, sort }: UseTimeFilteredRegularPlacesProps = {}): UseTimeFilteredRegularPlacesResult => {
     const { hasRole } = useAuth()
 
     const adjustedMaxEnd = Math.min(maxEnd ?? Number.MAX_SAFE_INTEGER, hasRole(UserRole.PortalFutureRead) ? Number.MAX_SAFE_INTEGER : getCurrentOrMaximumAllowedTimestamp())
-    return useRegularPlaces({ tripId, categoryId, labelId, year, albumId, photoId, minStart, maxEnd: adjustedMaxEnd, maxQuality, limit, include, sort, enabled })
+    return useRegularPlaces({ tripId, categoryId, labelId, year, albumId, photoId, minStart, maxEnd: adjustedMaxEnd, maxQuality, limit, include, sort })
 }

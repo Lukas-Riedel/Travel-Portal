@@ -4,7 +4,6 @@ import { useCallback } from "react"
 import { useConfiguration } from "../contexts/ConfigContext.jsx"
 import { publicHolidaysQuery } from "../queries/publicHolidaysQuery.ts"
 import type { UsePublicHolidaysResult } from "../types/UsePublicHolidaysResult.ts"
-import { ONE_MONTH_SECONDS } from "../utils/timeUtils.ts"
 import { useQuery } from "./useQuery.ts"
 
 export const usePublicHolidays = (maxYear?: number): UsePublicHolidaysResult => {
@@ -12,29 +11,18 @@ export const usePublicHolidays = (maxYear?: number): UsePublicHolidaysResult => 
 
     const countryCode = configuration?.homeLocation?.countryCode
 
-    const { response, isLoading } = useQuery({
+    const { response } = useQuery({
         ...publicHolidaysQuery({ countryCode, maxYear }),
-        staleTime: ONE_MONTH_SECONDS * 1000,
-        enabled: !!countryCode,
-        refetchOnWindowFocus: false
     })
 
     const isPublicHoliday = useCallback((date: Date) => {
-        if (isLoading) {
-            return false
-        }
-
         const localDateString = formatLocalDate(date)
         return (response ?? []).some(publicHoliday => publicHoliday.date === localDateString)
-    }, [isLoading, response])
+    }, [response])
 
     const isFreeDay = useCallback((date: Date) => {
-        if (isLoading) {
-            return false
-        }
-
         return isWeekend(date) || isPublicHoliday(date)
-    }, [isLoading, isPublicHoliday])
+    }, [isPublicHoliday])
 
     return {
         isPublicHoliday,

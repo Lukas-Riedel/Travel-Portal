@@ -38,13 +38,10 @@ export default function PlansPage() {
     const navigate = useAppNavigate()
 
     const [selectedTab, setSelectedTab] = useQueryParamState(TAB_URL_QUERY_PARAM_NAME, PlansMenuTabName.ConsideredPlaces)
-    const isConsideredPlacesTab = selectedTab === PlansMenuTabName.ConsideredPlaces
-    const isVisitedPlacesTab = selectedTab === PlansMenuTabName.VisitedPlaces
-    const isConsideredTripsTab = selectedTab === PlansMenuTabName.ConsideredTrips
 
-    const { candidatePlaces, changeCurrentLocation, createCandidatePlace, removeCandidatePlace } = useCandidatePlaces({ include: [PlaceIncludedEntity.Categories], enabled: isConsideredPlacesTab })
-    const { places: visitedPlaces } = useTimeFilteredRegularPlaces({ include: [PlaceIncludedEntity.Categories], sort: PlaceSortingStrategy.Quality, maxEnd: getCurrentOrMaximumAllowedTimestamp(), enabled: isVisitedPlacesTab })
-    const { trips, removeTrip } = useCandidateTrips({ enabled: isConsideredTripsTab })
+    const { candidatePlaces, changeCurrentLocation, createCandidatePlace, removeCandidatePlace } = useCandidatePlaces({ include: [PlaceIncludedEntity.Categories] })
+    const { places: visitedPlaces } = useTimeFilteredRegularPlaces({ include: [PlaceIncludedEntity.Categories], sort: PlaceSortingStrategy.Quality, maxEnd: getCurrentOrMaximumAllowedTimestamp() })
+    const { trips, removeTrip } = useCandidateTrips()
     const countryCategoriesMap = useCountryCategoriesMap()
 
     const [maxDistance, setMaxDistance] = useState(DEFAULT_MAX_DISTANCE)

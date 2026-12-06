@@ -12,27 +12,24 @@ import {
 import { categoryQuery } from "../queries/categoryQuery.ts"
 import type { CategoryCategory, CategoryMetadata, HighlightTier } from "../types/CoreSwaggerTypes.ts"
 import type { UseCategoryResult } from "../types/UseCategoryResult.ts"
-import { ONE_DAY_SECONDS } from "../utils/timeUtils.ts"
 import { useQuery } from "./useQuery.ts"
 
 export const useCategory = (categoryId?: string): UseCategoryResult => {
-    const { response, setResponse, refetchResponse } = useQuery({
+    const { response, revalidateResponse } = useQuery({
         ...categoryQuery(categoryId),
-        enabled: !!categoryId,
-        staleTime: ONE_DAY_SECONDS * 1000
     })
 
     return {
         category: response,
-        updateCategoryName: (name: string) => updateCategoryName(categoryId!, name).then(setResponse),
-        updateCategoryCategory: (category: CategoryCategory) => updateCategoryCategory(categoryId!, category).then(setResponse),
-        updateCategoryMetadata: (metadata: CategoryMetadata) => updateCategoryMetadata(categoryId!, metadata).then(setResponse),
-        createCategoryHighlight: (photoId: string) => createCategoryHighlight(categoryId!, photoId).then(refetchResponse),
-        removeCategoryHighlight: (highlightId: string) => removeCategoryHighlight(categoryId!, highlightId).then(refetchResponse),
-        updateCategoryMainHighlight: (highlightId: string) => updateCategoryMainHighlight(categoryId!, highlightId).then(setResponse),
+        updateCategoryName: (name: string) => updateCategoryName(categoryId!, name).then(revalidateResponse),
+        updateCategoryCategory: (category: CategoryCategory) => updateCategoryCategory(categoryId!, category).then(revalidateResponse),
+        updateCategoryMetadata: (metadata: CategoryMetadata) => updateCategoryMetadata(categoryId!, metadata).then(revalidateResponse),
+        createCategoryHighlight: (photoId: string) => createCategoryHighlight(categoryId!, photoId).then(revalidateResponse),
+        removeCategoryHighlight: (highlightId: string) => removeCategoryHighlight(categoryId!, highlightId).then(revalidateResponse),
+        updateCategoryMainHighlight: (highlightId: string) => updateCategoryMainHighlight(categoryId!, highlightId).then(revalidateResponse),
         updateCategoryHighlightTier: (highlightId: string, tier: HighlightTier) =>
-            updateHighlightTier(highlightId, tier).then(refetchResponse),
+            updateHighlightTier(highlightId, tier).then(revalidateResponse),
         removeCategory: () => removeCategory(categoryId!),
-        refreshCategoryHighlights: (count: number) => refreshCategoryHighlights(categoryId!, count).then(refetchResponse)
+        refreshCategoryHighlights: (count: number) => refreshCategoryHighlights(categoryId!, count).then(revalidateResponse)
     }
 }

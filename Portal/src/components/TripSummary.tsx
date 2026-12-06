@@ -59,7 +59,7 @@ export default function TripSummary({ trip, displayDeviceData, displayWarnings, 
     const { formatRefreshedBefore } = useFormatters()
     const getCachedCoordinates = useCachedCoordinates()
 
-    const { places } = useRegularPlaces({ tripId: trip?.id, include: [PlaceIncludedEntity.Categories, PlaceIncludedEntity.Dates, PlaceIncludedEntity.Notes], enabled: !!trip?.id })
+    const { places } = useRegularPlaces({ tripId: trip?.id, include: [PlaceIncludedEntity.Categories, PlaceIncludedEntity.Dates, PlaceIncludedEntity.Notes] })
     const lastSeenBridgeXDevice = useLastSeenBridgeXDevice()
 
     const currentSunAltitude = lastSeenBridgeXDevice?.data?.latitude && lastSeenBridgeXDevice?.data?.longitude ? Math.round(getSunAltitude(getCurrentTimestamp(), lastSeenBridgeXDevice.data as Coordinates)) : undefined

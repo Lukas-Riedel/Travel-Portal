@@ -92,30 +92,20 @@ export default function AdminPage() {
     const [selectedKey, setSelectedKey] = useQueryParamState(KEY_URL_QUERY_PARAM_NAME)
     const [selectedTab, setSelectedTab] = useQueryParamState(TAB_URL_QUERY_PARAM_NAME, AdminMenuTabName.Trip)
 
-    const isTripTab = selectedTab === AdminMenuTabName.Trip
-    const isFlightsTab = selectedTab === AdminMenuTabName.Flights
-    const isAirlinesTab = selectedTab === AdminMenuTabName.Airlines
-    const isDataConsistencyIssuesTab = selectedTab === AdminMenuTabName.DataConsistencyIssues
-    const isPermanentPlacesTab = selectedTab === AdminMenuTabName.PermanentPlaces
-    const isSubscriptionsTab = selectedTab === AdminMenuTabName.ActiveSubscriptions
-    const isRegionsTab = selectedTab === AdminMenuTabName.Regions
-    const isDocumentsTab = selectedTab === AdminMenuTabName.Documents
-    const isVouchersTab = selectedTab === AdminMenuTabName.Vouchers
-    const isTasksTab = selectedTab === AdminMenuTabName.Tasks
-
-    const { airlines, createAirline, createAirlineCode, updateAirlineName, updateAirlineLogo, removeAirline, removeAirlineCode } = useAirlines({ enabled: isFlightsTab || isAirlinesTab || isDataConsistencyIssuesTab })
-    const { updateAirportLongName, updateAirportCountry } = useAirports({ enabled: isDataConsistencyIssuesTab })
+    const { airlines, createAirline, createAirlineCode, updateAirlineName, updateAirlineLogo, removeAirline, removeAirlineCode } = useAirlines()
+    const { updateAirportLongName, updateAirportCountry } = useAirports()
     const devices = useDevices({ type: DeviceType.Agent })
-    const { trips, createTripTask, removeTripTask, updateTripTaskTitle, updateTripTaskPriority } = useRegularTrips({ include: [TripIncludedEntity.WatchedFlights, TripIncludedEntity.Tasks], enabled: isFlightsTab || isTasksTab })
+    const { trips, createTripTask, removeTripTask, updateTripTaskTitle, updateTripTaskPriority } = useRegularTrips({ include: [TripIncludedEntity.WatchedFlights, TripIncludedEntity.Tasks] })
     const { trip: upcomingOrCurrentTrip, createTripNote, removeTripNote, createTripExpense, updateTripNoteContent,
         updateTripExpenseDescription, updateTripExpenseValue, removeTripExpense } = useUpcomingOrCurrentTrip()
-    const { places: permanentPlaces, createPermanentPlace, removePermanentPlace } = useRegularPlaces({ include: [PlaceIncludedEntity.Categories], minStart: 0, maxEnd: 0, enabled: isPermanentPlacesTab })
-    const { subscriptions, createSubscription, removeSubscription } = useSubscriptions({ enabled: isTripTab || isSubscriptionsTab })
-    const { documents, createDocument, removeDocument } = useDocuments({ enabled: isDocumentsTab })
-    const { vouchers, createVoucher, updateVoucherValue, removeVoucher } = useVouchers({ enabled: isTripTab || isVouchersTab })
-    const categories = useCategories({ enabled: isRegionsTab })
-    const { createGeographicalRegion, createCompositeRegion } = useRegions({ enabled: false })
-    const countryCategories = useCategories({ categories: [CategoryCategory.Country], enabled: isRegionsTab })
+    const { places: permanentPlaces, createPermanentPlace, removePermanentPlace } = useRegularPlaces({ include: [PlaceIncludedEntity.Categories], minStart: 0, maxEnd: 0 })
+    const { subscriptions, createSubscription, removeSubscription } = useSubscriptions()
+    const { documents, createDocument, removeDocument } = useDocuments()
+    const { vouchers, createVoucher, updateVoucherValue, removeVoucher } = useVouchers()
+    const categories = useCategories()
+    const { createGeographicalRegion, createCompositeRegion } = useRegions()
+    const countryCategories = useCategories({ categories: [CategoryCategory.Country] })
+    const dataConsistencyIssues = useDataConsistencyIssues()
 
     const categoriesWithRegions = categories?.filter(category => category.category !== CategoryCategory.Country) ?? null
 
@@ -200,9 +190,6 @@ export default function AdminPage() {
     ]
 
     const activeTab = tabs.find(tab => tab.name === selectedTab)?.name
-
-    // TODO: This is temporary to stop fetching data consistency issues every time since there are too many of them right now. The assumption is that there will always be a very little of them otherwise.
-    const dataConsistencyIssues = useDataConsistencyIssues(activeTab === AdminMenuTabName.DataConsistencyIssues)
 
     const doGetAirportLocalTime = async (airportName: string, time: Date) => getAirportLocalTime(t("airport.format", { name: airportName }), time)
 

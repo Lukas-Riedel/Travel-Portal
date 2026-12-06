@@ -1,10 +1,6 @@
 import "./index.css"
 import "./i18n.js"
 
-import { createAsyncStoragePersister } from "@tanstack/query-async-storage-persister"
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
-import { persistQueryClient } from "@tanstack/react-query-persist-client"
-import localforage from "localforage"
 import React from "react"
 import {
     Links,
@@ -21,34 +17,9 @@ import { ConfigurationProvider } from "./contexts/ConfigContext.js"
 import { LocationProvider } from "./contexts/LocationContext.js"
 import { NotificationProvider } from "./contexts/NotificationContext.js"
 import type { RootLoaderResult } from "./types/RootLoaderResult.ts"
-import { IS_SERVER } from "./utils/envUtils.ts"
 
 export { loader } from "./loaders/rootLoader.ts"
 export { shouldRevalidate } from "./utils/navigationUtils.ts"
-
-let queryClient: QueryClient | undefined
-
-if (!IS_SERVER) {
-    queryClient = new QueryClient({
-        defaultOptions: {
-            queries: {
-                gcTime: 1000 * 60 * 60 * 24,
-                staleTime: 1000 * 60 * 60 * 24
-            }
-        }
-    })
-
-    const persister = createAsyncStoragePersister({
-        storage: localforage,
-        key: "REACT_QUERY_OFFLINE_CACHE"
-    })
-
-    persistQueryClient({
-        queryClient,
-        persister,
-        maxAge: 1000 * 60 * 60 * 24
-    })
-}
 
 export function Layout({ children }: { children: React.ReactNode }) {
   return (
@@ -72,21 +43,18 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 
 export default function App() {
-  const client = queryClient || new QueryClient()
   const { authSession, configuration } = useLoaderData<RootLoaderResult>()
 
   return (
-    <QueryClientProvider client={client}>
-      <AuthProvider initialAuth={authSession}>
-        <ConfigurationProvider initialConfiguration={configuration}>
-          <NotificationProvider>
-            <LocationProvider>
-              <AppNotifications />
-              <Outlet />
-            </LocationProvider>
-          </NotificationProvider>
-        </ConfigurationProvider>
-      </AuthProvider>
-    </QueryClientProvider>
+    <AuthProvider initialAuth={authSession}>
+      <ConfigurationProvider initialConfiguration={configuration}>
+        <NotificationProvider>
+          <LocationProvider>
+            <AppNotifications />
+            <Outlet />
+          </LocationProvider>
+        </NotificationProvider>
+      </ConfigurationProvider>
+    </AuthProvider>
   )
 }

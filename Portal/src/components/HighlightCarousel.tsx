@@ -8,13 +8,11 @@ import { useTranslation } from "react-i18next"
 import { TailSpin } from "react-loader-spinner"
 import { v4 as uuidv4 } from "uuid"
 
-import { listPlaceAlbumPhotos } from "../clients/coreClient.ts"
+import { listPlaceAlbumPhotos, listRegularPlaces } from "../clients/coreClient.ts"
 import Slider from "../components/Slider.tsx"
 import { useOnlineAgents } from "../hooks/useOnlineAgents.ts"
 import { usePredefinedUserInput } from "../hooks/usePredefinedUserInput.ts"
-import { useRegularPlaces } from "../hooks/useRegularPlaces"
-import type { Highlight, HighlightTier, Photo, Place } from "../types/CoreSwaggerTypes.ts"
-import { PlaceIncludedEntity } from "../types/CoreSwaggerTypes.ts"
+import { type Highlight, type HighlightTier, type Photo, type Place, PlaceIncludedEntity } from "../types/CoreSwaggerTypes.ts"
 import type { Highlightable } from "../types/Highlightable.ts"
 import { getOnlyElement } from "../utils/collectionUtils.ts"
 
@@ -69,7 +67,33 @@ export default function HighlightCarousel({ highlights, place, onPhotoReplaced, 
     const [rotation, setRotation] = useState(DEFAULT_ROTATION)
     const [croppedAreaPixels, setCroppedAreaPixels] = useState<Area | null>(null)
 
-    const { places: currentHighlightPlaces } = useRegularPlaces({ enabled: !!shuffledHighlights[currentHighlightIndex]?.photo?.id, photoId: shuffledHighlights[currentHighlightIndex]?.photo?.id, include: [PlaceIncludedEntity.Dates] })
+    const currentHighlightPhotoId = shuffledHighlights[currentHighlightIndex]?.photo?.id
+    const [currentHighlightPlaces, setCurrentHighlightPlaces] = useState<Place[] | null>(null)
+
+    useEffect(() => {
+        setCurrentHighlightPlaces(null)
+        if (!currentHighlightPhotoId) {
+            return
+        }
+
+        let cancelled = false
+        listRegularPlaces({ photoId: currentHighlightPhotoId, include: [PlaceIncludedEntity.Dates] })
+            .then(places => {
+                if (!cancelled) {
+                    setCurrentHighlightPlaces(places)
+                }
+            })
+            .catch(() => {
+                if (!cancelled) {
+                    setCurrentHighlightPlaces([])
+                }
+            })
+
+        return () => {
+            cancelled = true
+        }
+    }, [currentHighlightPhotoId])
+
     const currentHighlightAlbumId = useMemo(() => getOnlyElement(currentHighlightPlaces?.flatMap(place => place.dates)?.map(date => date?.album).filter((a): a is NonNullable<typeof a> => a != null).map(album => album.id)), [currentHighlightPlaces])
     const currentHighlightAlbumName = useMemo(() => getOnlyElement(currentHighlightPlaces?.flatMap(place => place.dates)?.map(date => date?.album).filter((a): a is NonNullable<typeof a> => a != null).map(album => album.name)), [currentHighlightPlaces])
     const [currentHighlightReferencePhotoUrl, setCurrentHighlightReferencePhotoUrl] = useState<string | null>(null)
@@ -85,11 +109,10 @@ export default function HighlightCarousel({ highlights, place, onPhotoReplaced, 
         }
 
         setCurrentHighlightReferencePhotoUrl(null)
-        const photoId = shuffledHighlights[currentHighlightIndex]?.photo?.id
-        if (photoId) {
-            fetchAndSetPhotoUrl(photoId)
+        if (currentHighlightPhotoId) {
+            fetchAndSetPhotoUrl(currentHighlightPhotoId)
         }
-    }, [place?.id, currentHighlightAlbumId, shuffledHighlights, currentHighlightIndex])
+    }, [place?.id, currentHighlightAlbumId, currentHighlightPhotoId])
 
     const onCropComplete = useCallback((_: Area, croppedAreaPixels: Area) => {
         setCroppedAreaPixels(croppedAreaPixels)
