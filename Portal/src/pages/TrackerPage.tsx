@@ -8,6 +8,8 @@ import { useTimeTrackingEvents } from "../hooks/useTimeTrackingEvents"
 import { TimeTrackingEventType, TripIncludedEntity, UserRole } from "../types/CoreSwaggerTypes.ts"
 import { isFutureTrip } from "../utils/tripUtils.ts"
 
+export { loader } from "../loaders/trackerLoader.ts"
+
 const TRACKED_EVENT_TYPES = [TimeTrackingEventType.Overtime, TimeTrackingEventType.Vacation, TimeTrackingEventType.Selfcare, TimeTrackingEventType.Bonus, TimeTrackingEventType.PlannedWork]
 
 export default function TrackerPage() {

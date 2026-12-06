@@ -1,18 +1,18 @@
 import { useMemo } from "react"
 
-import { createTimeTrackingEvent, listTimeTrackingEvents, removeTimeTrackingEvent } from "../clients/coreClient.ts"
+import { createTimeTrackingEvent, removeTimeTrackingEvent } from "../clients/coreClient.ts"
+import { timeTrackingEventsQuery } from "../queries/timeTrackingEventsQuery.ts"
 import type { TimeTrackingEventType } from "../types/CoreSwaggerTypes.ts"
 import type { UseTimeTrackingEventsResult } from "../types/UseTimeTrackingEventsResult.ts"
 import { ONE_HOUR_SECONDS } from "../utils/timeUtils.ts"
 import { useQuery } from "./useQuery.ts"
 
-// TODO: Rewrite using useQueries from @tanstack/react-query to avoid calling hooks inside a .map() callback.
+// TODO: Rewrite to avoid calling hooks inside a .map() callback.
 export const useTimeTrackingEvents = (allowedTypes: TimeTrackingEventType[]): UseTimeTrackingEventsResult => {
     const queries = allowedTypes.map(type =>
         // eslint-disable-next-line react-hooks/rules-of-hooks
         useQuery({
-            queryKey: ["listTimeTrackingEvents", type],
-            queryFn: () => listTimeTrackingEvents({ type }),
+            ...timeTrackingEventsQuery(type),
             staleTime: ONE_HOUR_SECONDS * 1000
         })
     )
