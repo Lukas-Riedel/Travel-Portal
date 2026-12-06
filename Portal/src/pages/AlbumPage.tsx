@@ -8,6 +8,8 @@ import { usePlaceAlbumPhotos } from "../hooks/usePlaceAlbumPhotos.ts"
 import { UserRole } from "../types/CoreSwaggerTypes.ts"
 import { getPlaceDateByAlbumId } from "../utils/placeUtils.ts"
 
+export { loader } from "../loaders/albumLoader.ts"
+
 export default function AlbumPage() {
     const { placeId, albumId } = useParams()
     const { hasRole } = useAuth()
