@@ -1,4 +1,4 @@
-import { listYears } from "../clients/coreClient.ts"
+import { yearsQuery } from "../queries/yearsQuery.ts"
 import type { YearIncludedEntity } from "../types/CoreSwaggerTypes.ts"
 import type { UseYearsResult } from "../types/UseYearsResult.ts"
 import { ONE_DAY_SECONDS } from "../utils/timeUtils.ts"
@@ -10,8 +10,7 @@ interface UseYearsProps {
 
 export const useYears = ({ include }: UseYearsProps = {}): UseYearsResult => {
     const { response } = useQuery({
-        queryKey: ["listYears", ...(include ?? [])],
-        queryFn: () => listYears({ include }),
+        ...yearsQuery({ include }),
         staleTime: ONE_DAY_SECONDS * 1000
     })
 

@@ -42,8 +42,7 @@ export async function loader({ context, params }: LoaderProps): Promise<PageLoad
             maxYear: futureTrips?.at(-1)?.year
         })
         const publicHolidaysResult = hasRole(roles, UserRole.PortalFutureRead) && configuration?.homeLocation?.countryCode
-            ? await publicHolidays.queryFn().catch(() => [])
-            : undefined
+            ? await publicHolidays.queryFn() : undefined
 
         return {
             queries: {

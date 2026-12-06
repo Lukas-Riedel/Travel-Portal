@@ -12,6 +12,8 @@ import { PlaceSortingStrategy, UserRole } from "../types/CoreSwaggerTypes.ts"
 import { getCurrentYear } from "../utils/timeUtils.ts"
 import { isFutureTrip } from "../utils/tripUtils.ts"
 
+export { loader } from "../loaders/yearsLoader.ts"
+
 export default function YearsPage() {
     const { hasRole } = useAuth()
 
