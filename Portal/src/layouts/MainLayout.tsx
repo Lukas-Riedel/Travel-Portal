@@ -26,7 +26,7 @@ import {
 } from "lucide-react"
 import { useEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
-import { Link, Outlet, useLocation } from "react-router-dom"
+import { Link, Outlet, useLocation, useNavigation } from "react-router-dom"
 
 import { search } from "../clients/coreClient.ts"
 import AppLink from "../components/AppLink.tsx"
@@ -99,6 +99,7 @@ export default function MainLayout() {
     const { isLoggedIn, username, login, logout, hasRole } = useAuth()
     const { configuration } = useConfiguration()
     const location = useLocation()
+    const navigation = useNavigation()
     const { t } = useTranslation()
     const { showLogoutToast, showLoginToast } = usePredefinedUserInput()
 
@@ -291,7 +292,7 @@ export default function MainLayout() {
 
     return (
         <div className="min-h-screen bg-gray-100 text-gray-900">
-            <header className="bg-white shadow-md xl:sticky top-0 z-50">
+            <header className="relative bg-white shadow-md xl:sticky top-0 z-50">
                 <div className="max-w-6xl mx-auto px-8 py-4 flex items-center justify-center md:justify-between">
                     <AppLink to={StaticNavigationTarget.Home}>
                         <img
@@ -370,6 +371,11 @@ export default function MainLayout() {
                             ))}
                         </ul>
                     </nav>
+                )}
+                {navigation.state !== "idle" && (
+                    <div className="absolute inset-x-0 bottom-0 z-[1] h-0.5 overflow-hidden bg-blue-100">
+                        <div className="navigation-progress h-full w-1/3 bg-blue-600" />
+                    </div>
                 )}
             </header>
             {isSearchOpen && (
