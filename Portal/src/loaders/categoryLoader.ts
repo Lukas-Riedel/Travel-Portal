@@ -19,12 +19,7 @@ interface LoaderProps {
 export async function loader({ context, params }: LoaderProps): Promise<PageLoaderResult> {
     const roles = context.authSession?.roles ?? []
     const category = categoryQuery(params.categoryId)
-    const places = regularPlacesQuery({
-        categoryId: params.categoryId,
-        maxEnd: hasRole(roles, UserRole.PortalFutureRead) ? Number.MAX_SAFE_INTEGER : getCurrentOrMaximumAllowedTimestamp(),
-        include: [PlaceIncludedEntity.Categories],
-        sort: PlaceSortingStrategy.ValueScore
-    })
+    const places = regularPlacesQuery({ categoryId: params.categoryId, maxEnd: hasRole(roles, UserRole.PortalFutureRead) ? Number.MAX_SAFE_INTEGER : getCurrentOrMaximumAllowedTimestamp(), include: [PlaceIncludedEntity.Categories], sort: PlaceSortingStrategy.ValueScore })
     const agentDevices = devicesQuery({ type: DeviceType.Agent })
 
     return withAccessToken(context.authSession?.accessToken, async () => {

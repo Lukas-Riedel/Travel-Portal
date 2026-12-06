@@ -13,12 +13,14 @@ import { useQuery } from "./useQuery.ts"
 interface UseRegularTripsProps {
     year?: number
     include?: TripIncludedEntity[]
+    enabled?: boolean
 }
 
-export const useRegularTrips = ({ year, include }: UseRegularTripsProps = {}): UseRegularTripsResult => {
+export const useRegularTrips = ({ year, include, enabled }: UseRegularTripsProps = {}): UseRegularTripsResult => {
     const { response, refetchResponse } = useQuery({
         ...regularTripsQuery({ year, include }),
-        staleTime: ONE_HOUR_SECONDS * 1000
+        staleTime: ONE_HOUR_SECONDS * 1000,
+        enabled
     })
 
     return {

@@ -23,16 +23,8 @@ interface LoaderProps {
 export async function loader({ context, params }: LoaderProps): Promise<PageLoaderResult> {
     const roles = context.authSession?.roles ?? []
     const trip = tripQuery(params.tripId)
-    const regularPlaces = regularPlacesQuery({
-        tripId: params.tripId,
-        include: [PlaceIncludedEntity.Categories, PlaceIncludedEntity.Dates, PlaceIncludedEntity.Notes],
-        sort: PlaceSortingStrategy.ValueScore
-    })
-    const candidatePlaces = candidatePlacesQuery({
-        tripId: params.tripId,
-        include: [PlaceIncludedEntity.Categories, PlaceIncludedEntity.Dates, PlaceIncludedEntity.Notes],
-        sort: PlaceSortingStrategy.ValueScore
-    })
+    const regularPlaces = regularPlacesQuery({ tripId: params.tripId, include: [PlaceIncludedEntity.Categories, PlaceIncludedEntity.Dates, PlaceIncludedEntity.Notes], sort: PlaceSortingStrategy.ValueScore })
+    const candidatePlaces = candidatePlacesQuery({ tripId: params.tripId, include: [PlaceIncludedEntity.Categories, PlaceIncludedEntity.Dates, PlaceIncludedEntity.Notes], sort: PlaceSortingStrategy.ValueScore })
     const candidateTrips = candidateTripsQuery()
     const regularTrips = regularTripsQuery()
     const agentDevices = devicesQuery({ type: DeviceType.Agent })

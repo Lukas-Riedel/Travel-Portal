@@ -5,10 +5,15 @@ import type { UseVouchersResult } from "../types/UseVouchersResult.ts"
 import { ONE_DAY_SECONDS } from "../utils/timeUtils.ts"
 import { useQuery } from "./useQuery.ts"
 
-export const useVouchers = (): UseVouchersResult => {
+interface UseVouchersProps {
+    enabled?: boolean
+}
+
+export const useVouchers = ({ enabled }: UseVouchersProps = {}): UseVouchersResult => {
     const { response, refetchResponse } = useQuery({
         ...vouchersQuery(),
-        staleTime: ONE_DAY_SECONDS * 1000
+        staleTime: ONE_DAY_SECONDS * 1000,
+        enabled
     })
 
     return {

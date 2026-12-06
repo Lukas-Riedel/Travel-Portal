@@ -10,7 +10,7 @@ import { getRecentPlacesLimit } from "../utils/navigationUtils.ts"
 import { getQueryDataKey } from "../utils/queryUtils.ts"
 import { hasRole } from "../utils/roleUtils.ts"
 import { getCurrentOrMaximumAllowedTimestamp } from "../utils/timeUtils.ts"
-import { isCurrentTrip, isFutureTrip } from "../utils/tripUtils.ts"
+import { isUpcomingOrCurrentTrip } from "../utils/tripUtils.ts"
 
 interface LoaderProps {
     context: LoaderContext
@@ -20,20 +20,11 @@ interface LoaderProps {
 export async function loader({ context, request }: LoaderProps): Promise<PageLoaderResult> {
     const roles = context.authSession?.roles ?? []
     const limit = getRecentPlacesLimit(new URL(request.url).searchParams)
-    const recentPlaces = regularPlacesQuery({
-        include: [PlaceIncludedEntity.Categories, PlaceIncludedEntity.Dates, PlaceIncludedEntity.Excerpt],
-        maxEnd: getCurrentOrMaximumAllowedTimestamp(),
-        sort: PlaceSortingStrategy.ValueOldestWithTrip,
-        limit
-    })
-    const mapPlaces = regularPlacesQuery({
-        maxEnd: hasRole(roles, UserRole.PortalFutureRead) ? Number.MAX_SAFE_INTEGER : getCurrentOrMaximumAllowedTimestamp(),
-        sort: PlaceSortingStrategy.ValueScore
-    })
+    const recentPlaces = regularPlacesQuery({ include: [PlaceIncludedEntity.Categories, PlaceIncludedEntity.Dates, PlaceIncludedEntity.Excerpt], maxEnd: getCurrentOrMaximumAllowedTimestamp(), sort: PlaceSortingStrategy.ValueOldestWithTrip, limit })
+    const mapPlaces = regularPlacesQuery({ maxEnd: hasRole(roles, UserRole.PortalFutureRead) ? Number.MAX_SAFE_INTEGER : getCurrentOrMaximumAllowedTimestamp(), sort: PlaceSortingStrategy.ValueScore })
     const regularTrips = regularTripsQuery()
     const bridgeXDevices = devicesQuery({ type: DeviceType.Bridgex })
     const agentDevices = devicesQuery({ type: DeviceType.Agent })
-
     const configuration = await getConfiguration(context)
 
     return withAccessToken(context.authSession?.accessToken, async () => {
@@ -45,7 +36,7 @@ export async function loader({ context, request }: LoaderProps): Promise<PageLoa
             hasRole(roles, UserRole.DeviceRead) ? agentDevices.queryFn() : undefined
         ])
 
-        const upcomingOrCurrentTripId = tripsResult?.find(trip => isCurrentTrip(trip, configuration?.homeLocation?.timezone) || isFutureTrip(trip))?.id
+        const upcomingOrCurrentTripId = tripsResult?.find(trip => isUpcomingOrCurrentTrip(trip, configuration?.homeLocation?.timezone))?.id
         const upcomingOrCurrentTrip = tripQuery(upcomingOrCurrentTripId)
         const tripPlaces = regularPlacesQuery({ tripId: upcomingOrCurrentTripId, include: [PlaceIncludedEntity.Categories, PlaceIncludedEntity.Dates, PlaceIncludedEntity.Notes] })
 

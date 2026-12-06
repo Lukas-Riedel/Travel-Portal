@@ -1,13 +1,18 @@
-import { createDocument, listDocuments, removeDocument } from "../clients/coreClient.ts"
+import { createDocument, removeDocument } from "../clients/coreClient.ts"
+import { documentsQuery } from "../queries/documentsQuery.ts"
 import type { UseDocumentsResult } from "../types/UseDocumentsResult.ts"
 import { ONE_DAY_SECONDS } from "../utils/timeUtils.ts"
 import { useQuery } from "./useQuery.ts"
 
-export const useDocuments = (): UseDocumentsResult => {
+interface UseDocumentsProps {
+    enabled?: boolean
+}
+
+export const useDocuments = ({ enabled }: UseDocumentsProps = {}): UseDocumentsResult => {
     const { response, refetchResponse } = useQuery({
-        queryKey: ["listDocuments"],
-        queryFn: listDocuments,
-        staleTime: ONE_DAY_SECONDS * 1000
+        ...documentsQuery(),
+        staleTime: ONE_DAY_SECONDS * 1000,
+        enabled
     })
 
     return {

@@ -1,6 +1,7 @@
 import type { GeoJSON } from "geojson"
 
-import { createCompositeRegion, createGeographicalRegion, listRegions } from "../clients/coreClient.ts"
+import { createCompositeRegion, createGeographicalRegion } from "../clients/coreClient.ts"
+import { regionsQuery } from "../queries/regionsQuery.ts"
 import type { UseRegionsResult } from "../types/UseRegionsResult.ts"
 import { ONE_DAY_SECONDS } from "../utils/timeUtils.ts"
 import { useQuery } from "./useQuery.ts"
@@ -12,8 +13,7 @@ interface UseRegionsProps {
 
 export const useRegions = ({ name, enabled }: UseRegionsProps = {}): UseRegionsResult => {
     const { response, refetchResponse } = useQuery({
-        queryKey: ["listRegions", name ?? ""],
-        queryFn: () => listRegions({ name }),
+        ...regionsQuery({ name }),
         staleTime: ONE_DAY_SECONDS * 1000,
         enabled
     })

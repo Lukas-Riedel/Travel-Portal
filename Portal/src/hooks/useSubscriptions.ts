@@ -5,10 +5,15 @@ import type { UseSubscriptionsResult } from "../types/UseSubscriptionsResult.ts"
 import { ONE_DAY_SECONDS } from "../utils/timeUtils.ts"
 import { useQuery } from "./useQuery.ts"
 
-export const useSubscriptions = (): UseSubscriptionsResult => {
+interface UseSubscriptionsProps {
+    enabled?: boolean
+}
+
+export const useSubscriptions = ({ enabled }: UseSubscriptionsProps = {}): UseSubscriptionsResult => {
     const { response, refetchResponse } = useQuery({
         ...subscriptionsQuery(),
-        staleTime: ONE_DAY_SECONDS * 1000
+        staleTime: ONE_DAY_SECONDS * 1000,
+        enabled
     })
 
     return {

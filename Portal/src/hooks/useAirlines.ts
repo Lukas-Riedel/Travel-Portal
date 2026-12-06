@@ -11,10 +11,15 @@ import type { UseAirlinesResult } from "../types/UseAirlinesResult.ts"
 import { ONE_DAY_SECONDS } from "../utils/timeUtils.ts"
 import { useQuery } from "./useQuery.ts"
 
-export const useAirlines = (): UseAirlinesResult => {
+interface UseAirlinesProps {
+    enabled?: boolean
+}
+
+export const useAirlines = ({ enabled }: UseAirlinesProps = {}): UseAirlinesResult => {
     const { response, refetchResponse } = useQuery({
         ...airlinesQuery(),
-        staleTime: ONE_DAY_SECONDS * 1000
+        staleTime: ONE_DAY_SECONDS * 1000,
+        enabled
     })
 
     return {

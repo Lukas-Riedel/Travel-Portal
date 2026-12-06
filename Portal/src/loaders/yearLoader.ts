@@ -23,15 +23,8 @@ export async function loader({ context, params }: LoaderProps): Promise<PageLoad
     const roles = context.authSession?.roles ?? []
     const year = Number(params.year)
     const yearData = yearQuery(year)
-    const places = regularPlacesQuery({
-        year,
-        maxEnd: hasRole(roles, UserRole.PortalFutureRead) ? Number.MAX_SAFE_INTEGER : getCurrentOrMaximumAllowedTimestamp(),
-        include: [PlaceIncludedEntity.Dates, PlaceIncludedEntity.Categories, PlaceIncludedEntity.Notes]
-    })
-    const trips = regularTripsQuery({
-        year,
-        include: [TripIncludedEntity.Expenses, TripIncludedEntity.Flights]
-    })
+    const places = regularPlacesQuery({ year, maxEnd: hasRole(roles, UserRole.PortalFutureRead) ? Number.MAX_SAFE_INTEGER : getCurrentOrMaximumAllowedTimestamp(), include: [PlaceIncludedEntity.Dates, PlaceIncludedEntity.Categories, PlaceIncludedEntity.Notes] })
+    const trips = regularTripsQuery({ year, include: [TripIncludedEntity.Expenses, TripIncludedEntity.Flights] })
     const agentDevices = devicesQuery({ type: DeviceType.Agent })
     const configuration = await getConfiguration(context)
 
