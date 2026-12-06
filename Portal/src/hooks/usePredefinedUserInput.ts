@@ -2,7 +2,6 @@ import { format, fromUnixTime } from "date-fns"
 import type { Feature, GeoJSON, Geometry } from "geojson"
 import { useTranslation } from "react-i18next"
 
-import { useConfiguration } from "../contexts/ConfigContext.tsx"
 import type { AppConfiguration } from "../types/CoreSwaggerTypes.ts"
 import {
     type Airline,
@@ -45,7 +44,6 @@ import { useUserInput } from "./useUserInput.tsx"
 
 export const usePredefinedUserInput = (): UsePredefinedUserInputResult => {
     const { showConfirmToast, showInputToast, showFormToast, showBranchingToast } = useUserInput()
-    const { configuration } = useConfiguration()
     const { t } = useTranslation()
     const { formatMillimeters, formatDuration } = useFormatters()
 

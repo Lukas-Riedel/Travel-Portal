@@ -10,6 +10,8 @@ import { useLifestyleEvents } from "../hooks/useLifestyleEvents.ts"
 import { UserRole } from "../types/CoreSwaggerTypes.ts"
 import { getCurrentTimestamp, ONE_DAY_SECONDS } from "../utils/timeUtils.ts"
 
+export { loader } from "../loaders/lifestyleLoader.ts"
+
 const MONITORED_PERIOD_DAYS = 30
 const RECENT_PERIOD_DAYS = 10
 
