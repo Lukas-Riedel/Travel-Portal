@@ -15,6 +15,8 @@ import { usePredefinedUserInput } from "../hooks/usePredefinedUserInput.ts"
 import { CategoryCategory, PlaceIncludedEntity, UserRole } from "../types/CoreSwaggerTypes.ts"
 import { getPlaceCategory } from "../utils/placeUtils.ts"
 
+export { loader } from "../loaders/candidateCategoryLoader.ts"
+
 export default function CandidateCategoryPage() {
     const { categoryId } = useParams()
     const { showCreatePlaceToast } = usePredefinedUserInput()
