@@ -18,10 +18,7 @@ interface LoaderProps {
 export async function loader({ context }: LoaderProps): Promise<PageLoaderResult> {
     const roles = context.authSession?.roles ?? []
     const years = yearsQuery()
-    const places = regularPlacesQuery({
-        maxEnd: hasRole(roles, UserRole.PortalFutureRead) ? Number.MAX_SAFE_INTEGER : getCurrentOrMaximumAllowedTimestamp(),
-        sort: PlaceSortingStrategy.ValueScore
-    })
+    const places = regularPlacesQuery({ maxEnd: hasRole(roles, UserRole.PortalFutureRead) ? Number.MAX_SAFE_INTEGER : getCurrentOrMaximumAllowedTimestamp(), sort: PlaceSortingStrategy.ValueScore })
     const trips = regularTripsQuery()
     const configuration = await getConfiguration(context)
 

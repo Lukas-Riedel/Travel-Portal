@@ -7,6 +7,8 @@ import { useCountryCategoriesMap } from "../hooks/useCountryCategoriesMap.ts"
 import { useTimeFilteredRegularPlaces } from "../hooks/useTimeFilteredRegularPlaces"
 import { PlaceSortingStrategy, UserRole } from "../types/CoreSwaggerTypes.ts"
 
+export { loader } from "../loaders/countriesLoader.ts"
+
 export default function CountriesPage() {
     const { hasRole } = useAuth()
 
