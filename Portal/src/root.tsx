@@ -1,4 +1,5 @@
 import "./index.css"
+import "sonner/dist/styles.css"
 import "./i18n.js"
 
 import React from "react"
