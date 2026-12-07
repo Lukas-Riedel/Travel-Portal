@@ -13,9 +13,11 @@ import { useCandidatePlaces } from "../hooks/useCandidatePlaces.ts"
 import { useCategory } from "../hooks/useCategory.ts"
 import { usePredefinedUserInput } from "../hooks/usePredefinedUserInput.ts"
 import { CategoryCategory, PlaceIncludedEntity, UserRole } from "../types/CoreSwaggerTypes.ts"
+import { PageTitleType } from "../types/PageTitleType.ts"
 import { getPlaceCategory } from "../utils/placeUtils.ts"
 
 export { loader } from "../loaders/candidateCategoryLoader.ts"
+export const handle = { pageTitle: { type: PageTitleType.Entity, queryKey: ["getCategory", "$categoryId"], nameField: "name" } as const }
 
 export default function CandidateCategoryPage() {
     const { categoryId } = useParams()

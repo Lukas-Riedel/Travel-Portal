@@ -17,9 +17,11 @@ import {
     TripIncludedEntity,
     UserRole
 } from "../types/CoreSwaggerTypes.ts"
+import { PageTitleType } from "../types/PageTitleType.ts"
 import { getTripFullName } from "../utils/tripUtils.ts"
 
 export { loader } from "../loaders/yearHighlightsLoader.ts"
+export const handle = { pageTitle: { type: PageTitleType.Entity, queryKey: ["getYear", "$year"], nameField: "id" } as const }
 
 export default function YearHighlightsPage() {
     const { year: yearParameter } = useParams()

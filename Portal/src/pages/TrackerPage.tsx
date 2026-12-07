@@ -6,11 +6,13 @@ import { usePublicHolidays } from "../hooks/usePublicHolidays"
 import { useRegularTrips } from "../hooks/useRegularTrips"
 import { useTimeTrackingEvents } from "../hooks/useTimeTrackingEvents"
 import { TimeTrackingEventType, TripIncludedEntity, UserRole } from "../types/CoreSwaggerTypes.ts"
+import { PageTitleType } from "../types/PageTitleType.ts"
 import { isFutureTrip } from "../utils/tripUtils.ts"
 
-export { loader } from "../loaders/trackerLoader.ts"
-
 const TRACKED_EVENT_TYPES = [TimeTrackingEventType.Overtime, TimeTrackingEventType.Vacation, TimeTrackingEventType.Selfcare, TimeTrackingEventType.Bonus, TimeTrackingEventType.PlannedWork]
+
+export { loader } from "../loaders/trackerLoader.ts"
+export const handle = { pageTitle: { type: PageTitleType.Section, key: "menu.label.tracker" } as const }
 
 export default function TrackerPage() {
     const { hasRole } = useAuth()

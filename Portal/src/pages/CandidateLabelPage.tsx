@@ -13,9 +13,11 @@ import { useCandidatePlaces } from "../hooks/useCandidatePlaces.ts"
 import { useLabel } from "../hooks/useLabel.ts"
 import { usePredefinedUserInput } from "../hooks/usePredefinedUserInput.ts"
 import { CategoryCategory, PlaceIncludedEntity, UserRole } from "../types/CoreSwaggerTypes.ts"
+import { PageTitleType } from "../types/PageTitleType.ts"
 import { getPlaceCategory } from "../utils/placeUtils.ts"
 
 export { loader } from "../loaders/candidateLabelLoader.ts"
+export const handle = { pageTitle: { type: PageTitleType.Entity, queryKey: ["getLabel", "$labelId"], nameField: "name" } as const }
 
 export default function CandidateLabelPage() {
     const { labelId } = useParams()

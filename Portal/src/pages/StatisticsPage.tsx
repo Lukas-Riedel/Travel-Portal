@@ -13,11 +13,13 @@ import { useStatistics } from "../hooks/useStatistics"
 import { useTimeFilteredRegularPlaces } from "../hooks/useTimeFilteredRegularPlaces"
 import { useYears } from "../hooks/useYears.ts"
 import { PlaceSortingStrategy, StatisticsName, TripIncludedEntity, UserRole, YearIncludedEntity } from "../types/CoreSwaggerTypes.ts"
+import { PageTitleType } from "../types/PageTitleType.ts"
 import { StatisticsMenuTabName } from "../types/StatisticsMenuTabName.ts"
 
-export { loader } from "../loaders/statisticsLoader.ts"
-
 const TAB_URL_QUERY_PARAM_NAME = "tab"
+
+export { loader } from "../loaders/statisticsLoader.ts"
+export const handle = { pageTitle: { type: PageTitleType.Section, key: "menu.label.statistics" } as const }
 
 const STATISTICS_TABS: Record<StatisticsName, StatisticsMenuTabName> = {
     [StatisticsName.TOTAL_VISITED_COUNTRIES_COUNT]: StatisticsMenuTabName.Places,

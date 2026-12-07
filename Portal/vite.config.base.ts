@@ -22,6 +22,7 @@ export default defineConfig(({ mode }) => {
                 manifest: {
                     name: "Osobní portál",
                     short_name: "Osobní portál",
+                    lang: "cs",
                     start_url: ".",
                     display: "standalone",
                     background_color: "#ffffff",

@@ -6,8 +6,10 @@ import { useAuth } from "../contexts/AuthContext.tsx"
 import { useCountryCategoriesMap } from "../hooks/useCountryCategoriesMap.ts"
 import { useTimeFilteredRegularPlaces } from "../hooks/useTimeFilteredRegularPlaces"
 import { PlaceSortingStrategy, UserRole } from "../types/CoreSwaggerTypes.ts"
+import { PageTitleType } from "../types/PageTitleType.ts"
 
 export { loader } from "../loaders/countriesLoader.ts"
+export const handle = { pageTitle: { type: PageTitleType.Section, key: "menu.label.places" } as const }
 
 export default function CountriesPage() {
     const { hasRole } = useAuth()

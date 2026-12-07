@@ -7,9 +7,11 @@ import { useAirlines } from "../hooks/useAirlines.ts"
 import { useCountryCategoriesMap } from "../hooks/useCountryCategoriesMap.ts"
 import { useRegularTrips } from "../hooks/useRegularTrips"
 import { TripIncludedEntity, UserRole } from "../types/CoreSwaggerTypes.ts"
+import { PageTitleType } from "../types/PageTitleType.ts"
 import { getCurrentOrMaximumAllowedTimestamp } from "../utils/timeUtils.ts"
 
 export { loader } from "../loaders/flightsLoader.ts"
+export const handle = { pageTitle: { type: PageTitleType.Section, key: "menu.label.flights" } as const }
 
 export default function FlightsPage() {
     const { hasRole } = useAuth()

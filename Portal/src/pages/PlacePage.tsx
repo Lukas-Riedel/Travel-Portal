@@ -21,12 +21,14 @@ import { useOnlineAgents } from "../hooks/useOnlineAgents.ts"
 import { usePlace } from "../hooks/usePlace.js"
 import { UserRole } from "../types/CoreSwaggerTypes.ts"
 import { InternalCategoryCategory } from "../types/InternalCategoryCategory.ts"
+import { PageTitleType } from "../types/PageTitleType.ts"
 import { getAllPlaceTrips, getPastPlaceTrips, getPlaceAlbums, getPlaceCategory } from "../utils/placeUtils.ts"
 import { getCurrentOrMaximumAllowedTimestamp } from "../utils/timeUtils.ts"
 
-export { loader } from "../loaders/placeLoader.ts"
-
 const NEARBY_PLACES_COUNT = 3
+
+export { loader } from "../loaders/placeLoader.ts"
+export const handle = { pageTitle: { type: PageTitleType.Entity, queryKey: ["getPlace", "$placeId", `${NEARBY_PLACES_COUNT}`], nameField: "name" } as const }
 
 export default function PlacePage() {
     const { placeId } = useParams()

@@ -8,8 +8,11 @@ import { useChat } from "../hooks/useChat.ts"
 import { usePredefinedUserInput } from "../hooks/usePredefinedUserInput.ts"
 import { ChatMessageRole } from "../types/ChatMessageRole.ts"
 import { UserRole } from "../types/CoreSwaggerTypes.ts"
+import { PageTitleType } from "../types/PageTitleType.ts"
 
 const HIGHLIGHTS_COUNT = 3
+
+export const handle = { pageTitle: { type: PageTitleType.Section, key: "menu.label.chat" } as const }
 
 export default function ChatPage() {
     const { hasRole, username } = useAuth()
@@ -96,9 +99,9 @@ export default function ChatPage() {
                                         prose-code:bg-gray-200 prose-code:px-1 prose-code:py-0.5 prose-code:rounded prose-code:text-xs prose-code:font-mono prose-code:before:content-none prose-code:after:content-none
                                         prose-a:text-blue-600 prose-a:no-underline hover:prose-a:underline
                                         prose-strong:font-semibold prose-blockquote:border-l-gray-300 prose-blockquote:text-gray-600">
-                                    <ReactMarkdown>
-                                        {message.content}
-                                    </ReactMarkdown>
+                                        <ReactMarkdown>
+                                            {message.content}
+                                        </ReactMarkdown>
                                     </div>
                                     {message.highlights && message.highlights.length > 0 && (
                                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 mt-3">

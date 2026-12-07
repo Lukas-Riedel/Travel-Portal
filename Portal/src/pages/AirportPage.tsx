@@ -10,9 +10,11 @@ import { useAirport } from "../hooks/useAirport.ts"
 import { useCountryCategoriesMap } from "../hooks/useCountryCategoriesMap.ts"
 import { useRegularTrips } from "../hooks/useRegularTrips.ts"
 import { TripIncludedEntity, UserRole } from "../types/CoreSwaggerTypes.ts"
+import { PageTitleType } from "../types/PageTitleType.ts"
 import { getCurrentOrMaximumAllowedTimestamp } from "../utils/timeUtils.ts"
 
 export { loader } from "../loaders/airportLoader.ts"
+export const handle = { pageTitle: { type: PageTitleType.Entity, queryKey: ["getAirport", "$airportId"], nameField: "longName" } as const }
 
 export default function AirportPage() {
     const { airportId } = useParams()

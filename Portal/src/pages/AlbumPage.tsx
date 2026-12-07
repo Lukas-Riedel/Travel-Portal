@@ -6,9 +6,11 @@ import { useEvents } from "../hooks/useEvents.ts"
 import { usePlace } from "../hooks/usePlace.ts"
 import { usePlaceAlbumPhotos } from "../hooks/usePlaceAlbumPhotos.ts"
 import { UserRole } from "../types/CoreSwaggerTypes.ts"
+import { PageTitleType } from "../types/PageTitleType.ts"
 import { getPlaceDateByAlbumId } from "../utils/placeUtils.ts"
 
 export { loader } from "../loaders/albumLoader.ts"
+export const handle = { pageTitle: { type: PageTitleType.Entity, queryKey: ["getPlace", "$placeId"], nameField: "name" } as const }
 
 export default function AlbumPage() {
     const { placeId, albumId } = useParams()

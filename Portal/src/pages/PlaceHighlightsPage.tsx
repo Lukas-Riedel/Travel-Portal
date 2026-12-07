@@ -10,10 +10,12 @@ import { useOnlineAgents } from "../hooks/useOnlineAgents.ts"
 import { usePlace } from "../hooks/usePlace"
 import { HighlightTier, type Photo, UserRole } from "../types/CoreSwaggerTypes.ts"
 import { InternalCategoryCategory } from "../types/InternalCategoryCategory.ts"
+import { PageTitleType } from "../types/PageTitleType.ts"
 import { getPlaceCategory } from "../utils/placeUtils.ts"
 import { formatTimestamp, getCurrentTimestamp } from "../utils/timeUtils.ts"
 
 export { loader } from "../loaders/placeHighlightsLoader.ts"
+export const handle = { pageTitle: { type: PageTitleType.Entity, queryKey: ["getPlace", "$placeId"], nameField: "name" } as const }
 
 export default function PlaceHighlightsPage() {
     const { placeId } = useParams()

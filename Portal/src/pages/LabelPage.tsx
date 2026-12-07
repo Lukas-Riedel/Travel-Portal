@@ -15,9 +15,11 @@ import { usePredefinedUserInput } from "../hooks/usePredefinedUserInput.ts"
 import { useTimeFilteredRegularPlaces } from "../hooks/useTimeFilteredRegularPlaces"
 import { AppLinkTarget } from "../types/AppLinkTarget.ts"
 import { CategoryCategory, PlaceIncludedEntity, PlaceSortingStrategy, UserRole } from "../types/CoreSwaggerTypes.ts"
+import { PageTitleType } from "../types/PageTitleType.ts"
 import { getPlaceCategory } from "../utils/placeUtils.ts"
 
 export { loader } from "../loaders/labelLoader.ts"
+export const handle = { pageTitle: { type: PageTitleType.Entity, queryKey: ["getLabel", "$labelId"], nameField: "name" } as const }
 
 export default function LabelPage() {
     const { labelId } = useParams()

@@ -21,15 +21,17 @@ import { useTimeFilteredRegularPlaces } from "../hooks/useTimeFilteredRegularPla
 import { useTripsPlaces } from "../hooks/useTripsPlaces.ts"
 import type { Place } from "../types/CoreSwaggerTypes.ts"
 import { PlaceIncludedEntity, PlaceSortingStrategy, UserRole } from "../types/CoreSwaggerTypes.ts"
+import { PageTitleType } from "../types/PageTitleType.ts"
 import { PlansMenuTabName } from "../types/PlansMenuTabName.ts"
 import { getCurrentOrMaximumAllowedTimestamp } from "../utils/timeUtils.ts"
-
-export { loader } from "../loaders/plansLoader.ts"
 
 const DEFAULT_MAX_DISTANCE = 250
 const DEFAULT_MAX_QUALITY = 80
 
 const TAB_URL_QUERY_PARAM_NAME = "tab"
+
+export { loader } from "../loaders/plansLoader.ts"
+export const handle = { pageTitle: { type: PageTitleType.Section, key: "menu.label.plan" } as const }
 
 export default function PlansPage() {
     const { hasRole } = useAuth()

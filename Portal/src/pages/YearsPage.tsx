@@ -9,10 +9,12 @@ import { useRegularTrips } from "../hooks/useRegularTrips.js"
 import { useTimeFilteredRegularPlaces } from "../hooks/useTimeFilteredRegularPlaces.js"
 import { useYears } from "../hooks/useYears.js"
 import { PlaceSortingStrategy, UserRole } from "../types/CoreSwaggerTypes.ts"
+import { PageTitleType } from "../types/PageTitleType.ts"
 import { getCurrentYear } from "../utils/timeUtils.ts"
 import { isFutureTrip } from "../utils/tripUtils.ts"
 
 export { loader } from "../loaders/yearsLoader.ts"
+export const handle = { pageTitle: { type: PageTitleType.Section, key: "menu.label.trips" } as const }
 
 export default function YearsPage() {
     const { hasRole } = useAuth()

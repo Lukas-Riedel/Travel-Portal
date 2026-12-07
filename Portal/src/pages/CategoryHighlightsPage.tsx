@@ -14,8 +14,10 @@ import {
     PlaceSortingStrategy,
     UserRole
 } from "../types/CoreSwaggerTypes.ts"
+import { PageTitleType } from "../types/PageTitleType.ts"
 
 export { loader } from "../loaders/categoryHighlightsLoader.ts"
+export const handle = { pageTitle: { type: PageTitleType.Entity, queryKey: ["getCategory", "$categoryId"], nameField: "name" } as const }
 
 export default function CategoryHighlightsPage() {
     const { categoryId } = useParams()

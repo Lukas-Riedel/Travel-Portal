@@ -18,9 +18,11 @@ import { AppLinkTarget } from "../types/AppLinkTarget.ts"
 import type { Category, Place } from "../types/CoreSwaggerTypes.ts"
 import { CategoryCategory, PlaceIncludedEntity, PlaceSortingStrategy, UserRole } from "../types/CoreSwaggerTypes.ts"
 import { InternalCategoryCategory } from "../types/InternalCategoryCategory.ts"
+import { PageTitleType } from "../types/PageTitleType.ts"
 import { getPlaceCategory as doGetPlaceCategory } from "../utils/placeUtils.ts"
 
 export { loader } from "../loaders/categoryLoader.ts"
+export const handle = { pageTitle: { type: PageTitleType.Entity, queryKey: ["getCategory", "$categoryId"], nameField: "name" } as const }
 
 export default function CategoryPage() {
     const { categoryId } = useParams()

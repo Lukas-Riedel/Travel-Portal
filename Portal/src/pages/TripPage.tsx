@@ -32,10 +32,12 @@ import {
     UserRole
 } from "../types/CoreSwaggerTypes.ts"
 import { InternalCategoryCategory } from "../types/InternalCategoryCategory.ts"
+import { PageTitleType } from "../types/PageTitleType.ts"
 import { getPlaceCategory as doGetPlaceCategory } from "../utils/placeUtils.ts"
 import { getTripFullName, isPastTrip, isTripCandidate } from "../utils/tripUtils.ts"
 
 export { loader } from "../loaders/tripLoader.ts"
+export const handle = { pageTitle: { type: PageTitleType.Entity, queryKey: ["getTrip", "$tripId"], nameFields: ["name", "year"] } as const }
 
 export default function TripPage() {
     const { tripId } = useParams()

@@ -74,14 +74,16 @@ import {
     TripIncludedEntity,
     UserRole
 } from "../types/CoreSwaggerTypes.ts"
+import { PageTitleType } from "../types/PageTitleType.ts"
 import { getGeoFeatures, getGeoJson } from "../utils/geocodingUtils.ts"
 import { getGoogleCloudAuthenticationLink } from "../utils/navigationUtils.ts"
 import { getAirportLocalTime, getCurrentTimestamp, getNoonTimestamp, isTodayOrFutureDay } from "../utils/timeUtils.ts"
 
-export { loader } from "../loaders/adminLoader.ts"
-
 const TAB_URL_QUERY_PARAM_NAME = "tab"
 const KEY_URL_QUERY_PARAM_NAME = "key"
+
+export { loader } from "../loaders/adminLoader.ts"
+export const handle = { pageTitle: { type: PageTitleType.Section, key: "menu.label.admin" } as const }
 
 export default function AdminPage() {
     const { hasRole, accessToken } = useAuth()
