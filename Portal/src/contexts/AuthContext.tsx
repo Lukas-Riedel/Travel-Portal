@@ -1,8 +1,8 @@
 import { jwtDecode, type JwtPayload } from "jwt-decode"
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from "react"
 
-import { loginWithCredentials, logout as logoutFromServer } from "../clients/serverClient.ts"
-import { setAccessTokenResolver } from "../holders/AuthStateHolder.ts"
+import { loginWithCredentials, logout as logoutFromServer, refreshSession } from "../clients/serverClient.ts"
+import { setAccessTokenRefresher, setAccessTokenResolver } from "../holders/AuthStateHolder.ts"
 import type { AuthenticatedSession } from "../types/AuthenticatedSession.ts"
 import type { UserRole } from "../types/CoreSwaggerTypes.ts"
 import type { Credentials } from "../types/Credentials.ts"
@@ -28,8 +28,26 @@ export const AuthProvider = ({ children, initialAuth, defaultUsername }: AuthPro
     const roles = auth?.roles ?? []
 
     useEffect(() => {
+        setAuth(initialAuth ?? null)
+    }, [initialAuth])
+
+    useEffect(() => {
         setAccessTokenResolver(() => accessToken)
     }, [accessToken])
+
+    useEffect(() => {
+        setAccessTokenRefresher(async () => {
+            const refreshedAuth = await refreshSession()
+
+            // Applied immediately so the retried request does not wait for the effect above.
+            setAccessTokenResolver(() => refreshedAuth.accessToken)
+            setAuth(refreshedAuth)
+
+            return refreshedAuth.accessToken
+        })
+
+        return () => setAccessTokenRefresher(undefined)
+    }, [])
 
     const login = useCallback(async ({ username, password }: Credentials) => {
         if (typeof Android !== "undefined" && Android.login) {
@@ -62,7 +80,6 @@ export const AuthProvider = ({ children, initialAuth, defaultUsername }: AuthPro
 
     return (
         <AuthContext.Provider value={{
-            accessToken,
             hasRole,
             isLoggedIn,
             username: isLoggedIn ? username ?? undefined : undefined,

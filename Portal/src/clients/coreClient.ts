@@ -2,7 +2,7 @@ import type { AxiosInstance, AxiosRequestConfig, AxiosResponse } from "axios"
 import axios from "axios"
 import type { GeoJSON } from "geojson"
 
-import { getAuthAccessToken } from "../holders/AuthStateHolder.ts"
+import { getAuthAccessToken, refreshAuthAccessToken } from "../holders/AuthStateHolder.ts"
 import { getTransactionId } from "../holders/TransactionIdHolder.ts"
 import type { AppConfiguration } from "../types/CoreSwaggerTypes.ts"
 import type {
@@ -975,6 +975,12 @@ const coreClient: AxiosInstance = axios.create({
     }
 })
 
+declare module "axios" {
+    interface AxiosRequestConfig {
+        accessTokenRefreshed?: boolean
+    }
+}
+
 coreClient.interceptors.request.use(config => {
     const accessToken = getAuthAccessToken()
     if (accessToken) {
@@ -987,6 +993,19 @@ coreClient.interceptors.request.use(config => {
     }
 
     return config
+})
+
+coreClient.interceptors.response.use(undefined, async (error: unknown) => {
+    if (IS_SERVER || !axios.isAxiosError(error) || error.response?.status !== 401 || !error.config || error.config.accessTokenRefreshed) {
+        throw error
+    }
+
+    const accessToken = await refreshAuthAccessToken().catch(() => undefined)
+    if (!accessToken) {
+        throw error
+    }
+
+    return coreClient.request({ ...error.config, accessTokenRefreshed: true })
 })
 
 const createQueryPath = (path: string, params: Record<string, string | number | boolean | undefined>): string => {

@@ -48,6 +48,7 @@ import TripSummary from "../components/TripSummary.tsx"
 import VoucherCardGrid from "../components/VoucherCardGrid.tsx"
 import { useAuth } from "../contexts/AuthContext.tsx"
 import { useConfiguration } from "../contexts/ConfigContext.tsx"
+import { getAuthAccessToken } from "../holders/AuthStateHolder.ts"
 import { useAirlines } from "../hooks/useAirlines.ts"
 import { useAirports } from "../hooks/useAirports.ts"
 import { useCategories } from "../hooks/useCategories.ts"
@@ -86,7 +87,7 @@ export { loader } from "../loaders/adminLoader.ts"
 export const handle = { pageTitle: { type: PageTitleType.Section, key: "menu.label.admin" } as const }
 
 export default function AdminPage() {
-    const { hasRole, accessToken } = useAuth()
+    const { hasRole } = useAuth()
     const { t } = useTranslation()
     const { publishAllAlbumsInvalidatedEvent, publishFolderSynchronizationRequestedEvent, publishPhotosUploadingTriggeredEvent } = useEvents()
     const { configuration, updateConfigurationEntry } = useConfiguration()
@@ -392,11 +393,14 @@ export default function AdminPage() {
                     <form
                         action={getGoogleCloudAuthenticationLink()}
                         method="post"
-                        target="_blank">
+                        target="_blank"
+                        onSubmit={event => {
+                            const tokenInput = event.currentTarget.elements.namedItem("token") as HTMLInputElement
+                            tokenInput.value = getAuthAccessToken() ?? ""
+                        }}>
                         <input
                             type="hidden"
-                            name="token"
-                            value={accessToken} />
+                            name="token" />
                         <button
                             type="submit"
                             className="fixed bottom-8 right-8 bg-white hover:bg-gray-100 text-black p-3 rounded-full shadow-md transition-colors duration-200">

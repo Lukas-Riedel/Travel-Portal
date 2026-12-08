@@ -17,7 +17,7 @@ interface NotificationProviderProps {
 }
 
 export const NotificationProvider = ({ children }: NotificationProviderProps) => {
-    const { accessToken } = useAuth()
+    const { isLoggedIn } = useAuth()
     const { deviceId } = useConfiguration()
 
     const [messages, setMessages] = useState<Message[]>([])
@@ -77,16 +77,16 @@ export const NotificationProvider = ({ children }: NotificationProviderProps) =>
     }, [])
 
     useEffect(() => {
-        if (accessToken && "serviceWorker" in navigator) {
+        if ("serviceWorker" in navigator) {
             navigator.serviceWorker.ready.then(fetchToken);
         }
-    }, [accessToken])
+    }, [isLoggedIn])
 
     useEffect(() => {
-        if (fcmToken && accessToken) {
+        if (fcmToken) {
             createDevice(deviceId, { fcmToken })
         }
-    }, [fcmToken, accessToken])
+    }, [fcmToken, isLoggedIn])
 
     return (
         <NotificationContext.Provider value={{ messages }}>
