@@ -1,5 +1,5 @@
 import { Plus } from "lucide-react"
-import { useParams } from "react-router-dom"
+import { useParams } from "react-router"
 
 import { createCandidatePlace } from "../clients/coreClient.ts"
 import FloatingButton from "../components/FloatingButton.js"

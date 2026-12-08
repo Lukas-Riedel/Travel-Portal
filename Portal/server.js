@@ -25,6 +25,8 @@ const SERVICE_WORKER_ENV_KEYS = [
 
 const app = express()
 
+app.disable("x-powered-by")
+
 const isValidTransactionId = transactionId => typeof transactionId === "string" && transactionId.length > 0
 const isHealthCheckRequest = req => ["/management/liveness", "/management/readiness"].includes(req.path)
 
@@ -66,6 +68,14 @@ app.use((req, res, next) => {
     })
 })
 
+app.use((_req, res, next) => {
+    res.setHeader("X-Content-Type-Options", "nosniff")
+    res.setHeader("X-Frame-Options", "SAMEORIGIN")
+    res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin")
+    res.setHeader("Strict-Transport-Security", "max-age=31536000")
+    next()
+})
+
 app.use(express.json())
 
 app.use("/auth", authRouter)
@@ -84,6 +94,7 @@ app.get("/firebase-messaging-sw.js", async (_req, res) => {
     res.send(`self.env = ${JSON.stringify(env)}\n${serviceWorker}`)
 })
 
+app.use("/assets", express.static("build/client/assets", { maxAge: "1y", immutable: true }))
 app.use(express.static("build/client"))
 
 app.use(sessionAuthMiddleware)

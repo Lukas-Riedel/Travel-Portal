@@ -1,6 +1,6 @@
 import { startOfDay } from "date-fns"
 import { useTranslation } from "react-i18next"
-import { useParams } from "react-router-dom"
+import { useParams } from "react-router"
 
 import { createPlaceAlbumPhoto, listPlaceAlbumPhotos, refreshPlaceAlbum } from "../clients/coreClient"
 import CardGrid from "../components/CardGrid"

@@ -1,4 +1,4 @@
-import { useParams } from "react-router-dom"
+import { useParams } from "react-router"
 
 import AlbumPhotoTileGrid from "../components/AlbumPhotoTileGrid.tsx"
 import { useAuth } from "../contexts/AuthContext.tsx"

@@ -1,4 +1,5 @@
 import { defineConfig, mergeConfig } from "vite"
+
 import baseConfig from "./vite.config.base.ts"
 
 export default defineConfig(async (configEnv) => {

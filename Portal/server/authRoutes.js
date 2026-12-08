@@ -38,7 +38,6 @@ authRouter.post("/login", async (req, res) => {
         logger.error("An error occurred when trying to log in.", error)
         res.status(401).json({
             error: "Unable to log in with the provided credentials.",
-            details: error?.response?.data || error?.message || undefined,
         })
     }
 })

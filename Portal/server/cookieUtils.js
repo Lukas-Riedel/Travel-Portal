@@ -14,7 +14,12 @@ export const parseCookies = (header) => {
         }
         const name = part.slice(0, separator).trim()
         const value = part.slice(separator + 1).trim()
-        cookies[name] = decodeURIComponent(value)
+        try {
+            cookies[name] = decodeURIComponent(value)
+        }
+        catch {
+            // Ignore malformed cookie values, treat them as absent.
+        }
     }
 
     return cookies

@@ -1,4 +1,4 @@
-import { useLocation, useNavigate } from "react-router-dom"
+import { useLocation, useNavigate } from "react-router"
 
 import { AppLinkTarget } from "../types/AppLinkTarget.ts"
 import type { UseAppNavigateResult } from "../types/UseAppNavigateResult.ts"

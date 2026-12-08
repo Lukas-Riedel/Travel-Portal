@@ -26,7 +26,7 @@ import {
 } from "lucide-react"
 import { useEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
-import { Link, Outlet, useLocation, useNavigation } from "react-router-dom"
+import { Link, Outlet, useLocation, useNavigation } from "react-router"
 
 import { search } from "../clients/coreClient.ts"
 import AppLink from "../components/AppLink.tsx"
