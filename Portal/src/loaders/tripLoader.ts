@@ -10,6 +10,7 @@ import { vouchersQuery } from "../queries/vouchersQuery.ts"
 import { DeviceType, PlaceIncludedEntity, PlaceSortingStrategy, UserRole } from "../types/CoreSwaggerTypes.ts"
 import type { LoaderContext } from "../types/LoaderContext.ts"
 import type { PageLoaderResult } from "../types/PageLoaderResult.ts"
+import { loadEntity, loadOptional } from "../utils/loaderUtils.ts"
 import { getQueryDataKey } from "../utils/queryUtils.ts"
 import { hasRole } from "../utils/roleUtils.ts"
 
@@ -33,14 +34,14 @@ export async function loader({ context, params }: LoaderProps): Promise<PageLoad
 
     return withAccessToken(context.authSession?.accessToken, async () => {
         const [tripResult, regularPlacesResult, candidatePlacesResult, candidateTripsResult, regularTripsResult, agentDevicesResult, subscriptionsResult, vouchersResult] = await Promise.all([
-            hasRole(roles, UserRole.TripRead) ? trip.queryFn() : undefined,
-            hasRole(roles, UserRole.PlaceRead) ? regularPlaces.queryFn() : undefined,
-            hasRole(roles, UserRole.PlaceRead) ? candidatePlaces.queryFn() : undefined,
-            hasRole(roles, UserRole.TripRead) ? candidateTrips.queryFn() : undefined,
-            hasRole(roles, UserRole.TripRead) ? regularTrips.queryFn() : undefined,
-            hasRole(roles, UserRole.DeviceRead) ? agentDevices.queryFn() : undefined,
-            hasRole(roles, UserRole.SubscriptionRead) ? subscriptions.queryFn() : undefined,
-            hasRole(roles, UserRole.VoucherRead) ? vouchers.queryFn() : undefined
+            hasRole(roles, UserRole.TripRead) ? loadEntity(() => trip.queryFn()) : undefined,
+            hasRole(roles, UserRole.PlaceRead) ? loadOptional(() => regularPlaces.queryFn()) : undefined,
+            hasRole(roles, UserRole.PlaceRead) ? loadOptional(() => candidatePlaces.queryFn()) : undefined,
+            hasRole(roles, UserRole.TripRead) ? loadOptional(() => candidateTrips.queryFn()) : undefined,
+            hasRole(roles, UserRole.TripRead) ? loadOptional(() => regularTrips.queryFn()) : undefined,
+            hasRole(roles, UserRole.DeviceRead) ? loadOptional(() => agentDevices.queryFn()) : undefined,
+            hasRole(roles, UserRole.SubscriptionRead) ? loadOptional(() => subscriptions.queryFn()) : undefined,
+            hasRole(roles, UserRole.VoucherRead) ? loadOptional(() => vouchers.queryFn()) : undefined
         ])
 
         return {

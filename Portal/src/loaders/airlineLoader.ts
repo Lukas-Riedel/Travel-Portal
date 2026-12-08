@@ -4,6 +4,7 @@ import { regularTripsQuery } from "../queries/regularTripsQuery.ts"
 import { TripIncludedEntity, UserRole } from "../types/CoreSwaggerTypes.ts"
 import type { LoaderContext } from "../types/LoaderContext.ts"
 import type { PageLoaderResult } from "../types/PageLoaderResult.ts"
+import { loadEntity, loadOptional } from "../utils/loaderUtils.ts"
 import { getQueryDataKey } from "../utils/queryUtils.ts"
 import { hasRole } from "../utils/roleUtils.ts"
 
@@ -20,8 +21,8 @@ export async function loader({ context, params }: LoaderProps): Promise<PageLoad
     const regularTrips = regularTripsQuery({ include: [TripIncludedEntity.Flights] })
 
     const [airlineResult, tripsResult] = await withAccessToken(context.authSession?.accessToken, () => Promise.all([
-        hasRole(roles, UserRole.AirlineRead) ? airline.queryFn() : undefined,
-        hasRole(roles, UserRole.TripRead) && hasRole(roles, UserRole.TripFlightRead) ? regularTrips.queryFn() : undefined
+        hasRole(roles, UserRole.AirlineRead) ? loadEntity(() => airline.queryFn()) : undefined,
+        hasRole(roles, UserRole.TripRead) && hasRole(roles, UserRole.TripFlightRead) ? loadOptional(() => regularTrips.queryFn()) : undefined
     ]))
 
     return {

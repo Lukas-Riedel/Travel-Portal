@@ -5,6 +5,7 @@ import { placeQuery } from "../queries/placeQuery.ts"
 import { DeviceType, UserRole } from "../types/CoreSwaggerTypes.ts"
 import type { LoaderContext } from "../types/LoaderContext.ts"
 import type { PageLoaderResult } from "../types/PageLoaderResult.ts"
+import { loadEntity, loadOptional } from "../utils/loaderUtils.ts"
 import { getQueryDataKey } from "../utils/queryUtils.ts"
 import { hasRole } from "../utils/roleUtils.ts"
 
@@ -25,9 +26,9 @@ export async function loader({ context, params }: LoaderProps): Promise<PageLoad
 
     return withAccessToken(context.authSession?.accessToken, async () => {
         const [placeResult, agentDevicesResult, labelsResult] = await Promise.all([
-            hasRole(roles, UserRole.PlaceRead) ? place.queryFn() : undefined,
-            hasRole(roles, UserRole.DeviceRead) ? agentDevices.queryFn() : undefined,
-            hasRole(roles, UserRole.LabelRead) ? labels.queryFn() : undefined
+            hasRole(roles, UserRole.PlaceRead) ? loadEntity(() => place.queryFn()) : undefined,
+            hasRole(roles, UserRole.DeviceRead) ? loadOptional(() => agentDevices.queryFn()) : undefined,
+            hasRole(roles, UserRole.LabelRead) ? loadOptional(() => labels.queryFn()) : undefined
         ])
 
         return {

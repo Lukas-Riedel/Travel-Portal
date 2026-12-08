@@ -1,8 +1,9 @@
-import type { AxiosInstance, AxiosRequestConfig, AxiosResponse } from "axios"
+import type { AxiosError, AxiosInstance, AxiosRequestConfig, AxiosResponse } from "axios"
 import axios from "axios"
 import type { GeoJSON } from "geojson"
 
 import { getAuthAccessToken, refreshAuthAccessToken } from "../holders/AuthStateHolder.ts"
+import { logCoreError } from "../holders/CoreErrorLoggerHolder.ts"
 import { getTransactionId } from "../holders/TransactionIdHolder.ts"
 import type { AppConfiguration } from "../types/CoreSwaggerTypes.ts"
 import type {
@@ -978,8 +979,19 @@ const coreClient: AxiosInstance = axios.create({
 declare module "axios" {
     interface AxiosRequestConfig {
         accessTokenRefreshed?: boolean
+        retryCount?: number
     }
 }
+
+const MAX_RETRIES = 2
+const RETRY_DELAY_MILLISECONDS = 200
+const RETRYABLE_STATUSES = [502, 503, 504]
+const RETRYABLE_ERROR_CODES = ["ECONNRESET", "ECONNREFUSED", "ETIMEDOUT"]
+
+const isRetryable = (error: AxiosError): boolean =>
+    error.config?.method?.toLowerCase() === "get" && (error.response
+        ? RETRYABLE_STATUSES.includes(error.response.status)
+        : RETRYABLE_ERROR_CODES.includes(error.code ?? ""))
 
 coreClient.interceptors.request.use(config => {
     const accessToken = getAuthAccessToken()
@@ -996,7 +1008,21 @@ coreClient.interceptors.request.use(config => {
 })
 
 coreClient.interceptors.response.use(undefined, async (error: unknown) => {
-    if (IS_SERVER || !axios.isAxiosError(error) || error.response?.status !== 401 || !error.config || error.config.accessTokenRefreshed) {
+    if (IS_SERVER) {
+        if (axios.isAxiosError(error)) {
+            const retryCount = error.config?.retryCount ?? 0
+            if (error.config && isRetryable(error) && retryCount < MAX_RETRIES) {
+                await new Promise(resolve => setTimeout(resolve, RETRY_DELAY_MILLISECONDS * (retryCount + 1)))
+                return coreClient.request({ ...error.config, retryCount: retryCount + 1 })
+            }
+
+            logCoreError(error)
+        }
+
+        throw error
+    }
+
+    if (!axios.isAxiosError(error) || error.response?.status !== 401 || !error.config || error.config.accessTokenRefreshed) {
         throw error
     }
 

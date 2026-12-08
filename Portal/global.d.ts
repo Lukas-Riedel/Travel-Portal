@@ -3,6 +3,7 @@ export { }
 declare global {
     interface ImportMetaEnv {
         readonly SSR: boolean
+        readonly DEV: boolean
         readonly VERSION_TAG: string
         readonly APP_NAME: string
         readonly PORTAL_BASE_URL: string

@@ -5,6 +5,7 @@ import { regularPlacesQuery } from "../queries/regularPlacesQuery.ts"
 import { DeviceType, PlaceIncludedEntity, PlaceSortingStrategy, UserRole } from "../types/CoreSwaggerTypes.ts"
 import type { LoaderContext } from "../types/LoaderContext.ts"
 import type { PageLoaderResult } from "../types/PageLoaderResult.ts"
+import { loadEntity, loadOptional } from "../utils/loaderUtils.ts"
 import { getQueryDataKey } from "../utils/queryUtils.ts"
 import { hasRole } from "../utils/roleUtils.ts"
 import { getCurrentOrMaximumAllowedTimestamp } from "../utils/timeUtils.ts"
@@ -24,9 +25,9 @@ export async function loader({ context, params }: LoaderProps): Promise<PageLoad
 
     return withAccessToken(context.authSession?.accessToken, async () => {
         const [labelResult, placesResult, agentDevicesResult] = await Promise.all([
-            hasRole(roles, UserRole.LabelRead) ? label.queryFn() : undefined,
-            hasRole(roles, UserRole.PlaceRead) ? places.queryFn() : undefined,
-            hasRole(roles, UserRole.DeviceRead) ? agentDevices.queryFn() : undefined
+            hasRole(roles, UserRole.LabelRead) ? loadEntity(() => label.queryFn()) : undefined,
+            hasRole(roles, UserRole.PlaceRead) ? loadOptional(() => places.queryFn()) : undefined,
+            hasRole(roles, UserRole.DeviceRead) ? loadOptional(() => agentDevices.queryFn()) : undefined
         ])
 
         return {

@@ -3,6 +3,7 @@ import { placeQuery } from "../queries/placeQuery.ts"
 import { UserRole } from "../types/CoreSwaggerTypes.ts"
 import type { LoaderContext } from "../types/LoaderContext.ts"
 import type { PageLoaderResult } from "../types/PageLoaderResult.ts"
+import { loadEntity } from "../utils/loaderUtils.ts"
 import { getQueryDataKey } from "../utils/queryUtils.ts"
 import { hasRole } from "../utils/roleUtils.ts"
 
@@ -17,7 +18,7 @@ export async function loader({ context, params }: LoaderProps): Promise<PageLoad
 
     return withAccessToken(context.authSession?.accessToken, async () => ({
         queries: {
-            [getQueryDataKey(place.queryKey)]: hasRole(roles, UserRole.PlaceRead) ? await place.queryFn() : null
+            [getQueryDataKey(place.queryKey)]: hasRole(roles, UserRole.PlaceRead) ? await loadEntity(() => place.queryFn()) : null
         }
     }))
 }

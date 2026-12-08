@@ -153,6 +153,16 @@
             "remaining": "Zbývá {{duration}}"
         }
     },
+    "error": {
+        "title": {
+            "404": "Stránka nenalezena",
+            "default": "Něco se pokazilo"
+        },
+        "message": {
+            "404": "Požadovaná stránka nebo záznam neexistuje",
+            "default": "Při zpracování požadavku došlo k chybě"
+        }
+    },
     "notification": {
         "newDataConsistencyIssuesDetected": "Hlášeno {{formattedProblems}}",
         "flightLogged": "Let {{flight}} přistál na letišti {{airport}} v {{formattedLocalTime}} místního času",

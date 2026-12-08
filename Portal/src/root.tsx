@@ -12,6 +12,7 @@ import {
 } from "react-router"
 
 import AppNotifications from "./components/AppNotifications.tsx"
+import ErrorContent from "./components/ErrorContent.tsx"
 import { AuthProvider } from "./contexts/AuthContext.js"
 import { ConfigurationProvider } from "./contexts/ConfigContext.js"
 import { LocationProvider } from "./contexts/LocationContext.js"
@@ -175,6 +176,14 @@ export default function App() {
                 </ConfigurationProvider>
             </AuthProvider>
         </>
+    )
+}
+
+export function ErrorBoundary() {
+    return (
+        <main className="max-w-6xl mx-auto mt-8 mb-8 rounded-2xl px-2 py-8 md:px-8 md:py-8 bg-white">
+            <ErrorContent />
+        </main>
     )
 }
 
