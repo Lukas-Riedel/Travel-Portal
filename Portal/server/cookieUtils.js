@@ -1,4 +1,5 @@
 export const SESSION_COOKIE_NAME = "portalSessionId"
+export const DEVICE_COOKIE_NAME = "portalDeviceId"
 
 export const parseCookies = (header) => {
     const cookies = {}
@@ -23,5 +24,12 @@ export const setSessionCookie = (res, sessionId) => {
     res.append(
         "Set-Cookie",
         `${SESSION_COOKIE_NAME}=${encodeURIComponent(sessionId)}; Path=/; HttpOnly; SameSite=Lax; Secure; Max-Age=2592000`
+    )
+}
+
+export const setDeviceCookie = (res, deviceId) => {
+    res.append(
+        "Set-Cookie",
+        `${DEVICE_COOKIE_NAME}=${encodeURIComponent(deviceId)}; Path=/; HttpOnly; SameSite=Lax; Secure; Max-Age=7776000`
     )
 }

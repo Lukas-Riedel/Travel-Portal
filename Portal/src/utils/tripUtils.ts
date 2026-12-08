@@ -12,7 +12,9 @@ import type {
     TripIdentifier
 } from "../types/CoreSwaggerTypes"
 import {
+    getCurrentHour,
     getCurrentOrMaximumAllowedTimestamp,
+    getCurrentTimestamp,
     getEndOfTodayOrMaximumAllowedTimestamp,
     getMaximumAllowedTimetamp,
     getStartOfTodayOrMaximumAllowedTimestamp,
@@ -22,6 +24,7 @@ import {
 } from "./timeUtils"
 
 const PUBLIC_HOLIDAY_DATE_FORMAT = "d.M.yyyy"
+const HOTEL_STANDARD_CHECK_OUT_HOUR = 10
 
 export function isTripCandidate(trip: Trip | TripIdentifier): boolean {
     return !trip.year
@@ -79,6 +82,13 @@ export function isEndDayOfTrip(trip: Trip, date: globalThis.Date): boolean {
 export function getTripStay(trip: Trip, date: globalThis.Date, timezone?: string): Stay | undefined {
     const timestamp = fromZonedTime(date, getTimezoneOrDefault(timezone)).getTime() / 1000
     return trip.stays?.findLast(stay => stay.start <= timestamp && (timestamp + ONE_DAY_SECONDS) < stay.end)
+}
+
+export function getTripTargetAddress(trip: Trip, deviceTimezone?: string, homeTimezone?: string): string | undefined {
+    const shiftSeconds = getCurrentHour(deviceTimezone) < HOTEL_STANDARD_CHECK_OUT_HOUR ? ONE_DAY_SECONDS : 0
+    const date = startOfDay(getZonedDate(getCurrentTimestamp() - shiftSeconds, getTimezoneOrDefault(homeTimezone)))
+
+    return getTripStay(trip, date, homeTimezone)?.address
 }
 
 export function getTripCarRentals(trip: Trip, date: globalThis.Date, timezone?: string): CarRental[] {

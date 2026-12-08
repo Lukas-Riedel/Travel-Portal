@@ -1,12 +1,12 @@
 import { startOfDay } from "date-fns"
 import { Battery, Bed, Clock, Earth, House, LocateFixedIcon, LocateOffIcon, Moon, Sun, SunMoon } from "lucide-react"
-import { useEffect, useMemo, useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { TailSpin } from "react-loader-spinner"
 
 import { useConfiguration } from "../contexts/ConfigContext"
-import { useCachedCoordinates } from "../hooks/useCachedCoordinates.ts"
 import { useFormatters } from "../hooks/useFormatters.ts"
+import { useTargetLocation } from "../hooks/useTargetLocation.ts"
 import type { BridgeXDeviceData } from "../types/BridgeXDeviceData.ts"
 import type { Coordinates } from "../types/Coordinates.ts"
 import type { Trip } from "../types/CoreSwaggerTypes.ts"
@@ -21,7 +21,6 @@ import { getSunAltitude } from "../utils/sunUtils.ts"
 import {
     formatDateRange,
     formatTimestamp,
-    getCurrentHour,
     getCurrentTimestamp,
     getTimezoneOrDefault,
     getTripDays,
@@ -41,7 +40,6 @@ import CategoryFlag from "./CategoryFlag.tsx"
 import DayCard from "./DayCard.tsx"
 
 const SUNSET_OR_SUNRISE_SUN_ALTITUDE_THRESHOLD = 10
-const HOTEL_STANDARD_CHECK_OUT_HOUR = 10
 const TRIP_PROGRESS_THRESHOLD_PERCENT = 10
 const LOCATION_UNAVAILABLE_THRESHOLD_SECONDS = 1800
 
@@ -61,7 +59,6 @@ export default function TripSummary({ trip, places, onlineAgents, lastSeenBridge
     const { configuration } = useConfiguration()
     const { t } = useTranslation()
     const { formatRefreshedBefore } = useFormatters()
-    const getCachedCoordinates = useCachedCoordinates()
 
     const currentSunAltitude = lastSeenBridgeXDevice?.data?.latitude && lastSeenBridgeXDevice?.data?.longitude ? Math.round(getSunAltitude(getCurrentTimestamp(), lastSeenBridgeXDevice.data as Coordinates)) : undefined
     const SunAltitudeIcon = currentSunAltitude && currentSunAltitude > SUNSET_OR_SUNRISE_SUN_ALTITUDE_THRESHOLD ? Sun : currentSunAltitude && currentSunAltitude < (-1) * SUNSET_OR_SUNRISE_SUN_ALTITUDE_THRESHOLD ? Moon : SunMoon
@@ -97,29 +94,7 @@ export default function TripSummary({ trip, places, onlineAgents, lastSeenBridge
     const countryCategories = [...new Map(tripPlacesWithoutLayover?.map(place => getPlaceCategory(place, CategoryCategory.Country))
         ?.filter((c): c is NonNullable<typeof c> => c != null)?.map(category => [category.name, category])).values()].sort((a, b) => a.name.localeCompare(b.name))
 
-    const [targetLocation, setTargetLocation] = useState<Coordinates | null>(null)
-
-    // TODO: Make this expression more readable.
-    const targetAddress = useMemo(() => trip ? getTripStay(trip, startOfDay(getZonedDate(new Date(Date.now() - 1000 * (getCurrentHour(lastSeenBridgeXDevice?.data?.timezone) < HOTEL_STANDARD_CHECK_OUT_HOUR ? ONE_DAY_SECONDS : 0)), getTimezoneOrDefault(configuration?.homeLocation?.timezone))), configuration?.homeLocation?.timezone)?.address : undefined,
-        [trip, lastSeenBridgeXDevice?.data?.timezone, configuration?.homeLocation?.timezone])
-
-    useEffect(() => {
-        if (!targetAddress) {
-            setTargetLocation(null)
-            return
-        }
-
-        let isMounted = true
-        getCachedCoordinates(targetAddress).then(coordinates => {
-            if (isMounted) {
-                setTargetLocation(coordinates)
-            }
-        })
-
-        return () => {
-            isMounted = false
-        }
-    }, [targetAddress])
+    const targetLocation = useTargetLocation()
 
     const tripProgress = trip && isCurrentTrip(trip, configuration?.homeLocation?.timezone) ? Math.min(Math.max(((getCurrentTimestamp() - (trip.start ?? 0)) / ((trip.end ?? 1) - (trip.start ?? 0))) * 100, 0), 100) : undefined
 

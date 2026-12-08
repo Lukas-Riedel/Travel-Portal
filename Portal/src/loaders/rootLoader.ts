@@ -40,7 +40,8 @@ export async function loader({ context }: LoaderProps): Promise<RootLoaderResult
             }
         },
         configuration: await getConfiguration(context),
-        guestUsername: process.env.DEFAULT_USERNAME ?? "",
+        deviceId: context.deviceId,
+        defaultUsername: process.env.DEFAULT_USERNAME!,
         env
     }
 }

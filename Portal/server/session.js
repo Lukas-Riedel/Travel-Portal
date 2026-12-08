@@ -2,6 +2,7 @@ import crypto from "node:crypto"
 
 import { jwtDecode } from "jwt-decode"
 
+import { createCache } from "./cache.js"
 import { setSessionCookie } from "./cookieUtils.js"
 import {
     getIamResponseWithCredentials,
@@ -9,10 +10,10 @@ import {
     getUserRoles,
 } from "./iamClient.js"
 import { logger } from "./logger.js"
-import { redisClient } from "./redis.js"
 
-const SESSION_CACHE_KEY_PREFIX = "Session:"
 const ACCESS_TOKEN_EXPIRY_BUFFER_SECONDS = 30
+
+const sessionCache = createCache("Session")
 
 export const isAccessTokenExpired = accessToken => {
     try {
@@ -46,12 +47,7 @@ export const createSessionData = async iamResponse => {
 }
 
 export const saveSession = async (sessionId, session, ttlSeconds) => {
-    await redisClient.set(
-        `${SESSION_CACHE_KEY_PREFIX}${sessionId}`,
-        JSON.stringify(session),
-        "EX",
-        ttlSeconds
-    )
+    await sessionCache.set(sessionId, session, ttlSeconds)
 }
 
 export const getSession = async sessionId => {
@@ -59,22 +55,12 @@ export const getSession = async sessionId => {
         return null
     }
 
-    const rawSession = await redisClient.get(`${SESSION_CACHE_KEY_PREFIX}${sessionId}`)
-    if (!rawSession) {
-        return null
-    }
-
-    try {
-        return JSON.parse(rawSession)
-    }
-    catch {
-        return null
-    }
+    return sessionCache.get(sessionId)
 }
 
 export const deleteSession = async sessionId => {
     if (sessionId) {
-        await redisClient.del(`${SESSION_CACHE_KEY_PREFIX}${sessionId}`)
+        await sessionCache.delete(sessionId)
     }
 }
 

@@ -19,10 +19,10 @@ const AuthContext = createContext<UseAuthResult | undefined>(undefined)
 interface AuthProviderProps {
     children: ReactNode
     initialAuth?: AuthenticatedSession | null
-    guestUsername: string
+    defaultUsername: string
 }
 
-export const AuthProvider = ({ children, initialAuth, guestUsername }: AuthProviderProps) => {
+export const AuthProvider = ({ children, initialAuth, defaultUsername }: AuthProviderProps) => {
     const [auth, setAuth] = useState(initialAuth ?? null)
     const accessToken = auth?.accessToken
     const roles = auth?.roles ?? []
@@ -53,8 +53,8 @@ export const AuthProvider = ({ children, initialAuth, guestUsername }: AuthProvi
     }, [accessToken])
 
     const isLoggedIn = useMemo(() =>
-        !!(decodedAccessToken?.preferred_username && decodedAccessToken.preferred_username !== guestUsername),
-    [decodedAccessToken, guestUsername])
+        !!(decodedAccessToken?.preferred_username && decodedAccessToken.preferred_username !== defaultUsername),
+    [decodedAccessToken, defaultUsername])
 
     const username = useMemo(() => decodedAccessToken?.name ?? null, [decodedAccessToken])
 

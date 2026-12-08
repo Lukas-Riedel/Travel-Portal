@@ -2,15 +2,17 @@ import { getConfiguration, withAccessToken } from "../lib/serverRequestContext.s
 import { devicesQuery } from "../queries/devicesQuery.ts"
 import { regularPlacesQuery } from "../queries/regularPlacesQuery.ts"
 import { regularTripsQuery } from "../queries/regularTripsQuery.ts"
+import { targetLocationQuery } from "../queries/targetLocationQuery.ts"
 import { tripQuery } from "../queries/tripQuery.ts"
 import { DeviceType, PlaceIncludedEntity, PlaceSortingStrategy, UserRole } from "../types/CoreSwaggerTypes.ts"
 import type { LoaderContext } from "../types/LoaderContext.ts"
 import type { PageLoaderResult } from "../types/PageLoaderResult.ts"
+import { getLastSeenBridgeXDevice } from "../utils/deviceUtils.ts"
 import { getRecentPlacesLimit } from "../utils/navigationUtils.ts"
 import { getQueryDataKey } from "../utils/queryUtils.ts"
 import { hasRole } from "../utils/roleUtils.ts"
 import { getCurrentOrMaximumAllowedTimestamp } from "../utils/timeUtils.ts"
-import { isUpcomingOrCurrentTrip } from "../utils/tripUtils.ts"
+import { getTripTargetAddress, isUpcomingOrCurrentTrip } from "../utils/tripUtils.ts"
 
 interface LoaderProps {
     context: LoaderContext
@@ -45,6 +47,10 @@ export async function loader({ context, request }: LoaderProps): Promise<PageLoa
             upcomingOrCurrentTripId && hasRole(roles, UserRole.PlaceRead) ? tripPlaces.queryFn() : undefined
         ])
 
+        const targetAddress = tripResult ? getTripTargetAddress(tripResult, getLastSeenBridgeXDevice(bridgeXDevicesResult)?.data?.timezone, configuration?.homeLocation?.timezone) : undefined
+        const targetLocation = targetLocationQuery(targetAddress)
+        const targetLocationResult = targetAddress && hasRole(roles, UserRole.GeocodingRead) ? await targetLocation.queryFn() : undefined
+
         return {
             queries: {
                 [getQueryDataKey(recentPlaces.queryKey)]: recentPlacesResult ?? null,
@@ -53,7 +59,8 @@ export async function loader({ context, request }: LoaderProps): Promise<PageLoa
                 [getQueryDataKey(bridgeXDevices.queryKey)]: bridgeXDevicesResult ?? null,
                 [getQueryDataKey(agentDevices.queryKey)]: agentDevicesResult ?? null,
                 [getQueryDataKey(upcomingOrCurrentTrip.queryKey)]: tripResult ?? null,
-                [getQueryDataKey(tripPlaces.queryKey)]: tripPlacesResult ?? null
+                [getQueryDataKey(tripPlaces.queryKey)]: tripPlacesResult ?? null,
+                [getQueryDataKey(targetLocation.queryKey)]: targetLocationResult ?? null
             }
         }
     })

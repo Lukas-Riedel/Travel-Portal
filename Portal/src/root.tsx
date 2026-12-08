@@ -153,15 +153,19 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 
 export default function App() {
-    const { authSession, configuration, guestUsername, env } = useLoaderData<RootLoaderResult>()
+    const { authSession, configuration, deviceId, defaultUsername, env } = useLoaderData<RootLoaderResult>()
     const serializedEnvironment = JSON.stringify(env).replace(/</g, "\\u003c")
 
     return (
         <>
             <script
                 dangerouslySetInnerHTML={{ __html: `window.env = ${serializedEnvironment}` }} />
-            <AuthProvider initialAuth={authSession} guestUsername={guestUsername}>
-                <ConfigurationProvider initialConfiguration={configuration}>
+            <AuthProvider
+                initialAuth={authSession}
+                defaultUsername={defaultUsername}>
+                <ConfigurationProvider
+                    initialConfiguration={configuration}
+                    deviceId={deviceId}>
                     <NotificationProvider>
                         <LocationProvider>
                             <AppNotifications />

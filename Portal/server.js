@@ -7,6 +7,7 @@ import pinoHttp from "pino-http"
 
 import { sessionAuthMiddleware } from "./server/authMiddleware.js"
 import { authRouter } from "./server/authRoutes.js"
+import { deviceIdMiddleware } from "./server/deviceMiddleware.js"
 import { logger, pinoLogger } from "./server/logger.js"
 import { managementRouter } from "./server/managementRoutes.js"
 import { runWithRequestContext } from "./server/requestContext.js"
@@ -86,6 +87,7 @@ app.get("/firebase-messaging-sw.js", async (_req, res) => {
 app.use(express.static("build/client"))
 
 app.use(sessionAuthMiddleware)
+app.use(deviceIdMiddleware)
 
 app.all(
     "*any",
@@ -94,6 +96,7 @@ app.all(
         getLoadContext: req => ({
             authSession: req.authSession,
             sessionId: req.sessionId,
+            deviceId: req.deviceId,
         }),
     })
 )

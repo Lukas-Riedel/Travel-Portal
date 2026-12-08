@@ -1,32 +1,19 @@
 import { createContext, type ReactNode, useContext } from "react"
 import { useRevalidator } from "react-router"
-import { v4 as uuidv4 } from "uuid"
 
 import { replaceConfigurationEntry } from "../clients/coreClient.ts"
-import { useCache } from "../hooks/useCache.ts"
 import type { AppConfiguration } from "../types/CoreSwaggerTypes.ts"
 import type { UseConfigurationResult } from "../types/UseConfigurationResult.ts"
 
 const ConfigContext = createContext<UseConfigurationResult | undefined>(undefined)
 
-// eslint-disable-next-line react-hooks/rules-of-hooks
-const deviceIdCache = useCache<string>("ConfigContext:deviceId")
-
-const deviceId = (() => {
-    let id = deviceIdCache.get()
-    if (!id) {
-        id = uuidv4()
-        deviceIdCache.set(id, Number.MAX_SAFE_INTEGER)
-    }
-    return id
-})()
-
 interface ConfigProviderProps {
     children: ReactNode
     initialConfiguration: AppConfiguration | null
+    deviceId: string
 }
 
-export function ConfigurationProvider({ children, initialConfiguration }: ConfigProviderProps) {
+export function ConfigurationProvider({ children, initialConfiguration, deviceId }: ConfigProviderProps) {
     const { revalidate } = useRevalidator()
 
     const handleConfigurationEntryUpdated = async (key: string, value: unknown) => {

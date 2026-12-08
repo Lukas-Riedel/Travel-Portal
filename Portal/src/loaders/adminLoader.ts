@@ -9,15 +9,17 @@ import { regionsQuery } from "../queries/regionsQuery.ts"
 import { regularPlacesQuery } from "../queries/regularPlacesQuery.ts"
 import { regularTripsQuery } from "../queries/regularTripsQuery.ts"
 import { subscriptionsQuery } from "../queries/subscriptionsQuery.ts"
+import { targetLocationQuery } from "../queries/targetLocationQuery.ts"
 import { tripQuery } from "../queries/tripQuery.ts"
 import { vouchersQuery } from "../queries/vouchersQuery.ts"
 import { AdminMenuTabName } from "../types/AdminMenuTabName.ts"
 import { DeviceType, PlaceIncludedEntity, TripIncludedEntity, UserRole } from "../types/CoreSwaggerTypes.ts"
 import type { LoaderContext } from "../types/LoaderContext.ts"
 import type { PageLoaderResult } from "../types/PageLoaderResult.ts"
+import { getLastSeenBridgeXDevice } from "../utils/deviceUtils.ts"
 import { getQueryDataKey } from "../utils/queryUtils.ts"
 import { hasRole } from "../utils/roleUtils.ts"
-import { isUpcomingOrCurrentTrip } from "../utils/tripUtils.ts"
+import { getTripTargetAddress, isUpcomingOrCurrentTrip } from "../utils/tripUtils.ts"
 
 interface LoaderProps {
     context: LoaderContext
@@ -84,6 +86,10 @@ export async function loader({ context, request }: LoaderProps): Promise<PageLoa
             isRegionsTab && activeKey && hasRole(roles, UserRole.RegionRead) ? regions.queryFn() : undefined
         ])
 
+        const targetAddress = isTripTab && upcomingOrCurrentTripResult ? getTripTargetAddress(upcomingOrCurrentTripResult, getLastSeenBridgeXDevice(bridgeXDevicesResult)?.data?.timezone, configuration?.homeLocation?.timezone) : undefined
+        const targetLocation = targetLocationQuery(targetAddress)
+        const targetLocationResult = targetAddress && hasRole(roles, UserRole.GeocodingRead) ? await targetLocation.queryFn() : undefined
+
         return {
             queries: {
                 [getQueryDataKey(airlines.queryKey)]: airlinesResult ?? null,
@@ -100,7 +106,8 @@ export async function loader({ context, request }: LoaderProps): Promise<PageLoa
                 [getQueryDataKey(vouchers.queryKey)]: vouchersResult ?? null,
                 [getQueryDataKey(upcomingOrCurrentTrip.queryKey)]: upcomingOrCurrentTripResult ?? null,
                 [getQueryDataKey(tripPlaces.queryKey)]: tripPlacesResult ?? null,
-                [getQueryDataKey(regions.queryKey)]: regionsResult ?? null
+                [getQueryDataKey(regions.queryKey)]: regionsResult ?? null,
+                [getQueryDataKey(targetLocation.queryKey)]: targetLocationResult ?? null
             }
         }
     })
