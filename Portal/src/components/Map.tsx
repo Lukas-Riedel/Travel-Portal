@@ -3,7 +3,7 @@ import { GoogleMapsOverlay } from "@deck.gl/google-maps"
 import { IconLayer, LineLayer } from "@deck.gl/layers"
 import { GoogleMap, useJsApiLoader } from "@react-google-maps/api"
 import type { GeoJSON } from "geojson"
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { TailSpin } from "react-loader-spinner"
 
 import type { MapLine } from "../types/MapLine.ts"
@@ -228,11 +228,17 @@ export default function Map({ points, lines, geoJsons, onClick, onRightClick }: 
         setIsOverlayReady(true)
     }
 
+    const dataSignature = useMemo(() => JSON.stringify([
+        points?.map(point => [point.latitude, point.longitude]),
+        lines?.map(line => [line.from.latitude, line.from.longitude, line.to.latitude, line.to.longitude]),
+        geoJsons
+    ]), [points, lines, geoJsons])
+
     useEffect(() => {
         if (mapRef.current) {
             initMap(mapRef.current)
         }
-    }, [points?.length, lines?.length, geoJsons?.length])
+    }, [dataSignature])
 
     useEffect(() => {
         return () => {
