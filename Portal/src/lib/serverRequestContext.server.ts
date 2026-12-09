@@ -5,6 +5,7 @@ import { getRequestContext } from "../../server/requestContext.js"
 import { listConfigurationEntries } from "../clients/coreClient.ts"
 import { setAccessTokenResolver } from "../holders/AuthStateHolder.ts"
 import { setCoreErrorLogger } from "../holders/CoreErrorLoggerHolder.ts"
+import { setLanguageResolver } from "../holders/LanguageHolder.ts"
 import { setTransactionIdResolver } from "../holders/TransactionIdHolder.ts"
 import { type AppConfiguration, type RequestError, UserRole } from "../types/CoreSwaggerTypes.ts"
 import type { LoaderContext } from "../types/LoaderContext.ts"
@@ -15,6 +16,7 @@ const configurationByContext = new WeakMap<LoaderContext, Promise<AppConfigurati
 
 setAccessTokenResolver(() => accessTokenStorage.getStore())
 setTransactionIdResolver(() => getRequestContext()?.transactionId)
+setLanguageResolver(() => getRequestContext()?.language)
 
 setCoreErrorLogger(error => {
     const status = error.response?.status

@@ -4,6 +4,7 @@ import type { GeoJSON } from "geojson"
 
 import { getAuthAccessToken, refreshAuthAccessToken } from "../holders/AuthStateHolder.ts"
 import { logCoreError } from "../holders/CoreErrorLoggerHolder.ts"
+import { getLanguage } from "../holders/LanguageHolder.ts"
 import { getTransactionId } from "../holders/TransactionIdHolder.ts"
 import type { AppConfiguration } from "../types/CoreSwaggerTypes.ts"
 import type {
@@ -1002,6 +1003,13 @@ coreClient.interceptors.request.use(config => {
     const transactionId = IS_SERVER ? getTransactionId() : undefined
     if (transactionId) {
         config.headers.set("Transaction-Id", transactionId)
+    }
+
+    // On the server, language comes from AsyncLocalStorage (LanguageHolder).
+    // On the client, it is read from <html lang> which is set by root.tsx from the loader.
+    const language = IS_SERVER ? getLanguage() : (typeof document !== "undefined" ? document.documentElement.lang : undefined)
+    if (language) {
+        config.headers.set("Accept-Language", language)
     }
 
     return config

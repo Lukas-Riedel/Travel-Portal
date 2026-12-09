@@ -52,6 +52,9 @@
                 "confirmed": "You have been logged out",
                 "failed": "An error occurred while logging out"
             },
+            "language": {
+                "message": "Select a language:"
+            },
             "confirm": "Yes",
             "confirmed": "The action was completed successfully",
             "reject": "No",
@@ -503,7 +506,8 @@
             "tracker": "Time tracking",
             "lifestyle": "Lifestyle",
             "admin": "Admin",
-            "chat": "Assistant"
+            "chat": "Assistant",
+            "language": "Language"
         },
         "tab": {
             "label": {

@@ -52,6 +52,9 @@
                 "confirmed": "Byl jsi odhlášen",
                 "failed": "Při odhlašování došlo k chybě"
             },
+            "language": {
+                "message": "Vyber jazyk:"
+            },
             "confirm": "Ano",
             "confirmed": "Akce byla úspěšně provedena",
             "reject": "Ne",
@@ -530,7 +533,8 @@
             "tracker": "Sledování času",
             "lifestyle": "Životní styl",
             "admin": "Admin",
-            "chat": "Asistent"
+            "chat": "Asistent",
+            "language": "Jazyk"
         },
         "tab": {
             "label": {

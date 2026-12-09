@@ -101,6 +101,23 @@ export const usePredefinedUserInput = (): UsePredefinedUserInputResult => {
             t("general.prompt.logout.failed")
         )
 
+    const showSwitchLanguageToast = (languages: string[], currentLanguage: string, switchLanguage: (language: string) => Promise<void>) =>
+        showFormToast(
+            t("general.prompt.language.message"),
+            [
+                {
+                    type: "select",
+                    required: true,
+                    defaultValue: currentLanguage,
+                    options: languages.map(language => ({
+                        id: language,
+                        name: new Intl.DisplayNames([language], { type: "language" }).of(language) ?? language
+                    }))
+                }
+            ] as const,
+            switchLanguage
+        )
+
     const showCreateLifestyleIntakeToast = (createLifestyleEvent: (content: string, timestamp: Date, calories?: number) => Promise<LifestyleEvent>) =>
         showFormToast(
             t("lifestyle.prompt.create.intake.message"),
@@ -1634,6 +1651,7 @@ export const usePredefinedUserInput = (): UsePredefinedUserInputResult => {
         showUpdatePlaceCountryToast,
         showLoginToast,
         showLogoutToast,
+        showSwitchLanguageToast,
         showUpdatePlaceLocationToast,
         showUpdatePlaceReviewedToast,
         showRefreshPlaceExcerptToast,

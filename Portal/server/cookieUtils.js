@@ -5,6 +5,9 @@ export const DEVICE_COOKIE_NAME = "portalDeviceId"
 export const TIMEZONE_COOKIE_NAME = "portalTimezone"
 export const LANGUAGE_COOKIE_NAME = "portalLanguage"
 
+const ONE_DAY_SECONDS = 24 * 60 * 60
+const SESSION_COOKIE_MAX_AGE_SECONDS = 30 * ONE_DAY_SECONDS
+const DEVICE_COOKIE_MAX_AGE_SECONDS = 90 * ONE_DAY_SECONDS
 const FALLBACK_TIMEZONE = "UTC"
 
 export const parseCookies = (header) => {
@@ -60,13 +63,13 @@ export const getLanguage = (cookieHeader, acceptLanguageHeader) => {
 export const setSessionCookie = (res, sessionId) => {
     res.append(
         "Set-Cookie",
-        `${SESSION_COOKIE_NAME}=${encodeURIComponent(sessionId)}; Path=/; HttpOnly; SameSite=Lax; Secure; Max-Age=2592000`
+        `${SESSION_COOKIE_NAME}=${encodeURIComponent(sessionId)}; Path=/; HttpOnly; SameSite=Lax; Secure; Max-Age=${SESSION_COOKIE_MAX_AGE_SECONDS}`
     )
 }
 
 export const setDeviceCookie = (res, deviceId) => {
     res.append(
         "Set-Cookie",
-        `${DEVICE_COOKIE_NAME}=${encodeURIComponent(deviceId)}; Path=/; HttpOnly; SameSite=Lax; Secure; Max-Age=7776000`
+        `${DEVICE_COOKIE_NAME}=${encodeURIComponent(deviceId)}; Path=/; HttpOnly; SameSite=Lax; Secure; Max-Age=${DEVICE_COOKIE_MAX_AGE_SECONDS}`
     )
 }

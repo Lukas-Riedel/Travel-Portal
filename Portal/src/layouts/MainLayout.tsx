@@ -6,6 +6,7 @@ import {
     Earth,
     HeartPulse,
     Landmark,
+    Languages,
     Lightbulb,
     LocateFixed,
     LogIn,
@@ -26,7 +27,7 @@ import {
 } from "lucide-react"
 import { useEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
-import { Link, Outlet, useLocation, useNavigation } from "react-router"
+import { Link, Outlet, useLocation, useNavigation, useRevalidator, useRouteLoaderData } from "react-router"
 
 import { search } from "../clients/coreClient.ts"
 import AppLink from "../components/AppLink.tsx"
@@ -52,8 +53,10 @@ import {
     type YearIdentifier
 } from "../types/CoreSwaggerTypes.ts"
 import type { Indexable } from "../types/Indexable.ts"
+import type { RootLoaderResult } from "../types/RootLoaderResult.ts"
 import { StaticNavigationTarget } from "../types/StaticNavigationTarget.ts"
 import { getEntityPrettyName } from "../utils/formattingUtils.ts"
+import { storeLanguageCookie } from "../utils/languageUtils.ts"
 import { getPath } from "../utils/navigationUtils.ts"
 import { getTripFullName } from "../utils/tripUtils.ts"
 
@@ -100,8 +103,10 @@ export default function MainLayout() {
     const { configuration } = useConfiguration()
     const location = useLocation()
     const navigation = useNavigation()
-    const { t } = useTranslation()
-    const { showLogoutToast, showLoginToast } = usePredefinedUserInput()
+    const { t, i18n } = useTranslation()
+    const rootData = useRouteLoaderData<RootLoaderResult>("root")
+    const { revalidate } = useRevalidator()
+    const { showLogoutToast, showLoginToast, showSwitchLanguageToast } = usePredefinedUserInput()
 
     const [isMenuOpen, setIsMenuOpen] = useState(false)
     const [isSearchOpen, setIsSearchOpen] = useState(false)
@@ -110,6 +115,20 @@ export default function MainLayout() {
     const [searchedText, setSearchedText] = useState<string | null>(null)
 
     const countryCategoriesMap = useCountryCategoriesMap()
+
+    const supportedLanguages = rootData?.env.SUPPORTED_LANGUAGES?.split(",").filter(Boolean) ?? []
+
+    const handleLanguageSwitched = async (language: string) => {
+        storeLanguageCookie(language)
+        // The Google Maps script is loaded for one language only and its loader throws when it is used again with a different one,
+        // so a full reload is the only way to switch the language once the script has been loaded.
+        if ("google" in window) {
+            window.location.reload()
+        }
+        else {
+            await revalidate()
+        }
+    }
 
     // TODO: Handle allowed prefixes in a better way (i.e., through the getPath function somehow).
     const navigationItems = [
@@ -182,6 +201,12 @@ export default function MainLayout() {
             to: StaticNavigationTarget.Chat,
             isVisible: hasRole(UserRole.GenerativecontentRead),
             allowedPrefixes: ["/chat"]
+        },
+        {
+            label: t("menu.label.language"),
+            icon: Languages,
+            isVisible: supportedLanguages.length > 1,
+            onClick: () => showSwitchLanguageToast(supportedLanguages, i18n.resolvedLanguage ?? i18n.language, handleLanguageSwitched)
         },
         // TODO: Find a better required role.
         {

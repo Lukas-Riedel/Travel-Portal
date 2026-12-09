@@ -52,6 +52,7 @@ app.use((req, res, next) => {
     const requestContext = {
         transactionId: req.id,
         requestOrigin: req.get("Request-Origin") || process.env.APP_NAME,
+        language: getLanguage(req.headers.cookie, req.headers["accept-language"]),
     }
 
     res.setHeader("Transaction-Id", requestContext.transactionId)

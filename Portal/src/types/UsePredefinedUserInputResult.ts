@@ -66,6 +66,7 @@ export interface UsePredefinedUserInputResult {
     showUpdatePlaceCountryToast: (updatePlaceCountry: (country: string) => Promise<Place>) => Promise<boolean>
     showLoginToast: (login: (username: string, password: string) => Promise<void>) => Promise<boolean>
     showLogoutToast: (logout: () => Promise<void>) => Promise<boolean>
+    showSwitchLanguageToast: (languages: string[], currentLanguage: string, switchLanguage: (language: string) => Promise<void>) => Promise<boolean>
     showUpdatePlaceLocationToast: (updatePlaceLocation: () => Promise<Place>) => Promise<boolean>
     showUpdatePlaceReviewedToast: (updatePlaceReviewed: () => Promise<Album[]>) => Promise<boolean>
     showRefreshPlaceExcerptToast: (refreshPlaceExcerpt: () => Promise<Place>) => Promise<boolean>
