@@ -7,7 +7,7 @@ import pinoHttp from "pino-http"
 
 import { sessionAuthMiddleware } from "./server/authMiddleware.js"
 import { authRouter } from "./server/authRoutes.js"
-import { getTimezone } from "./server/cookieUtils.js"
+import { getLanguage, getTimezone } from "./server/cookieUtils.js"
 import { deviceIdMiddleware } from "./server/deviceMiddleware.js"
 import { logger, pinoLogger } from "./server/logger.js"
 import { managementRouter } from "./server/managementRoutes.js"
@@ -22,6 +22,8 @@ const SERVICE_WORKER_ENV_KEYS = [
     "FIREBASE_MESSAGING_SENDER_ID",
     "FIREBASE_APP_ID",
     "FIREBASE_MEASUREMENT_ID",
+    "DEFAULT_LANGUAGE",
+    "SUPPORTED_LANGUAGES",
 ]
 
 const app = express()
@@ -110,6 +112,7 @@ app.all(
             sessionId: req.sessionId,
             deviceId: req.deviceId,
             timezone: getTimezone(req.headers.cookie),
+            language: getLanguage(req.headers.cookie, req.headers["accept-language"]),
         }),
     })
 )

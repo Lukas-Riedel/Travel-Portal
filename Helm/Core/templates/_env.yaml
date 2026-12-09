@@ -128,6 +128,10 @@
   value: "{{ join "," .Values.core.iam.client.allowed }}"
 - name: ALLOWED_REQUEST_ORIGINS
   value: "{{ join "," .Values.core.origin.whitelist }}"
+- name: DEFAULT_LANGUAGE
+  value: "{{ .Values.core.language.default }}"
+- name: SUPPORTED_LANGUAGES
+  value: "{{ join "," .Values.core.language.supported }}"
 - name: COMPOSITE_INDEX_NAME
   value: "{{ .Values.core.index.composite }}"
 - name: PHOTO_INDEX_NAME

@@ -13,12 +13,12 @@ interface TripTileProps {
 }
 
 export default function TripTile({ trip }: TripTileProps) {
-    const { t } = useTranslation()
+    const { t, i18n } = useTranslation()
     const deviceTimezone = useTimezone()
     const { configuration } = useConfiguration();
 
     const countryCategoriesMap = useCountryCategoriesMap()
-    const categories = countryCategoriesMap && Array.from(countryCategoriesMap.values()).filter(category => trip.countries?.some(country => country === category.name)).sort((a, b) => a.name.localeCompare(b.name))
+    const categories = countryCategoriesMap && Array.from(countryCategoriesMap.values()).filter(category => trip.countries?.some(country => country === category.name)).sort((a, b) => a.name.localeCompare(b.name, i18n.language))
 
     return (
         <PhotoTile

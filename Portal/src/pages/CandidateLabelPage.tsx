@@ -1,4 +1,5 @@
 import { Plus } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { useParams } from "react-router"
 
 import { createCandidatePlace } from "../clients/coreClient.ts"
@@ -21,6 +22,7 @@ export const handle = { pageTitle: { type: PageTitleType.Entity, queryKey: ["get
 
 export default function CandidateLabelPage() {
     const { labelId } = useParams()
+    const { i18n } = useTranslation()
     const { showCreatePlaceToast } = usePredefinedUserInput()
     const navigate = useAppNavigate()
     const { hasRole } = useAuth()
@@ -40,7 +42,7 @@ export default function CandidateLabelPage() {
             <PageHeader
                 name={label?.name ?? null}
                 onNameChanged={hasRole(UserRole.LabelEdit) ? updateLabelName : undefined}
-                categories={[...countryCategoriesMap.values()].sort((a, b) => a.name.localeCompare(b.name))} />
+                categories={[...countryCategoriesMap.values()].sort((a, b) => a.name.localeCompare(b.name, i18n.language))} />
             <StaticMapFrame>
                 <PlaceMap
                     places={candidatePlaces}

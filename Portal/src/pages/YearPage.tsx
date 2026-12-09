@@ -39,7 +39,7 @@ export const handle = { pageTitle: { type: PageTitleType.Entity, queryKey: ["get
 export default function YearPage() {
     const { year: yearParameter } = useParams()
     const { hasRole } = useAuth()
-    const { t } = useTranslation()
+    const { t, i18n } = useTranslation()
     const { publishPhotoReplacingTriggeredEvent, publishPhotoFlaggedEvent, publishPhotosUploadingTriggeredEvent } = useEvents()
     const { configuration } = useConfiguration()
 
@@ -77,7 +77,7 @@ export default function YearPage() {
         <>
             <PageHeader
                 name={yearParameter ?? null}
-                categories={[...visitedCountriesMap.values()].sort((a, b) => a.name.localeCompare(b.name))}
+                categories={[...visitedCountriesMap.values()].sort((a, b) => a.name.localeCompare(b.name, i18n.language))}
                 internalAttributes={hasRole(UserRole.YearEdit) ? attributes : undefined}
                 onHighlightsRefreshed={hasRole(UserRole.YearHighlightEdit) && yearTrips?.some(trip => trip.mainHighlight) ? (highlightsCount => refreshYearHighlights(highlightsCount)) : undefined}
             />

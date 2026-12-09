@@ -1,5 +1,10 @@
 {
     "general": {
+        "metadata": {
+            "title": "Osobní portál",
+            "description": "Osobní cestovní portál s přehledem výletů, navštívených míst a letecké historie, interaktivními mapami a AI asistentem.",
+            "openGraphLocale": "cs_CZ"
+        },
         "label": {
             "day": "Den",
             "place": "Místo",
@@ -192,6 +197,9 @@
                 "visual": "Vizuální podobnost",
                 "empty": "Nebyly nalezeny žádné výsledky"
             }
+        },
+        "placeholder": {
+            "input": "Zadej hledaný výraz"
         }
     },
     "statistics": {

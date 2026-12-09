@@ -4,8 +4,10 @@ import { IconLayer, LineLayer } from "@deck.gl/layers"
 import { GoogleMap, useJsApiLoader } from "@react-google-maps/api"
 import type { GeoJSON } from "geojson"
 import { useEffect, useMemo, useRef, useState } from "react"
+import { useTranslation } from "react-i18next"
 import { TailSpin } from "react-loader-spinner"
 
+import { useConfiguration } from "../contexts/ConfigContext.tsx"
 import type { MapLine } from "../types/MapLine.ts"
 import type { MapPoint } from "../types/MapPoint.ts"
 import { getEnv } from "../utils/envUtils.ts"
@@ -37,6 +39,8 @@ interface MapProps {
 }
 
 export default function Map({ points, lines, geoJsons, onClick, onRightClick }: MapProps) {
+    const { i18n } = useTranslation()
+    const { configuration } = useConfiguration()
     const mapRef = useRef<google.maps.Map>(null)
     const overlayRef = useRef<GoogleMapsOverlay>(null)
     const layersRef = useRef<Layer[]>([])
@@ -250,9 +254,8 @@ export default function Map({ points, lines, geoJsons, onClick, onRightClick }: 
 
     const { isLoaded } = useJsApiLoader({
         googleMapsApiKey: getEnv("FRONTEND_GOOGLE_MAPS_API_KEY") || "",
-        // TODO: Use i18n from useTranslation?
-        language: "cs",
-        region: "CZ"
+        language: i18n.language,
+        region: configuration?.homeLocation?.countryCode
     })
 
     return (points || geoJsons) ? (

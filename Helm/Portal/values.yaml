@@ -46,3 +46,8 @@ portal:
   redis:
     hostname: redis
     port: 6379
+  language:
+    default: en
+    supported:
+      - cs
+      - en

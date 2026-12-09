@@ -42,7 +42,7 @@ export const handle = { pageTitle: { type: PageTitleType.Entity, queryKey: ["get
 export default function TripPage() {
     const { tripId } = useParams()
     const { hasRole } = useAuth()
-    const { t } = useTranslation()
+    const { t, i18n } = useTranslation()
     const { publishPhotosUploadingTriggeredEvent, publishPhotoReplacingTriggeredEvent, publishPhotoFlaggedEvent } = useEvents()
 
     const { trip, removeTrip, moveTrip, loadTrip, updateTripName, removeTripHighlight, updateTripMainHighlight,
@@ -84,7 +84,7 @@ export default function TripPage() {
         <>
             <PageHeader
                 name={trip ? getTripFullName(trip) : null}
-                categories={[...visitedCountriesMap.values()].sort((a, b) => a.name.localeCompare(b.name))}
+                categories={[...visitedCountriesMap.values()].sort((a, b) => a.name.localeCompare(b.name, i18n.language))}
                 internalAttributes={hasRole(UserRole.TripEdit) ? attributes : undefined}
                 onHighlightsRefreshed={hasRole(UserRole.TripHighlightEdit) && places?.some(place => place.dates?.some(date => date.album)) ? (highlightsCount => refreshTripHighlights(highlightsCount)) : undefined}
                 onNameChanged={hasRole(UserRole.TripEdit) ? updateTripName : undefined}

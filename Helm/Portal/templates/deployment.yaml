@@ -120,6 +120,10 @@ spec:
               value: "{{ .Values.portal.core.host }}"
             - name: CORE_PORT
               value: "{{ .Values.portal.core.port }}"
+            - name: DEFAULT_LANGUAGE
+              value: "{{ .Values.portal.language.default }}"
+            - name: SUPPORTED_LANGUAGES
+              value: "{{ join "," .Values.portal.language.supported }}"
           volumeMounts:
             - name: {{ .Release.Name }}-tmp
               mountPath: /tmp

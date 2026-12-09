@@ -84,7 +84,7 @@ export function formatDateRange(startDateOrTimestamp: number | Date, endDateOrTi
         startParts.pop()
     }
 
-    const shortStart = startParts.join(delimiter) + delimiter
+    const shortStart = startParts.join(delimiter) + (delimiter === "." ? delimiter : "")
     return `${shortStart} - ${endFormatted}`
 }
 

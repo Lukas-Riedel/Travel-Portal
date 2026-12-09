@@ -174,6 +174,11 @@ core:
       notification:
         threshold: "2592000"
   timezone: Europe/Prague
+  language:
+    default: cs
+    supported:
+      - cs
+      - en
   openlineage:
     producer:
       ibmCloud:

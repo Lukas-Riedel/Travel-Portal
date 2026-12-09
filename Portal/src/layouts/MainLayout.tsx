@@ -390,7 +390,7 @@ export default function MainLayout() {
                             <input
                                 autoFocus
                                 className="w-full outline-none text-lg"
-                                placeholder="Zadej hledaný výraz"
+                                placeholder={t("search.placeholder.input")}
                                 value={searchedText ?? ""}
                                 onChange={e => setSearchedText(e.target.value)} />
                             <button

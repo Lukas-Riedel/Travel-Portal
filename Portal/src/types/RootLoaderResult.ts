@@ -6,6 +6,7 @@ export interface RootLoaderResult {
     configuration: AppConfiguration | null
     deviceId: string
     timezone: string
+    language: string
     defaultUsername: string
     env: Record<string, string>
 }

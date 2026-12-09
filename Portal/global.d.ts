@@ -23,6 +23,7 @@ declare global {
 
     interface ImportMeta {
         readonly env: ImportMetaEnv
+        glob<T>(pattern: string, options: { eager: true, import: string }): Record<string, T>
     }
 
     interface Window {

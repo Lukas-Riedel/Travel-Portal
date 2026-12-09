@@ -1,6 +1,9 @@
+import { getLanguageConfiguration, resolveLanguage } from "./languageUtils.js"
+
 export const SESSION_COOKIE_NAME = "portalSessionId"
 export const DEVICE_COOKIE_NAME = "portalDeviceId"
 export const TIMEZONE_COOKIE_NAME = "portalTimezone"
+export const LANGUAGE_COOKIE_NAME = "portalLanguage"
 
 const FALLBACK_TIMEZONE = "UTC"
 
@@ -41,6 +44,17 @@ export const getTimezone = (header) => {
     catch {
         return FALLBACK_TIMEZONE
     }
+}
+
+export const getLanguage = (cookieHeader, acceptLanguageHeader) => {
+    const { supportedLanguages, defaultLanguage } = getLanguageConfiguration(process.env.SUPPORTED_LANGUAGES, process.env.DEFAULT_LANGUAGE)
+
+    return resolveLanguage({
+        cookieLanguage: parseCookies(cookieHeader)[LANGUAGE_COOKIE_NAME],
+        acceptLanguage: acceptLanguageHeader,
+        supportedLanguages,
+        defaultLanguage
+    })
 }
 
 export const setSessionCookie = (res, sessionId) => {

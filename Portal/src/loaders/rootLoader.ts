@@ -17,7 +17,9 @@ const ENV_KEYS = [
     "FIREBASE_MESSAGING_SENDER_ID",
     "FIREBASE_APP_ID",
     "FIREBASE_MEASUREMENT_ID",
-    "MAXIMUM_ALLOWED_TIMESTAMP"
+    "MAXIMUM_ALLOWED_TIMESTAMP",
+    "DEFAULT_LANGUAGE",
+    "SUPPORTED_LANGUAGES"
 ]
 
 interface LoaderProps {
@@ -42,6 +44,7 @@ export async function loader({ context }: LoaderProps): Promise<RootLoaderResult
         configuration: await getConfiguration(context),
         deviceId: context.deviceId,
         timezone: context.timezone,
+        language: context.language,
         defaultUsername: process.env.DEFAULT_USERNAME!,
         env
     }

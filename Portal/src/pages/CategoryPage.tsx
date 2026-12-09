@@ -26,7 +26,7 @@ export const handle = { pageTitle: { type: PageTitleType.Entity, queryKey: ["get
 
 export default function CategoryPage() {
     const { categoryId } = useParams()
-    const { t } = useTranslation()
+    const { t, i18n } = useTranslation()
     const { publishPhotoReplacingTriggeredEvent, publishPhotoFlaggedEvent } = useEvents()
     const { showUpdateCategoryToast } = usePredefinedUserInput()
     const { hasRole } = useAuth()
@@ -77,7 +77,7 @@ export default function CategoryPage() {
         <>
             <PageHeader
                 name={category?.name ?? null}
-                categories={category?.metadata ? [category] : [...countryCategoriesMap.values()].sort((a, b) => a.name.localeCompare(b.name))}
+                categories={category?.metadata ? [category] : [...countryCategoriesMap.values()].sort((a, b) => a.name.localeCompare(b.name, i18n.language))}
                 internalAttributes={hasRole(UserRole.CategoryEdit) ? attributes : undefined}
                 onHighlightsRefreshed={hasRole(UserRole.CategoryHighlightEdit) && (totalScore ?? 0) > 0 ? (highlightsCount => refreshCategoryHighlights(highlightsCount)) : undefined}
                 onNameChanged={hasRole(UserRole.CategoryEdit) ? updateCategoryName : undefined}

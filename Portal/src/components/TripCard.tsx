@@ -1,4 +1,5 @@
 import { Calendar, Trash2 } from "lucide-react"
+import { useTranslation } from "react-i18next"
 
 import { useFormatters } from "../hooks/useFormatters.ts"
 import { usePredefinedUserInput } from "../hooks/usePredefinedUserInput.ts"
@@ -18,6 +19,7 @@ interface TripCardProps {
 }
 
 export default function TripCard({ trip, tripPlaces, onTripRemoved }: TripCardProps) {
+    const { i18n } = useTranslation()
     const { showRemoveTripToast } = usePredefinedUserInput()
     const { formatDays } = useFormatters()
 
@@ -32,7 +34,7 @@ export default function TripCard({ trip, tripPlaces, onTripRemoved }: TripCardPr
             }
         })
 
-        return Array.from(categoryMap.values()).sort((a, b) => a.name.localeCompare(b.name))
+        return Array.from(categoryMap.values()).sort((a, b) => a.name.localeCompare(b.name, i18n.language))
     })()
 
     const flatPlaces = tripPlaces?.flatMap(place => (place.dates ?? []).map(date => ({ ...place, ...date }))) ?? []

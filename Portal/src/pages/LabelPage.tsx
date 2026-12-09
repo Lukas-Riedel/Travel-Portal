@@ -23,7 +23,7 @@ export const handle = { pageTitle: { type: PageTitleType.Entity, queryKey: ["get
 
 export default function LabelPage() {
     const { labelId } = useParams()
-    const { t } = useTranslation()
+    const { t, i18n } = useTranslation()
     const { hasRole } = useAuth()
     const { publishPhotoReplacingTriggeredEvent, publishPhotoFlaggedEvent } = useEvents()
     const { showUpdateLabelToast } = usePredefinedUserInput()
@@ -60,7 +60,7 @@ export default function LabelPage() {
                 name={label?.name ?? null}
                 onNameChanged={hasRole(UserRole.LabelEdit) ? updateLabelName : undefined}
                 onRemoved={hasRole(UserRole.LabelEdit) ? removeLabel : undefined}
-                categories={[...countryCategoriesMap.values()].sort((a, b) => a.name.localeCompare(b.name))}
+                categories={[...countryCategoriesMap.values()].sort((a, b) => a.name.localeCompare(b.name, i18n.language))}
                 internalAttributes={hasRole(UserRole.LabelHighlightRead) ? attributes : undefined}
                 onHighlightsRefreshed={hasRole(UserRole.LabelHighlightEdit) && (totalScore ?? 0) > 0 ? (highlightsCount => refreshLabelHighlights(highlightsCount)) : undefined} />
             <HighlightCarouselAndPlaceMapAndFlightMapToggleToggle

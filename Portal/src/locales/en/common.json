@@ -1,0 +1,1484 @@
+{
+    "general": {
+        "metadata": {
+            "title": "Travel Portal",
+            "description": "A personal travel portal with an overview of trips, visited places and flight history, interactive maps and an AI assistant.",
+            "openGraphLocale": "en_GB"
+        },
+        "label": {
+            "day": "Day",
+            "place": "Place",
+            "airport": "Airport",
+            "airline": "Airline",
+            "label": "Label",
+            "trip": "Trip",
+            "year": "Year",
+            "category": "Category",
+            "entity": "Entity"
+        },
+        "format": {
+            "time": "h:mm a",
+            "date": {
+                "year": {
+                    "included": "d/M/yyyy",
+                    "excluded": "d/M"
+                }
+            },
+            "datetime": {
+                "year": {
+                    "included": "d/M/yyyy h:mm a",
+                    "excluded": "d/M h:mm a"
+                }
+            },
+            "day": {
+                "year": {
+                    "included": "EEE d/M/yyyy",
+                    "excluded": "EEE d/M"
+                }
+            }
+        },
+        "prompt": {
+            "login": {
+                "message": "Enter your credentials:",
+                "label": {
+                    "username": "Username",
+                    "password": "Password"
+                },
+                "confirmed": "You have been logged in",
+                "failed": "An error occurred while logging in"
+            },
+            "logout": {
+                "message": "Do you really want to log out?",
+                "confirmed": "You have been logged out",
+                "failed": "An error occurred while logging out"
+            },
+            "confirm": "Yes",
+            "confirmed": "The action was completed successfully",
+            "reject": "No",
+            "failed": "An error occurred while performing the action",
+            "loading": "Processing..."
+        },
+        "placeholder": {
+            "logo": "Logo is not available"
+        },
+        "unit": {
+            "hour_one": "{{count}} hour",
+            "hour_other": "{{count}} hours",
+            "minute_one": "{{count}} minute",
+            "minute_other": "{{count}} minutes",
+            "second_one": "{{count}} second",
+            "second_other": "{{count}} seconds",
+            "event_one": "{{count}} event",
+            "event_other": "{{count}} events",
+            "kilometer_one": "{{count}} kilometer",
+            "kilometer_other": "{{count}} kilometers",
+            "kilogram": "{{count}} kg",
+            "millimeter_one": "{{count}} millimeter",
+            "millimeter_other": "{{count}} millimeters",
+            "meter_one": "{{count}} meter",
+            "meter_other": "{{count}} meters",
+            "elevation_one": "{{count}} meter above sea level",
+            "elevation_other": "{{count}} meters above sea level",
+            "photo_one": "{{count}} photo",
+            "photo_other": "{{count}} photos",
+            "problem_one": "{{count}} new problem",
+            "problem_other": "{{count}} new problems",
+            "country_one": "{{count}} country",
+            "country_other": "{{count}} countries",
+            "place_one": "{{count}} place",
+            "place_other": "{{count}} places",
+            "day_one": "{{count}} day",
+            "day_other": "{{count}} days",
+            "flight_one": "{{count}} flight",
+            "flight_other": "{{count}} flights",
+            "step_one": "{{count}} step",
+            "step_other": "{{count}} steps",
+            "calorie": "{{count}} kcal",
+            "visit_one": "{{count}} visit",
+            "visit_other": "{{count}} visits",
+            "airport_one": "{{count}} airport",
+            "airport_other": "{{count}} airports",
+            "night_one": "{{count}} night",
+            "night_other": "{{count}} nights",
+            "trip_one": "{{count}} trip",
+            "trip_other": "{{count}} trips",
+            "week_one": "{{count}} week",
+            "week_other": "{{count}} weeks",
+            "char_one": "{{count}} character",
+            "char_other": "{{count}} characters"
+        },
+        "time": {
+            "ago": {
+                "seconds": "A few seconds ago",
+                "minute_one": "{{count}} minute ago",
+                "minute_other": "{{count}} minutes ago",
+                "hour_one": "{{count}} hour ago",
+                "hour_other": "{{count}} hours ago",
+                "day_one": "{{count}} day ago",
+                "day_other": "{{count}} days ago"
+            },
+            "refreshed": {
+                "ago": {
+                    "seconds": "Updated a few seconds ago",
+                    "minute_one": "Updated {{count}} minute ago",
+                    "minute_other": "Updated {{count}} minutes ago",
+                    "hour_one": "Updated {{count}} hour ago",
+                    "hour_other": "Updated {{count}} hours ago",
+                    "day_one": "Updated {{count}} day ago",
+                    "day_other": "Updated {{count}} days ago"
+                }
+            },
+            "remaining": "{{duration}} remaining"
+        }
+    },
+    "error": {
+        "title": {
+            "404": "Page not found",
+            "default": "Something went wrong"
+        },
+        "message": {
+            "404": "The requested page or record does not exist",
+            "default": "An error occurred while processing the request"
+        }
+    },
+    "notification": {
+        "newDataConsistencyIssuesDetected": "Reported {{formattedProblems}}",
+        "flightLogged": "Flight {{flight}} landed at {{airport}} at {{formattedLocalTime}} local time",
+        "processingStarted": {
+            "photosUploadingTriggered": "Uploading photos for the place {{placeName}} has started",
+            "photoReplacingTriggered": "Replacing the photo for the place {{placeName}} has started",
+            "photoFlagged": "Flagging the photo in the album {{albumName}} has started"
+        },
+        "processingEnded": {
+            "photosUploadingTriggered": "Uploading photos for the place {{placeName}} has finished",
+            "photoReplacingTriggered": "Replacing the photo for the place {{placeName}} has finished",
+            "photoFlagged": "The photo in the album {{albumName}} was flagged"
+        },
+        "processingFailed": {
+            "photosUploadingTriggered": "Uploading photos for the place {{placeName}} failed",
+            "photoReplacingTriggered": "Replacing the photo for the place {{placeName}} failed",
+            "photoFlagged": "Flagging the photo in the album {{albumName}} failed"
+        },
+        "voucherExpiring": "The voucher from {{issuer}} worth {{value}} {{currency}} expires on {{formattedExpiration}}",
+        "subscriptionExpiring": "{{description}} expires on {{formattedExpiration}}",
+        "documentExpiring": "{{name}} expires on {{formattedExpiration}}"
+    },
+    "search": {
+        "label": {
+            "result": {
+                "text": "Search results",
+                "visual": "Visual similarity",
+                "empty": "No results were found"
+            }
+        },
+        "placeholder": {
+            "input": "Enter a search term"
+        }
+    },
+    "statistics": {
+        "name": {
+            "LEAST_RECENTLY_VISITED_PLACES": "Least recently visited places",
+            "TOTAL_VISITED_AIRPORTS_COUNT": "Number of visited airports",
+            "TOTAL_AIRBORNE_DISTANCE": "Total flown distance",
+            "AVERAGE_FLIGHT_DURATION": "Average flight duration",
+            "TOTAL_AIRBORNE_TIME": "Flight time",
+            "TOTAL_PHOTOS_COUNT": "Number of photos",
+            "TOTAL_VISITED_COUNTRIES_COUNT": "Number of visited countries",
+            "TOTAL_VISITED_PLACES_COUNT": "Number of visited places",
+            "TOTAL_EXPENSES": "Total expenses",
+            "AVERAGE_EXPENSES_PER_DAY": "Average expenses per day",
+            "TOTAL_TRAVEL_DAYS_COUNT": "Number of travel days",
+            "TOTAL_HOTEL_NIGHTS_COUNT": "Number of hotel nights",
+            "AVERAGE_NIGHTS_PER_HOTEL": "Average number of nights per hotel",
+            "TOTAL_FLIGHTS_COUNT": "Number of flights",
+            "AVERAGE_PHOTOS_PER_ALBUM": "Average number of photos per album",
+            "TOTAL_TRIPS_COUNT": "Number of trips",
+            "AVERAGE_TRIP_LENGTH": "Average trip length",
+            "MOST_USED_AIRCRAFTS": "Most used aircraft types",
+            "MOST_USED_AIRLINES": "Most used airlines",
+            "SHORTEST_FLIGHTS": "Shortest flights",
+            "LONGEST_FLIGHTS": "Longest flights",
+            "MOST_USED_AIRPORTS": "Most used airports",
+            "MOST_PHOTOS_PER_DAY": "Most photos per day",
+            "MOST_PHOTOS_PER_PLACE": "Most photos per place",
+            "MOST_PHOTOS_PER_COUNTRY": "Most photos per country",
+            "MOST_PHOTOS_PER_TRIP": "Trips with the most photos",
+            "MOST_PHOTOS_PER_CATEGORY": "Most photos per area",
+            "MOST_USED_CAMERAS": "Most used cameras",
+            "MOST_USED_FLIGHTS": "Most used flight routes",
+            "MOST_USED_AIRCRAFT_REGISTRATIONS": "Most used aircraft registrations",
+            "FURTHEST_PLACES": "Furthest places",
+            "FURTHEST_COUNTRIES": "Furthest countries",
+            "LOWEST_PLACES": "Lowest places",
+            "HIGHEST_PLACES": "Highest places",
+            "VISITED_PLACES_PER_COUNTRY": "Number of visited places per country",
+            "VISITED_PLACES_PER_CONTINENT": "Number of visited places per continent",
+            "VISITED_PLACES_PER_CATEGORY": "Number of visited places per area",
+            "LONGEST_TRIPS": "Longest trips",
+            "MOST_EXPENSIVE_TRIPS": "Most expensive trips",
+            "MOST_EXPENSIVE_TRIPS_PER_DAY": "Trips with the highest expenses per day",
+            "LEAST_EXPENSIVE_TRIPS_PER_DAY": "Trips with the lowest expenses per day",
+            "LONGEST_HOTEL_STAYS": "Longest hotel stays",
+            "MOST_EXPENSIVE_HOTEL_STAYS_PER_NIGHT": "Most expensive hotel stays per night",
+            "LEAST_EXPENSIVE_HOTEL_STAYS_PER_NIGHT": "Cheapest hotel stays per night",
+            "TOTAL_TRAVEL_DAYS_PER_COUNTRY": "Number of days per country",
+            "TOTAL_TRAVEL_DAYS_PER_CONTINENT": "Number of days per continent",
+            "MOST_DELAYED_FLIGHTS": "Most delayed flights",
+            "TOTAL_AIRBORNE_TIME_PER_AIRCRAFT": "Flight time per aircraft type",
+            "TOTAL_AIRBORNE_TIME_PER_AIRLINE": "Flight time per airline",
+            "TOTAL_AIRBORNE_DISTANCE_PER_AIRCRAFT": "Flown distance per aircraft type",
+            "TOTAL_AIRBORNE_DISTANCE_PER_AIRLINE": "Flown distance per airline",
+            "CHEAPEST_FLIGHTS_PER_KILOMETER": "Cheapest flights per kilometer",
+            "MOST_EXPENSIVE_FLIGHTS_PER_KILOMETER": "Most expensive flights per kilometer",
+            "LONGEST_CAR_RENTALS": "Longest car rentals",
+            "AVERAGE_CAR_RENTAL_LENGTH": "Average car rental length",
+            "TOTAL_CAR_RENTAL_DAYS": "Number of days with a rental car",
+            "TOTAL_STEPS_COUNT": "Number of steps",
+            "AVERAGE_STEPS_PER_DAY": "Average number of steps per day",
+            "TOTAL_TIME_IN_MOTION": "Time in motion",
+            "AVERAGE_TIME_IN_MOTION_PER_DAY": "Average time in motion per day",
+            "MOST_AVERAGE_STEPS_PER_DAY_TRIPS": "Trips with the highest average number of steps per day",
+            "LEAST_AVERAGE_STEPS_PER_DAY_TRIPS": "Trips with the lowest average number of steps per day",
+            "MOST_AVERAGE_TIME_IN_MOTION_PER_DAY_TRIPS": "Trips with the highest average time in motion per day",
+            "LEAST_AVERAGE_TIME_IN_MOTION_PER_DAY_TRIPS": "Trips with the lowest average time in motion per day",
+            "MOST_STEPS_PER_DAY": "Highest number of steps per day",
+            "LEAST_STEPS_PER_DAY": "Lowest number of steps per day",
+            "MOST_TIME_IN_MOTION_PER_DAY": "Highest time in motion per day",
+            "LEAST_TIME_IN_MOTION_PER_DAY": "Lowest time in motion per day",
+            "LAST_VISIT": "Last visit",
+            "MOST_VISITED_PLACES": "Most frequently visited places",
+            "WESTERNMOST_PLACES": "Westernmost places",
+            "EASTERNMOST_PLACES": "Easternmost places",
+            "NORTHERNMOST_PLACES": "Northernmost places",
+            "SOUTHERNMOST_PLACES": "Southernmost places"
+        }
+    },
+    "issue": {
+        "scanned": "Last scan: {{datetime}}",
+        "fitness": {
+            "conflict": {
+                "name": "Conflicting activity records",
+                "label": {
+                    "timestamp": "Record time",
+                    "record": "Record {{index}}"
+                }
+            }
+        },
+        "category": {
+            "country": {
+                "incomplete": {
+                    "name": "Country with incomplete metadata",
+                    "label": {
+                        "name": "Name",
+                        "color": "Color",
+                        "unicode": "Unicode",
+                        "calendar": "Calendar"
+                    }
+                },
+                "nondivided": {
+                    "name": "Country without administrative division",
+                    "label": {
+                        "name": "Name"
+                    }
+                }
+            }
+        },
+        "album": {
+            "standalone": {
+                "name": "Album without an assigned place",
+                "label": {
+                    "name": "Name",
+                    "photos": "Number of photos"
+                }
+            },
+            "empty": {
+                "name": "Empty album",
+                "label": {
+                    "name": "Name"
+                }
+            }
+        },
+        "photo": {
+            "replaced": {
+                "name": "Replaced photo to be removed",
+                "label": {
+                    "timestamp": "Capture time"
+                }
+            }
+        },
+        "airline": {
+            "code": {
+                "unassigned": {
+                    "name": "Code without an assigned airline",
+                    "label": {
+                        "code": "Code"
+                    }
+                }
+            },
+            "logo": {
+                "unassigned": {
+                    "name": "Airline without a logo",
+                    "label": {
+                        "name": "Name"
+                    }
+                }
+            }
+        },
+        "trip": {
+            "time": {
+                "nonset": {
+                    "name": "Trip without a specified time",
+                    "label": {
+                        "name": "Name",
+                        "from": "From",
+                        "to": "To"
+                    }
+                }
+            },
+            "highlight": {
+                "nonreviewed": {
+                    "name": "Trip with unreviewed highlights",
+                    "label": {
+                        "name": "Name",
+                        "from": "From",
+                        "to": "To"
+                    }
+                }
+            }
+        },
+        "year": {
+            "highlight": {
+                "nonreviewed": {
+                    "name": "Year with unreviewed highlights",
+                    "label": {
+                        "year": "Year"
+                    }
+                }
+            }
+        },
+        "flight": {
+            "nonlinked": {
+                "name": "Flight without a calendar event",
+                "label": {
+                    "flight": "Flight",
+                    "from": "From",
+                    "to": "To",
+                    "departure": "Departure time",
+                    "arrival": "Arrival time"
+                }
+            },
+            "nonlogged": {
+                "name": "Unlogged flight",
+                "label": {
+                    "flight": "Flight",
+                    "from": "From",
+                    "to": "To",
+                    "departure": "Departure time",
+                    "arrival": "Arrival time"
+                }
+            }
+        },
+        "region": {
+            "duplicated": {
+                "name": "Duplicate geographical region name",
+                "label": {
+                    "name": "Name"
+                }
+            }
+        },
+        "place": {
+            "category": {
+                "unassigned": {
+                    "administrative": {
+                        "name": "Place without an administrative category",
+                        "label": {
+                            "name": "Name",
+                            "country": "Country"
+                        }
+                    },
+                    "country": {
+                        "name": "Place without a country",
+                        "label": {
+                            "name": "Name"
+                        }
+                    }
+                }
+            },
+            "date": {
+                "time": {
+                    "nonset": {
+                        "name": "Event without a specified time",
+                        "label": {
+                            "name": "Name",
+                            "country": "Country",
+                            "date": "Date"
+                        }
+                    },
+                    "unaligned": {
+                        "name": "Event with an incorrect start time",
+                        "label": {
+                            "name": "Name",
+                            "country": "Country",
+                            "date": "Date",
+                            "time": "Time"
+                        }
+                    }
+                },
+                "duration": {
+                    "unaligned": {
+                        "name": "Event with an incorrect duration",
+                        "label": {
+                            "name": "Name",
+                            "country": "Country",
+                            "date": "Date",
+                            "duration": "Duration"
+                        }
+                    }
+                }
+            },
+            "nonreviewed": {
+                "name": "Unreviewed place",
+                "label": {
+                    "name": "Name",
+                    "country": "Country"
+                }
+            },
+            "duplicated": {
+                "name": "Duplicate place",
+                "label": {
+                    "coordinates": "Coordinates",
+                    "place": "Place {{index}}"
+                }
+            },
+            "highlight": {
+                "nonreviewed": {
+                    "name": "Place with unreviewed highlights",
+                    "label": {
+                        "name": "Name",
+                        "country": "Country"
+                    }
+                }
+            }
+        },
+        "airport": {
+            "unnamed": {
+                "name": "Unnamed airport",
+                "label": {
+                    "name": "Name",
+                    "code": "Code"
+                }
+            },
+            "category": {
+                "unassigned": {
+                    "country": {
+                        "name": "Airport without a country",
+                        "label": {
+                            "name": "Name",
+                            "code": "Code"
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "device": {
+        "label": {
+            "type": "Type",
+            "status": "Status",
+            "online": "Online",
+            "offline": "Offline",
+            "synchronizedFolders": "Synchronized folders",
+            "lastSeen": "Last seen"
+        }
+    },
+    "menu": {
+        "label": {
+            "search": "Search",
+            "feed": "Recent",
+            "trips": "Trips",
+            "places": "Places",
+            "flights": "Flights",
+            "statistics": "Statistics",
+            "plan": "Plan",
+            "tracker": "Time tracking",
+            "lifestyle": "Lifestyle",
+            "admin": "Admin",
+            "chat": "Assistant"
+        },
+        "tab": {
+            "label": {
+                "trip": "Current trip",
+                "flights": "Watched flights",
+                "airlines": "Airlines",
+                "issues": "Reported problems",
+                "configuration": "Configuration",
+                "devices": "Devices",
+                "places": "Permanent places",
+                "subscriptions": "Active subscriptions",
+                "regions": "Regions",
+                "documents": "Documents",
+                "vouchers": "Vouchers",
+                "tasks": "Tasks",
+                "consideredPlaces": "Considered places",
+                "visitedPlaces": "Visited places",
+                "consideredTrips": "Trip proposals",
+                "statisticsPlaces": "Places",
+                "statisticsFlights": "Flights",
+                "statisticsExpenses": "Expenses",
+                "statisticsFitness": "Fitness",
+                "statisticsPhotos": "Photos",
+                "statisticsTrips": "Trips",
+                "statisticsStays": "Accommodation",
+                "statisticsTransport": "Transport"
+            }
+        }
+    },
+    "tracker": {
+        "title": "Time tracking",
+        "label": {
+            "hours": {
+                "overtime": {
+                    "available": "Available overtime hours",
+                    "missing": "The next full day multiple is {{nextFullDayHours}} hours ({{missingHours}} hours remaining)"
+                }
+            },
+            "days": {
+                "timeOff": {
+                    "available": "Available days off",
+                    "required": "Required days off"
+                }
+            },
+            "type": {
+                "overtime": "Overtime",
+                "vacation": "Vacation",
+                "selfcare": "Sick days",
+                "bonus": "Bonus time off"
+            }
+        },
+        "prompt": {
+            "create": {
+                "positive": {
+                    "overtime": {
+                        "message": "Enter the details to record overtime:",
+                        "label": {
+                            "description": "Description",
+                            "hours": "Number of hours"
+                        },
+                        "confirmed": "Overtime was recorded successfully",
+                        "failed": "Failed to record overtime"
+                    },
+                    "plannedWork": {
+                        "message": "Enter the number of hours to modify the planned work:",
+                        "confirmed": "Planned work was modified successfully",
+                        "failed": "Failed to modify the planned work"
+                    }
+                },
+                "negative": {
+                    "vacation": {
+                        "message": "Enter the number of hours of vacation to use:",
+                        "confirmed": "Vacation was used successfully",
+                        "failed": "Failed to use vacation"
+                    },
+                    "selfcare": {
+                        "message": "Enter the number of hours of sick day to use:",
+                        "confirmed": "Sick day was used successfully",
+                        "failed": "Failed to use a sick day"
+                    },
+                    "bonus": {
+                        "message": "Enter the number of hours of bonus time off to use:",
+                        "confirmed": "Bonus time off was used successfully",
+                        "failed": "Failed to use bonus time off"
+                    },
+                    "overtime": {
+                        "message": "Enter the number of hours of overtime to use:",
+                        "confirmed": "Overtime was used successfully",
+                        "failed": "Failed to use overtime"
+                    }
+                }
+            },
+            "remove": {
+                "message": "Do you really want to remove this event?",
+                "confirmed": "The event was removed successfully",
+                "failed": "Failed to remove the event"
+            },
+            "copy": {
+                "description": {
+                    "message": "The event text will be copied to the clipboard. Do you want to continue?",
+                    "confirmed": "The event text was copied to the clipboard successfully",
+                    "failed": "Failed to copy the event text to the clipboard"
+                }
+            }
+        },
+        "placeholder": {
+            "overtime": {
+                "positive": "Extended development session"
+            }
+        }
+    },
+    "airport": {
+        "format": "{{name}} Airport",
+        "prompt": {
+            "update": {
+                "name": {
+                    "message": "Enter the new airport name:",
+                    "confirmed": "The airport name was updated successfully",
+                    "failed": "Failed to update the airport name"
+                },
+                "country": {
+                    "message": "Enter the new airport country:",
+                    "confirmed": "The airport country was updated successfully",
+                    "failed": "Failed to update the airport country"
+                }
+            }
+        }
+    },
+    "airline": {
+        "prompt": {
+            "create": {
+                "message": "Enter the name of the airline to create:",
+                "confirmed": "The airline was created successfully",
+                "failed": "An error occurred while creating the airline"
+            },
+            "update": {
+                "all": {
+                    "message": "Enter the new airline details:",
+                    "label": {
+                        "name": "Name",
+                        "logo": "Logo",
+                        "codes": "Codes"
+                    },
+                    "confirmed": "The airline was updated successfully",
+                    "failed": "Failed to update the airline"
+                },
+                "logo": {
+                    "message": "Enter the new airline logo:",
+                    "confirmed": "The airline logo was updated successfully",
+                    "failed": "Failed to update the airline logo"
+                }
+            },
+            "assign": {
+                "code": {
+                    "message": "Select the airline to assign:",
+                    "confirmed": "The airline was assigned successfully",
+                    "failed": "Failed to assign the airline"
+                }
+            },
+            "remove": {
+                "message": "Do you really want to remove this airline?",
+                "confirmed": "The airline was removed successfully",
+                "failed": "Failed to remove the airline"
+            }
+        }
+    },
+    "flight": {
+        "label": {
+            "watch": "Check the price"
+        },
+        "type": {
+            "scheduled": "Confirmed",
+            "watched": "Watched",
+            "logged": "Flown"
+        },
+        "prompt": {
+            "log": {
+                "message": "Enter the details of the flight to log (leave empty to fill in automatically):",
+                "label": {
+                    "from": "Departure airport code",
+                    "departure": "Departure time (in the time zone of the departure place)",
+                    "to": "Arrival airport code",
+                    "arrival": "Arrival time (in the time zone of the arrival place)",
+                    "aircraft": "Aircraft type",
+                    "registration": "Aircraft registration"
+                },
+                "confirmed": "The flight was logged successfully",
+                "failed": "Failed to log the flight"
+            },
+            "create": {
+                "message": "Enter the details of the flight to add:",
+                "label": {
+                    "flight": "Flight number",
+                    "from": "Departure place",
+                    "departure": "Departure time (in the time zone of the departure place)",
+                    "to": "Arrival place",
+                    "arrival": "Arrival time (in the time zone of the arrival place)"
+                },
+                "confirmed": "The flight was added successfully",
+                "failed": "Failed to add the flight"
+            }
+        }
+    },
+    "task": {
+        "label": {
+            "title": "Title",
+            "description": "Description",
+            "trip": "Trip",
+            "priority": "Priority",
+            "deadline": "Deadline",
+            "notificationInterval": "Reminder interval"
+        },
+        "prompt": {
+            "create": {
+                "message": "Enter the details of the task to add:",
+                "confirmed": "The task was added successfully",
+                "failed": "Failed to add the task"
+            },
+            "update": {
+                "priority": {
+                    "message": "Enter the new task priority:",
+                    "confirmed": "The priority was updated successfully",
+                    "failed": "Failed to update the priority"
+                },
+                "title": {
+                    "message": "Enter the new task title:",
+                    "confirmed": "The title was updated successfully",
+                    "failed": "Failed to update the title"
+                }
+            },
+            "remove": {
+                "message": "Do you really want to remove this task?",
+                "confirmed": "The task was removed successfully",
+                "failed": "Failed to remove the task"
+            }
+        },
+        "priority": {
+            "lowest": "Lowest",
+            "low": "Low",
+            "medium": "Medium",
+            "high": "High",
+            "highest": "Highest"
+        }
+    },
+    "note": {
+        "group": {
+            "other": "Other"
+        },
+        "placeholder": {
+            "new": "New note"
+        },
+        "prompt": {
+            "create": {
+                "message": {
+                    "input": "Enter the note content:",
+                    "confirm": "Do you really want to create a new note?"
+                },
+                "confirmed": "The note was created successfully",
+                "failed": "Failed to create the note"
+            },
+            "update": {
+                "message": "Do you really want to edit this note?",
+                "confirmed": "The note was edited successfully",
+                "failed": "Failed to edit the note"
+            },
+            "remove": {
+                "message": "Do you really want to remove this note?",
+                "confirmed": "The note was removed successfully",
+                "failed": "Failed to remove the note"
+            }
+        }
+    },
+    "weather": {
+        "expiration": "Next update at {{datetime}}",
+        "sun": {
+            "altitude": "Sun altitude {{from}}° → {{to}}°",
+            "sunrise": "Sunrise",
+            "sunset": "Sunset"
+        },
+        "clouds": {
+            "total": "Clouds",
+            "low": "Low",
+            "medium": "Medium",
+            "high": "High"
+        }
+    },
+    "subscription": {
+        "label": {
+            "value": "Value",
+            "expiration": "Expiration",
+            "occurrences": "Number of uses"
+        },
+        "format": "{{description}} (until {{expiration}})",
+        "prompt": {
+            "remove": {
+                "message": "Do you really want to remove this subscription?",
+                "confirmed": "The subscription was removed successfully",
+                "failed": "Failed to remove the subscription"
+            },
+            "create": {
+                "message": "Enter the details of the subscription to add:",
+                "label": {
+                    "description": "Description",
+                    "value": "Value",
+                    "currency": "Currency",
+                    "expiration": "Expiration"
+                },
+                "confirmed": "The subscription was added successfully",
+                "failed": "Failed to add the subscription"
+            }
+        }
+    },
+    "voucher": {
+        "label": {
+            "code": "Identifier",
+            "value": "Value",
+            "expiration": "Expiration"
+        },
+        "format": {
+            "expirable": "{{issuer}} {{value}} {{currency}} (until {{expiration}})",
+            "nonexpirable": "{{issuer}} {{value}} {{currency}}"
+        },
+        "prompt": {
+            "remove": {
+                "message": "Do you really want to remove this voucher?",
+                "confirmed": "The voucher was removed successfully",
+                "failed": "Failed to remove the voucher"
+            },
+            "subtract": {
+                "message": "Enter by how much the voucher value should be reduced:",
+                "confirmed": "The voucher value was updated successfully",
+                "failed": "Failed to update the voucher value"
+            },
+            "create": {
+                "message": "Enter the details of the voucher to add:",
+                "label": {
+                    "identifier": "Identifier",
+                    "issuer": "Issuer",
+                    "value": "Value",
+                    "currency": "Currency",
+                    "expiration": "Expiration"
+                },
+                "confirmed": "The voucher was added successfully",
+                "failed": "Failed to add the voucher"
+            }
+        }
+    },
+    "expense": {
+        "label": {
+            "item": "Item",
+            "price": "Price",
+            "sum": "Converted amount",
+            "share": "Share",
+            "description": "Description"
+        },
+        "name": {
+            "attraction": "Attractions",
+            "flight": "Flight tickets",
+            "hotel": "Accommodation",
+            "transport": "Transport",
+            "organizedTour": "Organized tours",
+            "car": "Car operation",
+            "visa": "Visas, entry and exit fees",
+            "other": "Other"
+        },
+        "prompt": {
+            "create": {
+                "message": "Do you really want to create a new expense?",
+                "label": {
+                    "subscription": "Subscription",
+                    "voucher": "Voucher"
+                },
+                "confirmed": "The expense was created successfully",
+                "failed": "Failed to create the expense"
+            },
+            "update": {
+                "description": {
+                    "message": "Enter the new expense description:",
+                    "confirmed": "The expense description was updated successfully",
+                    "failed": "Failed to update the expense description"
+                },
+                "value": {
+                    "message": "Enter the new expense value and currency:",
+                    "label": {
+                        "value": "Value",
+                        "currency": "Currency"
+                    },
+                    "confirmed": "The expense value was updated successfully",
+                    "failed": "Failed to update the expense value"
+                }
+            },
+            "remove": {
+                "message": "Do you really want to remove this expense?",
+                "confirmed": "The expense was removed successfully",
+                "failed": "Failed to remove the expense"
+            }
+        }
+    },
+    "label": {
+        "prompt": {
+            "create": {
+                "message": "Enter the name of the label to add:",
+                "confirmed": "The label was added successfully",
+                "failed": "Failed to add the label"
+            },
+            "assign": {
+                "message": "Do you really want to assign this label?",
+                "confirmed": "The label was assigned successfully",
+                "failed": "Failed to assign the label"
+            },
+            "unassign": {
+                "message": "Do you really want to remove this label?",
+                "confirmed": "The label was removed successfully",
+                "failed": "Failed to remove the label"
+            },
+            "update": {
+                "message": "Enter the new label details:",
+                "label": {
+                    "unicode": "Unicode"
+                },
+                "confirmed": "The label was updated successfully",
+                "failed": "Failed to update the label"
+            }
+        },
+        "attribute": {
+            "highlightsCount": "Number of highlights"
+        }
+    },
+    "entity": {
+        "prompt": {
+            "remove": {
+                "message": "Do you really want to remove this entity?",
+                "confirmed": "The entity was removed successfully",
+                "failed": "Failed to remove the entity"
+            },
+            "update": {
+                "name": {
+                    "message": "Enter the new name:",
+                    "confirmed": "The name was updated successfully",
+                    "failed": "Failed to update the name"
+                }
+            }
+        }
+    },
+    "album": {
+        "upload": {
+            "active": "Uploading... ({{progress}} %)",
+            "finishing": "The upload will be finished soon"
+        },
+        "prompt": {
+            "update": {
+                "cover": {
+                    "message": "Do you really want to set this photo as the album cover?",
+                    "confirmed": "The cover photo was set successfully",
+                    "failed": "Failed to set the cover photo"
+                }
+            },
+            "refresh": {
+                "selected": {
+                    "message": "Do you really want to refresh this album?",
+                    "confirmed": "The album was refreshed successfully",
+                    "failed": "Failed to refresh the album"
+                }
+            },
+            "remove": {
+                "message": "Do you really want to remove this album?",
+                "confirmed": "The album was removed successfully",
+                "failed": "Failed to remove the album"
+            }
+        }
+    },
+    "fitness": {
+        "prompt": {
+            "replace": {
+                "message": "Select the preferred record:",
+                "label": {
+                    "record": "Record {{index}}"
+                },
+                "confirmed": "The record was replaced successfully",
+                "failed": "Failed to replace the record"
+            }
+        }
+    },
+    "photo": {
+        "prompt": {
+            "upload": {
+                "message": "Enter the path to the photos to upload:",
+                "label": {
+                    "date": "Date",
+                    "path": "Path",
+                    "position": "Cover photo position",
+                    "agent": "Agent",
+                    "notification": "Send a notification"
+                },
+                "confirmed": "Uploading photos will start soon",
+                "failed": "An error occurred while uploading photos"
+            },
+            "replace": {
+                "message": "Enter the path to the new photo:",
+                "label": {
+                    "path": "Path",
+                    "agent": "Agent"
+                },
+                "confirmed": "Replacing the photo will start soon",
+                "failed": "An error occurred while replacing the photo"
+            },
+            "flag": {
+                "message": "Select the agent to flag the photo:",
+                "label": {
+                    "agent": "Agent"
+                },
+                "confirmed": "Flagging the photo will start soon",
+                "failed": "An error occurred while flagging the photo"
+            },
+            "remove": {
+                "message": "Do you really want to remove this photo?",
+                "confirmed": "The photo was removed successfully",
+                "failed": "Failed to remove the photo"
+            },
+            "synchronize": {
+                "message": "Enter the path to the folder to synchronize automatically:",
+                "label": {
+                    "path": "Path",
+                    "expiration": "Synchronization end"
+                },
+                "confirmed": "Automatic folder synchronization will start soon",
+                "failed": "An error occurred during automatic folder synchronization"
+            }
+        }
+    },
+    "region": {
+        "label": {
+            "type": "Type",
+            "radius": "Radius",
+            "country": "Country",
+            "subtype": "Subtype",
+            "coordinates": "Coordinates",
+            "includedRegions": "Included regions",
+            "excludedRegions": "Excluded regions"
+        },
+        "type": {
+            "geographical": "Geographical",
+            "composite": "Composite"
+        },
+        "subtype": {
+            "point": "Point",
+            "area": "Area"
+        },
+        "prompt": {
+            "create": {
+                "multiple": {
+                    "message": "Enter the representation of the geographical regions:"
+                },
+                "selected": {
+                    "message": "Select the type of region to add:",
+                    "label": {
+                        "geographical": "Geographical",
+                        "composite": "Composite",
+                        "multiple": "Multiregion"
+                    }
+                },
+                "geographical": {
+                    "message": "Enter the representation of the geographical region:",
+                    "label": {
+                        "name": "Name",
+                        "country": "Country",
+                        "category": "Category",
+                        "radius": "Radius",
+                        "geojson": "GeoJSON"
+                    },
+                    "confirmed": "The geographical region was created successfully",
+                    "failed": "Failed to create the geographical region"
+                },
+                "composite": {
+                    "message": "Enter the representation of the composite region:",
+                    "label": {
+                        "name": "Name",
+                        "category": "Category",
+                        "included": "Included regions",
+                        "excluded": "Excluded regions"
+                    },
+                    "confirmed": "The composite region was created successfully",
+                    "failed": "Failed to create the composite region"
+                }
+            },
+            "copy": {
+                "geojson": {
+                    "message": "The GeoJSON representation of the region will be copied to the clipboard. Do you want to continue?",
+                    "confirmed": "The GeoJSON representation of the region was copied to the clipboard successfully",
+                    "failed": "Failed to copy the GeoJSON representation of the region to the clipboard"
+                }
+            },
+            "overwrite": {
+                "geographical": {
+                    "message": "Enter the new representation of the geographical region (existing geographical points will be removed):",
+                    "label": {
+                        "radius": "Radius",
+                        "geojson": "GeoJSON"
+                    },
+                    "confirmed": "The geographical region was updated successfully",
+                    "failed": "Failed to update the geographical region"
+                },
+                "composite": {
+                    "message": "Enter the new representation of the composite region:",
+                    "label": {
+                        "included": "Included regions",
+                        "excluded": "Excluded regions"
+                    },
+                    "confirmed": "The composite region was updated successfully",
+                    "failed": "Failed to update the composite region"
+                }
+            }
+        }
+    },
+    "chat": {
+        "label": {
+            "title": "Assistant",
+            "assistant": "Assistant",
+            "user": "User"
+        },
+        "placeholder": {
+            "input": "Write a message..."
+        },
+        "prompt": {
+            "clear": {
+                "message": "Do you really want to start a new conversation?",
+                "confirmed": "The conversation was deleted",
+                "failed": "Failed to delete the conversation"
+            },
+            "copy": {
+                "message": "The conversation text will be copied to the clipboard. Do you want to continue?",
+                "confirmed": "The conversation text was copied to the clipboard successfully",
+                "failed": "Failed to copy the conversation text to the clipboard"
+            }
+        }
+    },
+    "plan": {
+        "slider": {
+            "maxDistance": "Maximum distance",
+            "maxQuality": "Maximum quality"
+        }
+    },
+    "place": {
+        "attribute": {
+            "quality": "Quality",
+            "score": "Score",
+            "highlightsCount": "Number of highlights",
+            "elevation": "Elevation"
+        },
+        "expand": "Show more",
+        "show": {
+            "more_one": "Show {{count}} more place",
+            "more_other": "Show {{count}} more places"
+        },
+        "review": {
+            "alert": "Review required",
+            "item": {
+                "location": "Check the location",
+                "excerpt": "Check the excerpt",
+                "mainHighlight": "Set the main highlight",
+                "categories": "Check the categories",
+                "labels": "Set the labels",
+                "highlights": "Set the highlights",
+                "albumMainPhotos": "Set the album cover photos"
+            }
+        },
+        "prompt": {
+            "create": {
+                "message": "Enter the details of the place to add:",
+                "label": {
+                    "name": "Name",
+                    "address": "Address"
+                },
+                "confirmed": "The place was added successfully",
+                "failed": "An error occurred while adding the place"
+            },
+            "remove": {
+                "given": {
+                    "message": "Do you really want to remove this place?",
+                    "confirmed": "The place was removed successfully",
+                    "failed": "Failed to remove the place"
+                },
+                "select": {
+                    "message": "Select the place to remove:",
+                    "confirmed": "The place was removed successfully",
+                    "failed": "Failed to remove the place"
+                }
+            },
+            "refresh": {
+                "excerpt": {
+                    "message": "Do you really want to regenerate the excerpt?",
+                    "confirmed": "The excerpt was generated successfully",
+                    "failed": "Failed to generate the excerpt"
+                }
+            },
+            "update": {
+                "excerpt": {
+                    "message": "Enter the new excerpt:",
+                    "confirmed": "The excerpt was updated successfully",
+                    "failed": "Failed to update the excerpt"
+                },
+                "reviewed": {
+                    "message": "Has the place been reviewed as required?",
+                    "confirmed": "The place review was completed successfully",
+                    "failed": "Failed to complete the place review"
+                },
+                "location": {
+                    "message": "Do you really want to change the location of the place?",
+                    "confirmed": "The place location was updated successfully",
+                    "failed": "Failed to update the place location"
+                },
+                "address": {
+                    "message": "Enter the new address of the place:",
+                    "confirmed": "The address was updated successfully",
+                    "failed": "Failed to update the address"
+                },
+                "country": {
+                    "message": "Enter the new country of the place:",
+                    "confirmed": "The place country was updated successfully",
+                    "failed": "Failed to update the place country"
+                }
+            },
+            "assign": {
+                "category": {
+                    "message": "Select the category to assign:",
+                    "confirmed": "The category was assigned successfully",
+                    "failed": "Failed to assign the category"
+                }
+            }
+        }
+    },
+    "category": {
+        "attribute": {
+            "category": "Category",
+            "averageQuality": "Average quality",
+            "totalScore": "Total score",
+            "highlightsCount": "Number of highlights"
+        },
+        "category": {
+            "continent": "Continent",
+            "country": "Country",
+            "administrative": "Administrative area",
+            "ocean": "Ocean",
+            "sea": "Sea",
+            "bay": "Bay",
+            "island": "Island",
+            "region": "Geographical region"
+        },
+        "prompt": {
+            "update": {
+                "message": "Enter the new category details:",
+                "label": {
+                    "color": "Color",
+                    "unicode": "Unicode",
+                    "calendar": "Calendar",
+                    "category": "Category"
+                },
+                "confirmed": "The category was updated successfully",
+                "failed": "Failed to update the category"
+            }
+        }
+    },
+    "editor": {
+        "select": "Select the key to edit"
+    },
+    "configuration": {
+        "prompt": {
+            "update": {
+                "message": "Do you really want to modify this configuration record?",
+                "confirmed": "The configuration record was modified successfully",
+                "failed": "Failed to modify the configuration record"
+            }
+        }
+    },
+    "document": {
+        "label": {
+            "code": "Identifier",
+            "issuer": "Issuer",
+            "expiration": "Expiration"
+        },
+        "prompt": {
+            "remove": {
+                "message": "Do you really want to remove this document?",
+                "confirmed": "The document was removed successfully",
+                "failed": "Failed to remove the document"
+            },
+            "create": {
+                "message": "Enter the details of the document to add:",
+                "label": {
+                    "name": "Name",
+                    "identifier": "Identifier",
+                    "issuer": "Issuer",
+                    "expiration": "Expiration"
+                },
+                "confirmed": "The document was added successfully",
+                "failed": "Failed to add the document"
+            }
+        }
+    },
+    "year": {
+        "attribute": {
+            "highlightsCount": "Number of highlights"
+        }
+    },
+    "trip": {
+        "attribute": {
+            "highlightsCount": "Number of highlights"
+        },
+        "label": {
+            "name": "Name",
+            "dates": "Dates",
+            "year": "Year",
+            "days": "Days"
+        },
+        "prompt": {
+            "remove": {
+                "message": "Do you really want to remove this trip?",
+                "confirmed": "The trip was removed successfully",
+                "failed": "Failed to remove the trip"
+            },
+            "move": {
+                "message": "Enter the new start of the trip:",
+                "confirmed": "The trip was moved successfully",
+                "failed": "Failed to move the trip"
+            },
+            "load": {
+                "message": "Select the trip to load:",
+                "confirmed": "The trip was loaded successfully",
+                "failed": "Failed to load the trip"
+            },
+            "copy": {
+                "message": "The trip itinerary will be copied to the clipboard. Do you want to continue?",
+                "confirmed": "The trip itinerary was copied to the clipboard successfully",
+                "failed": "Failed to copy the trip itinerary to the clipboard"
+            }
+        },
+        "itinerary": {
+            "places": "Places",
+            "flights": "Flights",
+            "stays": "Accommodation",
+            "carRentals": "Car rentals",
+            "notes": "Notes"
+        }
+    },
+    "day": {
+        "prompt": {
+            "copy": {
+                "message": "The day itinerary will be copied to the clipboard. Do you want to continue?",
+                "confirmed": "The day itinerary was copied to the clipboard successfully",
+                "failed": "Failed to copy the day itinerary to the clipboard"
+            }
+        }
+    },
+    "highlight": {
+        "editor": {
+            "label": {
+                "rotation": "Rotation",
+                "zoom": "Zoom",
+                "x": "X axis",
+                "y": "Y axis"
+            }
+        },
+        "prompt": {
+            "select": {
+                "message": "Enter the number of highlights to create:",
+                "confirmed": "Creating highlights has finished",
+                "failed": "An error occurred while creating highlights"
+            },
+            "create": {
+                "simple": {
+                    "message": "Do you really want to add this highlight?",
+                    "confirmed": "The highlight was created successfully",
+                    "failed": "Failed to create the highlight"
+                },
+                "tier": {
+                    "message": "Select the tier of the new highlight:",
+                    "label": {
+                        "tier": "Tier"
+                    },
+                    "confirmed": "The highlight was created successfully",
+                    "failed": "Failed to create the highlight"
+                }
+            },
+            "feature": {
+                "message": "Do you really want to set this highlight as the main highlight?",
+                "confirmed": "The main highlight was set successfully",
+                "failed": "Failed to set the main highlight"
+            },
+            "adjust": {
+                "message": "Do you really want to adjust this highlight?",
+                "confirmed": "The highlight was adjusted successfully",
+                "failed": "Failed to adjust the highlight"
+            },
+            "update": {
+                "tier": {
+                    "message": "Select the highlight tier:",
+                    "label": {
+                        "tier": "Tier",
+                        "date": "Capture date",
+                        "focalLength": "Focal length"
+                    },
+                    "confirmed": "The highlight tier was updated successfully",
+                    "failed": "Failed to update the highlight tier"
+                }
+            },
+            "remove": {
+                "message": "Do you really want to remove this highlight?",
+                "confirmed": "The highlight was removed successfully",
+                "failed": "Failed to remove the highlight"
+            }
+        }
+    },
+    "lifestyle": {
+        "title": "Lifestyle",
+        "fact": {
+            "currentWeight": "Current weight",
+            "weightTrend": "Weight trend",
+            "todayIntake": "Intake today",
+            "todayExpenditure": "Expenditure today"
+        },
+        "section": {
+            "stepsLastDays": "Steps in the last {{period}}",
+            "deficitLastDays": "Deficit in the last {{period}}",
+            "weightPrediction": "Weight estimate for {{period}}"
+        },
+        "label": {
+            "stepsCount": "Steps",
+            "intake": "Intake",
+            "expenditure": "Expenditure",
+            "basalMetabolism": "Basal metabolism",
+            "deficit": "Deficit",
+            "surplus": "Surplus",
+            "measuredWeight": "Measured weight",
+            "predictedWeight": "Estimated weight"
+        },
+        "prompt": {
+            "create": {
+                "intake": {
+                    "message": "Add intake",
+                    "label": {
+                        "description": "Description",
+                        "calories": "Calories (kcal)",
+                        "timestamp": "Date and time"
+                    },
+                    "confirmed": "The intake was recorded successfully",
+                    "failed": "Failed to record the intake"
+                },
+                "activity": {
+                    "message": "Add activity",
+                    "label": {
+                        "description": "Description",
+                        "calories": "Calories (kcal)",
+                        "timestamp": "Date and time"
+                    },
+                    "confirmed": "The activity was recorded successfully",
+                    "failed": "Failed to record the activity"
+                }
+            },
+            "update": {
+                "content": {
+                    "message": "Enter the new record name:",
+                    "confirmed": "The record name was updated successfully",
+                    "failed": "Failed to update the record name"
+                }
+            },
+            "remove": {
+                "message": "Do you really want to remove this record?",
+                "confirmed": "The record was removed successfully",
+                "failed": "Failed to remove the record"
+            },
+            "duplicate": {
+                "message": "Do you really want to duplicate this record?",
+                "confirmed": "The record was duplicated successfully",
+                "failed": "Failed to duplicate the record"
+            }
+        }
+    }
+}

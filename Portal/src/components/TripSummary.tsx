@@ -58,7 +58,7 @@ interface TripSummaryProps {
 
 export default function TripSummary({ trip, places, onlineAgents, lastSeenBridgeXDevice, displayDeviceData, displayWarnings, onNoteAdded, onNoteRemoved, onPhotosAdded }: TripSummaryProps) {
     const { configuration } = useConfiguration()
-    const { t } = useTranslation()
+    const { t, i18n } = useTranslation()
     const deviceTimezone = useTimezone()
     const { formatRefreshedBefore } = useFormatters()
 
@@ -94,7 +94,7 @@ export default function TripSummary({ trip, places, onlineAgents, lastSeenBridge
 
     const tripPlacesWithoutLayover = trip && places?.filter(place => !place.dates?.some(date => date?.layover))
     const countryCategories = [...new Map(tripPlacesWithoutLayover?.map(place => getPlaceCategory(place, CategoryCategory.Country))
-        ?.filter((c): c is NonNullable<typeof c> => c != null)?.map(category => [category.name, category])).values()].sort((a, b) => a.name.localeCompare(b.name))
+        ?.filter((c): c is NonNullable<typeof c> => c != null)?.map(category => [category.name, category])).values()].sort((a, b) => a.name.localeCompare(b.name, i18n.language))
 
     const targetLocation = useTargetLocation()
 
