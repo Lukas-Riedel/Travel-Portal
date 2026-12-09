@@ -1,6 +1,7 @@
 import { Trash2 } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
+import { useTimezone } from "../contexts/TimezoneContext.tsx"
 import { usePredefinedUserInput } from "../hooks/usePredefinedUserInput.ts"
 import type { Document } from "../types/CoreSwaggerTypes.ts"
 import { formatTimestamp } from "../utils/timeUtils.ts"
@@ -15,6 +16,8 @@ interface DocumentCardProps {
 
 export default function DocumentCard({ document, onDocumentRemoved }: DocumentCardProps) {
     const { t } = useTranslation()
+
+    const deviceTimezone = useTimezone()
     const { showRemoveDocumentToast } = usePredefinedUserInput()
 
     const handleDocumentRemoved = () => {
@@ -26,7 +29,7 @@ export default function DocumentCard({ document, onDocumentRemoved }: DocumentCa
     const properties = document && ({
         [t("document.label.code")]: document.code,
         [t("document.label.issuer")]: document.issuer,
-        [t("document.label.expiration")]: document.expiration && formatTimestamp(document.expiration, t("general.format.date.year.included"))
+        [t("document.label.expiration")]: document.expiration && formatTimestamp(document.expiration, t("general.format.date.year.included"), deviceTimezone)
     })
 
     if (!document) {

@@ -2,6 +2,7 @@ import { Activity, Edit2, Flame, Footprints, type LucideIcon, Scale, Trash2, Ute
 import { useTranslation } from "react-i18next"
 import { TailSpin } from "react-loader-spinner"
 
+import { useTimezone } from "../contexts/TimezoneContext.tsx"
 import { useFormatters } from "../hooks/useFormatters.ts"
 import { usePredefinedUserInput } from "../hooks/usePredefinedUserInput.ts"
 import type { LifestyleEvent } from "../types/CoreSwaggerTypes.ts"
@@ -26,6 +27,8 @@ interface LifestyleEventSummaryProps {
 export default function LifestyleEventSummary({ events, onLifestyleEventCreated, onLifestyleEventContentUpdated, onLifestyleEventDeleted }: LifestyleEventSummaryProps) {
     const { t } = useTranslation()
 
+    const deviceTimezone = useTimezone()
+
     if (!events) {
         return (
             <div className="flex justify-center items-center rounded-xl shadow-md min-h-[400px]">
@@ -38,7 +41,7 @@ export default function LifestyleEventSummary({ events, onLifestyleEventCreated,
     }
 
     const groupedEvents = events.reduce((groups, event) => {
-        const formattedDate = formatTimestamp(event.timestamp, t("general.format.date.year.included"))
+        const formattedDate = formatTimestamp(event.timestamp, t("general.format.date.year.included"), deviceTimezone)
         const dayEvents = groups.get(formattedDate)
 
         if (dayEvents) {
@@ -129,6 +132,8 @@ interface EventRowProps {
 
 function EventRow({ event, isSummary, onLifestyleEventCreated, onLifestyleEventContentUpdated, onLifestyleEventDeleted }: EventRowProps) {
     const { t } = useTranslation()
+
+    const deviceTimezone = useTimezone()
     const { formatCalories, formatKilograms, formatSteps } = useFormatters()
     const { showDuplicateLifestyleEventToast, showRemoveLifestyleEventToast, showUpdateLifestyleEventContentToast } = usePredefinedUserInput()
 
@@ -158,7 +163,7 @@ function EventRow({ event, isSummary, onLifestyleEventCreated, onLifestyleEventC
             <div className="flex items-center gap-4 min-w-0 flex-1">
                 {!isSummary ? (
                     <span className="w-10 shrink-0 -ml-2 text-right text-xs opacity-60 whitespace-nowrap">
-                        {formatTimestamp(event.timestamp, t("general.format.time"))}
+                        {formatTimestamp(event.timestamp, t("general.format.time"), deviceTimezone)}
                     </span>
                 ) : (
                     <span className="w-10 shrink-0 -ml-2" aria-hidden="true" />

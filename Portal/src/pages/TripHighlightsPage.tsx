@@ -7,6 +7,7 @@ import HighlightCandidateTileGrid from "../components/HighlightCandidateTileGrid
 import HighlightCarousel from "../components/HighlightCarousel.tsx"
 import { useAuth } from "../contexts/AuthContext.tsx"
 import { useConfiguration } from "../contexts/ConfigContext.tsx"
+import { useTimezone } from "../contexts/TimezoneContext.tsx"
 import { useOnlineAgents } from "../hooks/useOnlineAgents.ts"
 import { useRegularPlaces } from "../hooks/useRegularPlaces"
 import { useTrip } from "../hooks/useTrip"
@@ -30,6 +31,7 @@ export default function TripHighlightsPage() {
     const { tripId } = useParams()
     const { hasRole } = useAuth()
     const { t } = useTranslation()
+    const deviceTimezone = useTimezone()
     const { configuration } = useConfiguration()
 
     const { trip, createTripHighlight } = useTrip(tripId)
@@ -97,7 +99,7 @@ export default function TripHighlightsPage() {
             )}
             <HighlightCandidateTileGrid
                 name={trip ? getTripFullName(trip) : null}
-                description={formatDateRange(trip?.start ?? 0, (trip?.end ?? 1) - 1, t("general.format.date.year.included"), configuration?.homeLocation?.timezone)}
+                description={formatDateRange(trip?.start ?? 0, (trip?.end ?? 1) - 1, t("general.format.date.year.included"), configuration?.homeLocation?.timezone ?? deviceTimezone)}
                 categories={places?.map(place => getPlaceCategory(place, InternalCategoryCategory.MostSpecificWithMetadata)).filter((c): c is NonNullable<typeof c> => c != null).filter((c, i, arr) => !arr.slice(0, i).some(x => x.id === c.id))}
                 highlightCandidatesGroups={highlightCandidates ?? []}
                 shouldAskForTier={shouldAskForTier}

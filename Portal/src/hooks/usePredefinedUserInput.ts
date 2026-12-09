@@ -2,6 +2,7 @@ import { format, fromUnixTime } from "date-fns"
 import type { Feature, GeoJSON, Geometry } from "geojson"
 import { useTranslation } from "react-i18next"
 
+import { useTimezone } from "../contexts/TimezoneContext.tsx"
 import type { AppConfiguration } from "../types/CoreSwaggerTypes.ts"
 import {
     type Airline,
@@ -45,6 +46,7 @@ import { useUserInput } from "./useUserInput.tsx"
 export const usePredefinedUserInput = (): UsePredefinedUserInputResult => {
     const { showConfirmToast, showInputToast, showFormToast, showBranchingToast } = useUserInput()
     const { t } = useTranslation()
+    const deviceTimezone = useTimezone()
     const { formatMillimeters, formatDuration } = useFormatters()
 
     const showUpdateAirportCountryToast = (updateAirportCountry: (country: string) => Promise<Airport>) =>
@@ -987,7 +989,7 @@ export const usePredefinedUserInput = (): UsePredefinedUserInputResult => {
                     label: t("highlight.prompt.update.tier.label.date"),
                     required: false,
                     disabled: true,
-                    defaultValue: formatTimestamp(timestamp, t("general.format.date.year.included")),
+                    defaultValue: formatTimestamp(timestamp, t("general.format.date.year.included"), deviceTimezone),
                 } : undefined,
                 focalLength ? {
                     type: "text",

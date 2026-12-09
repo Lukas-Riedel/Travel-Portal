@@ -1,6 +1,7 @@
 import { Trash2 } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
+import { useTimezone } from "../contexts/TimezoneContext.tsx"
 import { usePredefinedUserInput } from "../hooks/usePredefinedUserInput.ts"
 import type { Subscription } from "../types/CoreSwaggerTypes.ts"
 import { formatTimestamp } from "../utils/timeUtils.ts"
@@ -15,6 +16,8 @@ interface SubscriptionCardProps {
 
 export default function SubscriptionCard({ subscription, onSubscriptionRemoved }: SubscriptionCardProps) {
     const { t } = useTranslation()
+
+    const deviceTimezone = useTimezone()
     const { showRemoveSubscriptionToast } = usePredefinedUserInput()
 
     const handleSubscriptionRemoved = () => {
@@ -25,7 +28,7 @@ export default function SubscriptionCard({ subscription, onSubscriptionRemoved }
 
     const properties = subscription && ({
         [t("subscription.label.value")]: `${subscription.value} ${subscription.currency}`,
-        [t("subscription.label.expiration")]: formatTimestamp(subscription.expiration, t("general.format.date.year.included")),
+        [t("subscription.label.expiration")]: formatTimestamp(subscription.expiration, t("general.format.date.year.included"), deviceTimezone),
         [t("subscription.label.occurrences")]: subscription.occurrences
     })
 

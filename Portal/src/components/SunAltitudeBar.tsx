@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react"
 
+import { useTimezone } from "../contexts/TimezoneContext.tsx"
 import type { Place } from "../types/CoreSwaggerTypes.ts"
 import { formatTimestamp, getCurrentTimestamp, getDate } from "../utils/timeUtils.ts"
 import SunAltitudeIcon from "./SunAltitudeIcon.tsx"
@@ -11,6 +12,7 @@ interface SunAltitudeBarProps {
 const DISPLAYED_ALTITUDES = [+0, +20, +30, -30, -20, -0]
 
 export default function SunAltitudeBar({ place }: SunAltitudeBarProps) {
+    const deviceTimezone = useTimezone()
     const [date, setDate] = useState(new Date())
     const dateInputRef = useRef<HTMLInputElement | null>(null)
 
@@ -32,7 +34,7 @@ export default function SunAltitudeBar({ place }: SunAltitudeBarProps) {
             <input
                 ref={dateInputRef}
                 type="date"
-                value={formatTimestamp(date, "yyyy-MM-dd")}
+                value={formatTimestamp(date, "yyyy-MM-dd", deviceTimezone)}
                 onChange={e => setDate(e.target.value ? new Date(e.target.value) : new Date())}
                 className="absolute opacity-0 pointer-events-none" />
             {DISPLAYED_ALTITUDES.map((altitude, index) => (

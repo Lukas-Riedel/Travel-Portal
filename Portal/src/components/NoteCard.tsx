@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 import ReactMarkdown from "react-markdown"
 
+import { useTimezone } from "../contexts/TimezoneContext.tsx"
 import { usePredefinedUserInput } from "../hooks/usePredefinedUserInput.ts"
 import type { Note } from "../types/CoreSwaggerTypes.ts"
 import { formatTimestamp } from "../utils/timeUtils.ts"
@@ -20,6 +21,8 @@ interface NoteCardProps {
 
 export default function NoteCard({ note, displayContent, defaultContent, onNoteCreated, onNoteContentUpdated, onNoteRemoved }: NoteCardProps) {
     const { t } = useTranslation()
+
+    const deviceTimezone = useTimezone()
     const { showCreateNoteToast, showRemoveNoteToast, showUpdateNoteToast } = usePredefinedUserInput()
 
     const textareaRef = useRef<HTMLTextAreaElement | null>(null)
@@ -129,7 +132,7 @@ export default function NoteCard({ note, displayContent, defaultContent, onNoteC
             <div className="mt-2 flex items-center justify-between">
                 {!isBeingEdited && note && (
                     <span className="text-sm text-gray-400">
-                        {formatTimestamp(note.timestamp, t("general.format.datetime.year.included"))}
+                        {formatTimestamp(note.timestamp, t("general.format.datetime.year.included"), deviceTimezone)}
                     </span>
                 )}
                 {!!(onNoteCreated || onNoteContentUpdated || onNoteRemoved) && (

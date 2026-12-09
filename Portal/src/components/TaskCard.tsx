@@ -1,6 +1,7 @@
 import { CircleArrowUp, SquarePen, Trash2 } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
+import { useTimezone } from "../contexts/TimezoneContext.tsx"
 import { usePredefinedUserInput } from "../hooks/usePredefinedUserInput.ts"
 import type { Trip } from "../types/CoreSwaggerTypes.ts"
 import type { Task, TaskPriority } from "../types/CoreSwaggerTypes.ts"
@@ -21,6 +22,8 @@ interface TaskCardProps {
 
 export default function TaskCard({ task, trip, onTaskTitleAndDescriptionUpdated, onTaskPriorityUpdated, onTaskRemoved }: TaskCardProps) {
     const { t } = useTranslation()
+
+    const deviceTimezone = useTimezone()
     const { showRemoveTaskToast, showUpdateTaskPriorityToast, showUpdateTaskTitleAndDescriptionToast } = usePredefinedUserInput()
 
     const handleTaskRemoved = () => {
@@ -44,7 +47,7 @@ export default function TaskCard({ task, trip, onTaskTitleAndDescriptionUpdated,
     const properties = trip && task && ({
         [t("task.label.trip")]: getTripFullName(trip),
         [t("task.label.description")]: task.description,
-        [t("task.label.deadline")]: task.deadline && formatTimestamp(task.deadline, t("general.format.date.year.included"))
+        [t("task.label.deadline")]: task.deadline && formatTimestamp(task.deadline, t("general.format.date.year.included"), deviceTimezone)
     })
 
     if (!task || !trip) {

@@ -17,6 +17,7 @@ import { AuthProvider } from "./contexts/AuthContext.js"
 import { ConfigurationProvider } from "./contexts/ConfigContext.js"
 import { LocationProvider } from "./contexts/LocationContext.js"
 import { NotificationProvider } from "./contexts/NotificationContext.js"
+import { TimezoneProvider } from "./contexts/TimezoneContext.js"
 import i18n from "./i18n.js"
 import { PageTitleType } from "./types/PageTitleType.ts"
 import type { RootLoaderResult } from "./types/RootLoaderResult.ts"
@@ -154,7 +155,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 
 export default function App() {
-    const { authSession, configuration, deviceId, defaultUsername, env } = useLoaderData<RootLoaderResult>()
+    const { authSession, configuration, deviceId, timezone, defaultUsername, env } = useLoaderData<RootLoaderResult>()
     const serializedEnvironment = JSON.stringify(env).replace(/</g, "\\u003c")
 
     return (
@@ -168,10 +169,12 @@ export default function App() {
                     initialConfiguration={configuration}
                     deviceId={deviceId}>
                     <NotificationProvider>
-                        <LocationProvider>
-                            <AppNotifications />
-                            <Outlet />
-                        </LocationProvider>
+                        <TimezoneProvider initialTimezone={timezone}>
+                            <LocationProvider>
+                                <AppNotifications />
+                                <Outlet />
+                            </LocationProvider>
+                        </TimezoneProvider>
                     </NotificationProvider>
                 </ConfigurationProvider>
             </AuthProvider>

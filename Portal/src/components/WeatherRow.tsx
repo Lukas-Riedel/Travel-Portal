@@ -13,6 +13,7 @@ import {
 } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
+import { useTimezone } from "../contexts/TimezoneContext.tsx"
 import type { Coordinates } from "../types/Coordinates.ts"
 import type { Weather } from "../types/CoreSwaggerTypes.ts"
 import { getSunAltitude, getSunAzimuth } from "../utils/sunUtils.ts"
@@ -32,6 +33,7 @@ interface WeatherRowProps {
 // TODO: Export magic constants in this class.
 export default function WeatherRow({ coordinates, weather, start, end, timezone, showTime, onWeatherForecastExpanded }: WeatherRowProps) {
     const { t } = useTranslation()
+    const deviceTimezone = useTimezone()
 
     const getWeatherIconProps = (): { WeatherIcon: LucideIcon, color: string, hoverColor?: string } => {
         if (onWeatherForecastExpanded) {
@@ -105,7 +107,7 @@ export default function WeatherRow({ coordinates, weather, start, end, timezone,
                     {showTime && (
                         <div className="w-10 shrink-0 flex items-center text-gray-600">
                             <span className="text-[12px] font-bold tabular-nums">
-                                {formatTimestamp(start, t("general.format.time"), timezone)}
+                                {formatTimestamp(start, t("general.format.time"), timezone ?? deviceTimezone)}
                             </span>
                         </div>
                     )}
@@ -131,7 +133,7 @@ export default function WeatherRow({ coordinates, weather, start, end, timezone,
                                         size={14}
                                         className="mr-1" />
                                     <span>
-                                        {t("weather.expiration", { datetime: formatTimestamp(Math.max(weather.validity, getCurrentTimestamp()), t("general.format.time")) })}
+                                        {t("weather.expiration", { datetime: formatTimestamp(Math.max(weather.validity, getCurrentTimestamp()), t("general.format.time"), deviceTimezone) })}
                                     </span>
                                 </>
                             ) : (

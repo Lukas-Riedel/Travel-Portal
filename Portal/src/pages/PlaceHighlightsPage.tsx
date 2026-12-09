@@ -6,6 +6,7 @@ import { listPlaceAlbumPhotos } from "../clients/coreClient"
 import HighlightCandidateTileGrid from "../components/HighlightCandidateTileGrid"
 import HighlightCarousel from "../components/HighlightCarousel.tsx"
 import { useAuth } from "../contexts/AuthContext.tsx"
+import { useTimezone } from "../contexts/TimezoneContext.tsx"
 import { useOnlineAgents } from "../hooks/useOnlineAgents.ts"
 import { usePlace } from "../hooks/usePlace"
 import { HighlightTier, type Photo, UserRole } from "../types/CoreSwaggerTypes.ts"
@@ -21,6 +22,8 @@ export default function PlaceHighlightsPage() {
     const { placeId } = useParams()
     const { hasRole } = useAuth()
     const { t } = useTranslation()
+
+    const deviceTimezone = useTimezone()
 
     const { place, createPlaceHighlight } = usePlace(placeId)
     const onlineAgents = useOnlineAgents()
@@ -65,7 +68,7 @@ export default function PlaceHighlightsPage() {
             )}
             <HighlightCandidateTileGrid
                 name={place?.name ?? null}
-                description={formatTimestamp(getCurrentTimestamp(), t("general.format.date.year.included"))}
+                description={formatTimestamp(getCurrentTimestamp(), t("general.format.date.year.included"), deviceTimezone)}
                 categories={place ? [getPlaceCategory(place, InternalCategoryCategory.MostSpecificWithMetadata)].filter((c): c is NonNullable<typeof c> => c != null) : undefined}
                 highlightCandidatesGroups={highlightCandidates ?? []}
                 shouldAskForTier={shouldAskForTier}

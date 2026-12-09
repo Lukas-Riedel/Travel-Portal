@@ -9,6 +9,7 @@ import Lightbox, { type SlideImage } from "yet-another-react-lightbox"
 import Counter from "yet-another-react-lightbox/plugins/counter"
 import Fullscreen from "yet-another-react-lightbox/plugins/fullscreen"
 
+import { useTimezone } from "../contexts/TimezoneContext.tsx"
 import { usePlaceAlbumPhotos } from "../hooks/usePlaceAlbumPhotos.ts"
 import { usePredefinedUserInput } from "../hooks/usePredefinedUserInput.ts"
 import type { Place } from "../types/CoreSwaggerTypes.ts"
@@ -27,6 +28,7 @@ interface DateTileProps {
 
 export default function DateTile({ place, date, onAlbumRefreshed }: DateTileProps) {
     const { t } = useTranslation()
+    const deviceTimezone = useTimezone()
     const { showRefreshAlbumToast } = usePredefinedUserInput()
     const photos = usePlaceAlbumPhotos(place?.id, date?.album?.id)
 
@@ -63,7 +65,7 @@ export default function DateTile({ place, date, onAlbumRefreshed }: DateTileProp
             <PhotoTile
                 src={date?.album?.mainImageUrl ?? null}
                 firstLineText={place?.name}
-                secondLineText={date ? formatTimestamp(date.start, t("general.format.date.year.included"), place?.timezone) : undefined}
+                secondLineText={date ? formatTimestamp(date.start, t("general.format.date.year.included"), place?.timezone ?? deviceTimezone) : undefined}
                 categories={place ? [getPlaceCategory(place, InternalCategoryCategory.MostSpecificWithMetadata)].filter((c): c is NonNullable<typeof c> => c != null) : undefined}
                 onClick={openGallery} />
             {onAlbumRefreshed && date?.album && (

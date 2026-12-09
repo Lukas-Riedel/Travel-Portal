@@ -1,4 +1,4 @@
-import { differenceInCalendarDays, endOfDay, format, fromUnixTime, isSameDay, startOfDay } from "date-fns"
+import { differenceInCalendarDays, endOfDay, format, isSameDay, startOfDay } from "date-fns"
 import { fromZonedTime } from "date-fns-tz"
 
 import type {
@@ -63,20 +63,20 @@ export function isUpcomingOrCurrentTrip(trip: Trip, timezone?: string): boolean 
     return isCurrentTrip(trip, timezone) || isFutureTrip(trip)
 }
 
-export function isDayInTrip(trip: Trip, date: globalThis.Date): boolean {
-    return trip.start! * 1000 <= endOfDay(date).getTime() && startOfDay(date).getTime() < trip.end! * 1000
+export function isDayInTrip(trip: Trip, date: globalThis.Date, timezone: string): boolean {
+    return trip.start! * 1000 <= fromZonedTime(endOfDay(date), timezone).getTime() && fromZonedTime(startOfDay(date), timezone).getTime() < trip.end! * 1000
 }
 
 export function isTripBetweenDates(trip: Trip, start: globalThis.Date, end: globalThis.Date, timezone?: string): boolean {
     return start < getZonedDate(trip.end!, getTimezoneOrDefault(timezone)) && getZonedDate(trip.start!, getTimezoneOrDefault(timezone)) < end
 }
 
-export function isStartDayOfTrip(trip: Trip, date: globalThis.Date): boolean {
-    return isSameDay(fromUnixTime(trip.start!), date)
+export function isStartDayOfTrip(trip: Trip, date: globalThis.Date, timezone: string): boolean {
+    return isSameDay(getZonedDate(trip.start!, timezone), date)
 }
 
-export function isEndDayOfTrip(trip: Trip, date: globalThis.Date): boolean {
-    return isSameDay(fromUnixTime(trip.end!), date)
+export function isEndDayOfTrip(trip: Trip, date: globalThis.Date, timezone: string): boolean {
+    return isSameDay(getZonedDate(trip.end!, timezone), date)
 }
 
 export function getTripStay(trip: Trip, date: globalThis.Date, timezone?: string): Stay | undefined {

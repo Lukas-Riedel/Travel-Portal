@@ -3,6 +3,8 @@ import { Wrench } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
 import { listCategories } from "../clients/coreClient.ts"
+import { useConfiguration } from "../contexts/ConfigContext.tsx"
+import { useTimezone } from "../contexts/TimezoneContext.tsx"
 import { useAppNavigate } from "../hooks/useAppNavigate.ts"
 import { useFormatters } from "../hooks/useFormatters.ts"
 import { usePredefinedUserInput } from "../hooks/usePredefinedUserInput.ts"
@@ -63,6 +65,9 @@ export default function DataConsistencyIssueCard({ dataConsistencyIssue, airline
     onAllAlbumsInvalidated, onPhotoInvalidated, onGeographicalExtensionCategoryAdded, onPlaceRemoved, onFlightLogged, onCategoryMetadataChanged, onAirportCountryChanged,
     onPlaceCountryChanged }: DataConsistencyIssueCardProps) {
     const { t } = useTranslation()
+
+    const deviceTimezone = useTimezone()
+    const { configuration } = useConfiguration()
     const navigate = useAppNavigate()
     const { formatDuration, formatEvents, formatKilometers, formatSteps } = useFormatters()
     const { showRemoveAlbumToast, showLogFlightToast, showRemovePhotoToast, showUpdatePlaceCountryToast, showUpdateAirportNameToast, showAssignCategoryToast, showRemovePlaceToast,
@@ -149,9 +154,9 @@ export default function DataConsistencyIssueCard({ dataConsistencyIssue, airline
 
     const handleFlightLogged = (flight: Flight) => {
         if (onFlightLogged) {
-            showLogFlightToast(async (actualDeparture?: Date, actualArrival?: Date, fromCode?: string, toCode?: string, aircraft?: string, registration?: string) => 
+            showLogFlightToast(async (actualDeparture?: Date, actualArrival?: Date, fromCode?: string, toCode?: string, aircraft?: string, registration?: string) =>
                 onFlightLogged(flight.flight, flight.from.shortName, flight.to.shortName, flight.start, flight.end,
-                    actualDeparture && await getAirportLocalTime(t("airport.format", { name: flight.from.shortName }), actualDeparture), actualArrival && await getAirportLocalTime(t("airport.format", { name: flight.to.shortName }), actualArrival), 
+                    actualDeparture && await getAirportLocalTime(t("airport.format", { name: flight.from.shortName }), actualDeparture), actualArrival && await getAirportLocalTime(t("airport.format", { name: flight.to.shortName }), actualArrival),
                     fromCode, toCode, aircraft, registration))
         }
     }
@@ -171,7 +176,7 @@ export default function DataConsistencyIssueCard({ dataConsistencyIssue, airline
                 ])
 
                 return {
-                    [t("issue.fitness.conflict.label.timestamp")]: formatTimestamp(timestamp, t("general.format.datetime.year.included")),
+                    [t("issue.fitness.conflict.label.timestamp")]: formatTimestamp(timestamp, t("general.format.datetime.year.included"), deviceTimezone),
                     ...Object.fromEntries(records)
                 }
             },
@@ -216,7 +221,7 @@ export default function DataConsistencyIssueCard({ dataConsistencyIssue, airline
             isResolvable: true,
             getProperties: (photo: Photo) => (
                 {
-                    [t("issue.photo.replaced.label.timestamp")]: photo.timestamp ? formatTimestamp(photo.timestamp, t("general.format.datetime.year.included")) : ""
+                    [t("issue.photo.replaced.label.timestamp")]: photo.timestamp ? formatTimestamp(photo.timestamp, t("general.format.datetime.year.included"), deviceTimezone) : ""
                 }
             ),
             resolve: handlePhotoRemoved
@@ -280,8 +285,8 @@ export default function DataConsistencyIssueCard({ dataConsistencyIssue, airline
             getProperties: (trip: Trip): Record<string, string | number> => (
                 {
                     [t("issue.trip.highlight.nonreviewed.label.name")]: trip.name,
-                    [t("issue.trip.highlight.nonreviewed.label.from")]: formatTimestamp(trip.start ?? 0, t("general.format.date.year.included")),
-                    [t("issue.trip.highlight.nonreviewed.label.to")]: formatTimestamp(trip.end ?? 0, t("general.format.date.year.included"))
+                    [t("issue.trip.highlight.nonreviewed.label.from")]: formatTimestamp(trip.start ?? 0, t("general.format.date.year.included"), configuration?.homeLocation?.timezone ?? deviceTimezone),
+                    [t("issue.trip.highlight.nonreviewed.label.to")]: formatTimestamp(trip.end ?? 0, t("general.format.date.year.included"), configuration?.homeLocation?.timezone ?? deviceTimezone)
                 }
             ),
             resolve: navigate
@@ -313,7 +318,7 @@ export default function DataConsistencyIssueCard({ dataConsistencyIssue, airline
                 {
                     [t("issue.place.date.time.nonset.label.name")]: place.name,
                     [t("issue.place.date.time.nonset.label.country")]: place.country ?? "",
-                    [t("issue.place.date.time.nonset.label.date")]: formatTimestamp(place.dates?.[0]?.start ?? 0, t("general.format.date.year.included"))
+                    [t("issue.place.date.time.nonset.label.date")]: formatTimestamp(place.dates?.[0]?.start ?? 0, t("general.format.date.year.included"), place.timezone)
                 }
             ),
             resolve: (place: Place) => openGoogleCalendar(place.dates?.[0]?.end ?? 0)
@@ -324,8 +329,8 @@ export default function DataConsistencyIssueCard({ dataConsistencyIssue, airline
             getProperties: (trip: Trip) => (
                 {
                     [t("issue.trip.time.nonset.label.name")]: trip.name,
-                    [t("issue.trip.time.nonset.label.from")]: formatTimestamp(trip.start ?? 0, t("general.format.date.year.included")),
-                    [t("issue.trip.time.nonset.label.to")]: formatTimestamp(trip.end ?? 0, t("general.format.date.year.included"))
+                    [t("issue.trip.time.nonset.label.from")]: formatTimestamp(trip.start ?? 0, t("general.format.date.year.included"), configuration?.homeLocation?.timezone ?? deviceTimezone),
+                    [t("issue.trip.time.nonset.label.to")]: formatTimestamp(trip.end ?? 0, t("general.format.date.year.included"), configuration?.homeLocation?.timezone ?? deviceTimezone)
                 }
             ),
             resolve: (trip: Trip) => openGoogleCalendar(trip.start ?? 0)
@@ -338,8 +343,8 @@ export default function DataConsistencyIssueCard({ dataConsistencyIssue, airline
                     [t("issue.flight.nonlinked.label.flight")]: flight.flight,
                     [t("issue.flight.nonlinked.label.from")]: flight.from.code ?? flight.from.shortName,
                     [t("issue.flight.nonlinked.label.to")]: flight.to.code ?? flight.to.shortName,
-                    [t("issue.flight.nonlinked.label.departure")]: formatTimestamp(flight.start, t("general.format.datetime.year.included")),
-                    [t("issue.flight.nonlinked.label.arrival")]: formatTimestamp(flight.end, t("general.format.datetime.year.included"))
+                    [t("issue.flight.nonlinked.label.departure")]: formatTimestamp(flight.start, t("general.format.datetime.year.included"), flight.from.timezone ?? deviceTimezone),
+                    [t("issue.flight.nonlinked.label.arrival")]: formatTimestamp(flight.end, t("general.format.datetime.year.included"), flight.to.timezone ?? deviceTimezone)
                 }
             ),
             resolve: (flight: Flight) => openGoogleCalendar(flight.start)
@@ -351,8 +356,8 @@ export default function DataConsistencyIssueCard({ dataConsistencyIssue, airline
                 {
                     [t("issue.place.date.time.unaligned.label.name")]: place.name,
                     [t("issue.place.date.time.unaligned.label.country")]: place.country ?? "",
-                    [t("issue.place.date.time.unaligned.label.date")]: formatTimestamp(place.dates?.[0]?.start ?? 0, t("general.format.date.year.included")),
-                    [t("issue.place.date.time.unaligned.label.time")]: formatTimestamp(place.dates?.[0]?.start ?? 0, t("general.format.time"))
+                    [t("issue.place.date.time.unaligned.label.date")]: formatTimestamp(place.dates?.[0]?.start ?? 0, t("general.format.date.year.included"), place.timezone),
+                    [t("issue.place.date.time.unaligned.label.time")]: formatTimestamp(place.dates?.[0]?.start ?? 0, t("general.format.time"), place.timezone)
                 }
             ),
             resolve: (place: Place) => openGoogleCalendar(place.dates?.[0]?.start ?? 0)
@@ -364,7 +369,7 @@ export default function DataConsistencyIssueCard({ dataConsistencyIssue, airline
                 {
                     [t("issue.place.date.duration.unaligned.label.name")]: place.name,
                     [t("issue.place.date.duration.unaligned.label.country")]: place.country,
-                    [t("issue.place.date.duration.unaligned.label.date")]: formatTimestamp(place.dates?.[0]?.start ?? 0, t("general.format.date.year.included")),
+                    [t("issue.place.date.duration.unaligned.label.date")]: formatTimestamp(place.dates?.[0]?.start ?? 0, t("general.format.date.year.included"), place.timezone),
                     [t("issue.place.date.duration.unaligned.label.duration")]: formatDuration((place.dates?.[0]?.end ?? 0) - (place.dates?.[0]?.start ?? 0))
                 }
             ),
@@ -427,8 +432,8 @@ export default function DataConsistencyIssueCard({ dataConsistencyIssue, airline
                     [t("issue.flight.nonlogged.label.flight")]: flight.flight,
                     [t("issue.flight.nonlogged.label.from")]: flight.from.shortName,
                     [t("issue.flight.nonlogged.label.to")]: flight.to.shortName,
-                    [t("issue.flight.nonlogged.label.departure")]: formatTimestamp(flight.start, t("general.format.datetime.year.included")),
-                    [t("issue.flight.nonlogged.label.arrival")]: formatTimestamp(flight.end, t("general.format.datetime.year.included"))
+                    [t("issue.flight.nonlogged.label.departure")]: formatTimestamp(flight.start, t("general.format.datetime.year.included"), flight.from.timezone ?? deviceTimezone),
+                    [t("issue.flight.nonlogged.label.arrival")]: formatTimestamp(flight.end, t("general.format.datetime.year.included"), flight.to.timezone ?? deviceTimezone)
                 }
             ),
             resolve: handleFlightLogged
@@ -481,7 +486,7 @@ export default function DataConsistencyIssueCard({ dataConsistencyIssue, airline
                 )}
             </div>
             <div className="text-gray-400 text-sm">
-                {t("issue.scanned", { datetime: formatTimestamp(dataConsistencyIssue.timestamp, t("general.format.datetime.year.excluded")) })}
+                {t("issue.scanned", { datetime: formatTimestamp(dataConsistencyIssue.timestamp, t("general.format.datetime.year.excluded"), deviceTimezone) })}
             </div>
             {dataConsistencyIssueHandler?.isResolvable && (
                 <button

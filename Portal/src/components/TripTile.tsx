@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next"
 
 import { useConfiguration } from "../contexts/ConfigContext"
+import { useTimezone } from "../contexts/TimezoneContext"
 import { useCountryCategoriesMap } from "../hooks/useCountryCategoriesMap"
 import type { Trip } from "../types/CoreSwaggerTypes"
 import { formatDateRange } from "../utils/timeUtils"
@@ -13,6 +14,7 @@ interface TripTileProps {
 
 export default function TripTile({ trip }: TripTileProps) {
     const { t } = useTranslation()
+    const deviceTimezone = useTimezone()
     const { configuration } = useConfiguration();
 
     const countryCategoriesMap = useCountryCategoriesMap()
@@ -22,7 +24,7 @@ export default function TripTile({ trip }: TripTileProps) {
         <PhotoTile
             src={trip.mainHighlight?.url?.thumbnail ?? trip.mainHighlight?.url?.full ?? null}
             firstLineText={getTripFullName(trip)}
-            secondLineText={formatDateRange(trip.start!, trip.end! - 1, t("general.format.date.year.included"), configuration?.homeLocation?.timezone)}
+            secondLineText={formatDateRange(trip.start!, trip.end! - 1, t("general.format.date.year.included"), configuration?.homeLocation?.timezone ?? deviceTimezone)}
             categories={categories ?? undefined}
             to={trip} />
     )

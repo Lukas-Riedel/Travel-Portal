@@ -1,5 +1,8 @@
 export const SESSION_COOKIE_NAME = "portalSessionId"
 export const DEVICE_COOKIE_NAME = "portalDeviceId"
+export const TIMEZONE_COOKIE_NAME = "portalTimezone"
+
+const FALLBACK_TIMEZONE = "UTC"
 
 export const parseCookies = (header) => {
     const cookies = {}
@@ -23,6 +26,21 @@ export const parseCookies = (header) => {
     }
 
     return cookies
+}
+
+export const getTimezone = (header) => {
+    const timezone = parseCookies(header)[TIMEZONE_COOKIE_NAME]
+    if (!timezone) {
+        return FALLBACK_TIMEZONE
+    }
+
+    try {
+        new Intl.DateTimeFormat(undefined, { timeZone: timezone })
+        return timezone
+    }
+    catch {
+        return FALLBACK_TIMEZONE
+    }
 }
 
 export const setSessionCookie = (res, sessionId) => {

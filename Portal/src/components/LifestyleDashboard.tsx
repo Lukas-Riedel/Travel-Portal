@@ -1,4 +1,5 @@
-import { endOfDay, startOfDay, subDays } from "date-fns"
+import { endOfDay, format, startOfDay, subDays } from "date-fns"
+import { fromZonedTime } from "date-fns-tz"
 import { useTranslation } from "react-i18next"
 import { TailSpin } from "react-loader-spinner"
 import {
@@ -15,9 +16,10 @@ import {
     YAxis
 } from "recharts"
 
+import { useTimezone } from "../contexts/TimezoneContext.tsx"
 import { useFormatters } from "../hooks/useFormatters.ts"
 import { type LifestyleEvent, LifestyleEventType } from "../types/CoreSwaggerTypes.ts"
-import { formatTimestamp, getCurrentTimestamp, getDate, ONE_DAY_SECONDS } from "../utils/timeUtils.ts"
+import { formatTimestamp, getCurrentTimestamp, getDate, getZonedDate, ONE_DAY_SECONDS } from "../utils/timeUtils.ts"
 
 const CALORIES_PER_KILOGRAM = 7700
 const DATE_KEY_FORMAT = "M/d"
@@ -30,6 +32,7 @@ interface LifestyleDashboardProps {
 
 export default function LifestyleDashboard({ events, monitoredPeriodDays, recentPeriodDays }: LifestyleDashboardProps) {
     const { t } = useTranslation()
+    const deviceTimezone = useTimezone()
     const { formatCalories, formatDays, formatKilograms, formatSteps } = useFormatters()
 
     if (!events) {
@@ -43,7 +46,8 @@ export default function LifestyleDashboard({ events, monitoredPeriodDays, recent
         )
     }
 
-    const dayKeys = Array.from({ length: recentPeriodDays }, (_, index) => formatTimestamp(subDays(new Date(), recentPeriodDays - 1 - index), DATE_KEY_FORMAT))
+    const zonedNow = getZonedDate(getCurrentTimestamp(), deviceTimezone)
+    const dayKeys = Array.from({ length: recentPeriodDays }, (_, index) => format(subDays(zonedNow, recentPeriodDays - 1 - index), DATE_KEY_FORMAT))
 
     const stepsByDay: Record<string, number> = {}
     dayKeys.forEach(dayKey => { stepsByDay[dayKey] = 0 })
@@ -51,14 +55,14 @@ export default function LifestyleDashboard({ events, monitoredPeriodDays, recent
     events
         .filter(event => event.type === LifestyleEventType.Steps)
         .forEach(event => {
-            const dayKey = formatTimestamp(event.timestamp, DATE_KEY_FORMAT)
+            const dayKey = formatTimestamp(event.timestamp, DATE_KEY_FORMAT, deviceTimezone)
             if (dayKey in stepsByDay) {
                 stepsByDay[dayKey] = (stepsByDay[dayKey] ?? 0) + Number(event.content)
             }
         })
 
     const stepsPerDay = dayKeys.map((dateKey, index) => ({
-        day: formatTimestamp(startOfDay(subDays(new Date(), recentPeriodDays - 1 - index)), t("general.format.date.year.included")),
+        day: format(startOfDay(subDays(zonedNow, recentPeriodDays - 1 - index)), t("general.format.date.year.included")),
         dateKey,
         steps: stepsByDay[dateKey] ?? 0,
     }))
@@ -79,11 +83,11 @@ export default function LifestyleDashboard({ events, monitoredPeriodDays, recent
 
     const deficitChart = dayKeys.map((dateKey, index) => {
         const dayOffset = recentPeriodDays - 1 - index
-        const day = subDays(new Date(), dayOffset)
+        const day = subDays(zonedNow, dayOffset)
         const start = startOfDay(day)
         const end = endOfDay(day)
-        const startTimestamp = Math.floor(start.getTime() / 1000)
-        const endTimestamp = Math.floor(end.getTime() / 1000)
+        const startTimestamp = Math.floor(fromZonedTime(start, deviceTimezone).getTime() / 1000)
+        const endTimestamp = Math.floor(fromZonedTime(end, deviceTimezone).getTime() / 1000)
         let intake = 0
         let expenditure = 0
 
@@ -103,7 +107,7 @@ export default function LifestyleDashboard({ events, monitoredPeriodDays, recent
             })
 
         return {
-            day: formatTimestamp(start, t("general.format.date.year.included")),
+            day: format(start, t("general.format.date.year.included")),
             dateKey,
             intake: Math.round(intake),
             expenditure: Math.round(expenditure),
@@ -188,7 +192,7 @@ export default function LifestyleDashboard({ events, monitoredPeriodDays, recent
                                         dataKey="timestamp"
                                         type="number"
                                         domain={["dataMin", "dataMax"]}
-                                        tickFormatter={(value: number) => formatTimestamp(value, t("general.format.date.year.included"))}
+                                        tickFormatter={(value: number) => formatTimestamp(value, t("general.format.date.year.included"), deviceTimezone)}
                                         tick={{ fontSize: 10 }} />
                                     <YAxis
                                         tick={{ fontSize: 10 }}
@@ -204,7 +208,7 @@ export default function LifestyleDashboard({ events, monitoredPeriodDays, recent
                                             return (
                                                 <div className="bg-white border border-gray-200 rounded-lg shadow p-2 text-xs space-y-0.5">
                                                     <div className="font-semibold text-gray-600 mb-1">
-                                                        {formatTimestamp(Number(label), t("general.format.date.year.included"))}
+                                                        {formatTimestamp(Number(label), t("general.format.date.year.included"), deviceTimezone)}
                                                     </div>
                                                     {payload.map((entry, index) => {
                                                         const isActual = entry.dataKey === "actualWeight"
@@ -282,7 +286,7 @@ export default function LifestyleDashboard({ events, monitoredPeriodDays, recent
                                 {stepsPerDay.map((entry, i) => (
                                     <Cell
                                         key={i}
-                                        fill={entry.dateKey === formatTimestamp(getCurrentTimestamp(), DATE_KEY_FORMAT) ? "#3b82f6" : "#cbd5e1"} />
+                                        fill={entry.dateKey === formatTimestamp(getCurrentTimestamp(), DATE_KEY_FORMAT, deviceTimezone) ? "#3b82f6" : "#cbd5e1"} />
                                 ))}
                             </Bar>
                         </BarChart>

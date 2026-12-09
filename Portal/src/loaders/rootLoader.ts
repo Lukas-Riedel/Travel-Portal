@@ -41,6 +41,7 @@ export async function loader({ context }: LoaderProps): Promise<RootLoaderResult
         },
         configuration: await getConfiguration(context),
         deviceId: context.deviceId,
+        timezone: context.timezone,
         defaultUsername: process.env.DEFAULT_USERNAME!,
         env
     }

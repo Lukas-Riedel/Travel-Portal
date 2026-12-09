@@ -7,6 +7,7 @@ import pinoHttp from "pino-http"
 
 import { sessionAuthMiddleware } from "./server/authMiddleware.js"
 import { authRouter } from "./server/authRoutes.js"
+import { getTimezone } from "./server/cookieUtils.js"
 import { deviceIdMiddleware } from "./server/deviceMiddleware.js"
 import { logger, pinoLogger } from "./server/logger.js"
 import { managementRouter } from "./server/managementRoutes.js"
@@ -108,6 +109,7 @@ app.all(
             authSession: req.authSession,
             sessionId: req.sessionId,
             deviceId: req.deviceId,
+            timezone: getTimezone(req.headers.cookie),
         }),
     })
 )

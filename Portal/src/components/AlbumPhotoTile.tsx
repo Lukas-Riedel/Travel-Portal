@@ -2,6 +2,7 @@ import { Edit2, SendToBack, Star } from "lucide-react"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 
+import { useTimezone } from "../contexts/TimezoneContext.tsx"
 import { useOnlineAgents } from "../hooks/useOnlineAgents.ts"
 import { usePredefinedUserInput } from "../hooks/usePredefinedUserInput.ts"
 import type { Place } from "../types/CoreSwaggerTypes.ts"
@@ -22,6 +23,8 @@ interface AlbumPhotoTileProps {
 
 export default function AlbumPhotoTile({ place, album, photo, photoPosition, onPhotoReplaced, onMainPhotoUpdated }: AlbumPhotoTileProps) {
     const { t } = useTranslation()
+
+    const deviceTimezone = useTimezone()
     const onlineAgents = useOnlineAgents()
     const { showUpdateAlbumMainPhotoToast, showReplacePhotoToast } = usePredefinedUserInput()
 
@@ -58,7 +61,7 @@ export default function AlbumPhotoTile({ place, album, photo, photoPosition, onP
                     to={photo?.permalink}
                     categories={getPlaceCategory(place, InternalCategoryCategory.MostSpecificWithMetadata) ? [getPlaceCategory(place, InternalCategoryCategory.MostSpecificWithMetadata)!] : undefined}
                     firstLineText={place.name}
-                    secondLineText={formatTimestamp(getCurrentTimestamp(), t("general.format.date.year.included"))} />
+                    secondLineText={formatTimestamp(getCurrentTimestamp(), t("general.format.date.year.included"), deviceTimezone)} />
             )}
             {(onPhotoReplaced || onMainPhotoUpdated) && (
                 <div className="flex justify-center gap-2 mt-2">

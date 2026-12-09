@@ -1,6 +1,7 @@
 import { Activity, Flame, Scale, TrendingDown, TrendingUp, Utensils } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
+import { useTimezone } from "../contexts/TimezoneContext.tsx"
 import { useFormatters } from "../hooks/useFormatters.ts"
 import { usePredefinedUserInput } from "../hooks/usePredefinedUserInput.ts"
 import { type LifestyleEvent, LifestyleEventType } from "../types/CoreSwaggerTypes.ts"
@@ -17,6 +18,7 @@ export interface LifestyleSummaryProps {
 
 export default function LifestyleSummary({ events, monitoredPeriodDays, onLifestyleEventCreated }: LifestyleSummaryProps) {
     const { t } = useTranslation()
+    const deviceTimezone = useTimezone()
     const { formatCalories, formatDays, formatKilograms } = useFormatters()
     const { showCreateLifestyleIntakeToast, showCreateLifestyleActivityToast } = usePredefinedUserInput()
 
@@ -45,7 +47,7 @@ export default function LifestyleSummary({ events, monitoredPeriodDays, onLifest
 
     if (events) {
         events
-            .filter(event => isToday(event.timestamp))
+            .filter(event => isToday(event.timestamp, deviceTimezone))
             .forEach(event => {
                 if (event.calories == null || !Number.isFinite(event.calories)) {
                     return
@@ -103,7 +105,7 @@ export default function LifestyleSummary({ events, monitoredPeriodDays, onLifest
                     icon={Scale}
                     label={t("lifestyle.fact.currentWeight")}
                     value={events === null ? null : latestWeightEvent ? formatKilograms(Number.parseFloat(latestWeightEvent.content!)) : "-"}
-                    description={latestWeightEvent ? formatTimestamp(latestWeightEvent.timestamp, t("general.format.datetime.year.excluded")) : undefined} />
+                    description={latestWeightEvent ? formatTimestamp(latestWeightEvent.timestamp, t("general.format.datetime.year.excluded"), deviceTimezone) : undefined} />
                 <FactCard
                     icon={weightDelta != null && weightDelta <= 0 ? TrendingDown : TrendingUp}
                     label={`${t("lifestyle.fact.weightTrend")} (${formatDays(monitoredPeriodDays)})`}
@@ -113,12 +115,12 @@ export default function LifestyleSummary({ events, monitoredPeriodDays, onLifest
                     icon={Utensils}
                     label={t("lifestyle.fact.todayIntake")}
                     value={events === null ? null : (todayIntake > 0 ? formatCalories(todayIntake) : "-")}
-                    description={latestIntakeTimestamp !== undefined ? formatTimestamp(latestIntakeTimestamp, t("general.format.datetime.year.excluded")) : undefined} />
+                    description={latestIntakeTimestamp !== undefined ? formatTimestamp(latestIntakeTimestamp, t("general.format.datetime.year.excluded"), deviceTimezone) : undefined} />
                 <FactCard
                     icon={Flame}
                     label={t("lifestyle.fact.todayExpenditure")}
                     value={events === null ? null : (todayExpenditure > 0 ? formatCalories(todayExpenditure) : "-")}
-                    description={latestExpenditureTimestamp !== undefined ? formatTimestamp(latestExpenditureTimestamp, t("general.format.datetime.year.excluded")) : undefined} />
+                    description={latestExpenditureTimestamp !== undefined ? formatTimestamp(latestExpenditureTimestamp, t("general.format.datetime.year.excluded"), deviceTimezone) : undefined} />
             </CardGrid>
         </div>
     )

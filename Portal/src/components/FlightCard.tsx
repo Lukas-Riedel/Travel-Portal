@@ -1,6 +1,7 @@
 import { Clock, type LucideIcon, PlaneLanding, PlaneTakeoff } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
+import { useTimezone } from "../contexts/TimezoneContext.tsx"
 import { useFormatters } from "../hooks/useFormatters.ts"
 import type { Airline, Airport, Flight } from "../types/CoreSwaggerTypes.ts"
 import { getSafeSvgString } from "../utils/imageUtils.ts"
@@ -17,6 +18,7 @@ interface FlightCardProps {
 
 export default function FlightCard({ flight, airline }: FlightCardProps) {
     const { t } = useTranslation()
+    const deviceTimezone = useTimezone()
     const { formatDuration, formatKilometers } = useFormatters()
 
     if (!flight) {
@@ -31,7 +33,7 @@ export default function FlightCard({ flight, airline }: FlightCardProps) {
                 <div className="flex justify-between items-center mb-4">
                     <div className="flex flex-col space-y-1 text-gray-800 font-semibold">
                         <span className="text-sm text-gray-600">
-                            {formatTimestamp(flight.start, t("general.format.date.year.included"), flight.from.timezone)}
+                            {formatTimestamp(flight.start, t("general.format.date.year.included"), flight.from.timezone ?? deviceTimezone)}
                         </span>
                         <a
                             href={getFlightLink(flight.flight)}
@@ -100,7 +102,7 @@ export default function FlightCard({ flight, airline }: FlightCardProps) {
                         )}
                         {flight.start > getCurrentTimestamp() && (
                             <a
-                                href={getFlightPriceLink(flight)}
+                                href={getFlightPriceLink(flight, deviceTimezone)}
                                 className="hover:underline"
                                 target="_blank"
                                 rel="noopener noreferrer">
@@ -122,6 +124,7 @@ interface FlightAirportProps {
 
 function FlightAirport({ airport, timestamp, icon: Icon }: FlightAirportProps) {
     const { t } = useTranslation()
+    const deviceTimezone = useTimezone()
 
     return (
         <div className="my-2">
@@ -144,7 +147,7 @@ function FlightAirport({ airport, timestamp, icon: Icon }: FlightAirportProps) {
             <div className="flex items-center space-x-2 text-gray-700 font-mono">
                 <Clock size={16} />
                 <span>
-                    {formatTimestamp(timestamp, t("general.format.time"), airport.timezone)}
+                    {formatTimestamp(timestamp, t("general.format.time"), airport.timezone ?? deviceTimezone)}
                 </span>
             </div>
         </div>

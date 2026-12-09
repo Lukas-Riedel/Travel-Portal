@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next"
 import { TailSpin } from "react-loader-spinner"
 
 import { useConfiguration } from "../contexts/ConfigContext"
+import { useTimezone } from "../contexts/TimezoneContext"
 import type { Trip } from "../types/CoreSwaggerTypes"
 import type { TimeTrackingEvent } from "../types/CoreSwaggerTypes"
 import { TimeTrackingEventType } from "../types/CoreSwaggerTypes"
@@ -30,6 +31,7 @@ interface TripTableProps {
 export default function TripTable({ trips, timeTrackingEvents, isFreeDay }: TripTableProps) {
     const { t } = useTranslation()
     const { configuration } = useConfiguration()
+    const deviceTimezone = useTimezone()
 
     const [isMobile, setIsMobile] = useState(false)
     const tableContainerRef = useRef<HTMLDivElement | null>(null)
@@ -56,11 +58,11 @@ export default function TripTable({ trips, timeTrackingEvents, isFreeDay }: Trip
     const expectedOvertimeHoursPerDay = configuration?.timeTracking?.expectedOvertimePerDay as number || 0
     const openingTimeOffHours = (Object.values(configuration?.timeTracking?.openingBalance ?? {}) as number[]).reduce((sum, value) => sum + (value ?? 0), 0)
 
-    const daysOffset = timeTrackingEvents?.[TimeTrackingEventType.Overtime]?.some(event => isToday(event.timestamp)) ? 1 : 0
+    const daysOffset = timeTrackingEvents?.[TimeTrackingEventType.Overtime]?.some(event => isToday(event.timestamp, deviceTimezone)) ? 1 : 0
     const lastTripEnd = trips?.at(-1)?.end ?? 0
 
     const tripBalances = useMemo(() => {
-        const days = getDaysFromTodayThrough(lastTripEnd, daysOffset)
+        const days = getDaysFromTodayThrough(lastTripEnd, deviceTimezone, daysOffset)
         const tripBalances: Record<string, { availableOvertimeHours: number, availableTimeOffHours: number, timeOffHoursNeeded?: number }> = {}
 
         const getEventTypeBalance = (eventType: TimeTrackingEventType) => timeTrackingEvents?.[eventType]?.[0]?.balance ?? 0
@@ -78,7 +80,7 @@ export default function TripTable({ trips, timeTrackingEvents, isFreeDay }: Trip
                     continue
                 }
 
-                const startingTrip = trips?.find(trip => isStartDayOfTrip(trip, day))
+                const startingTrip = trips?.find(trip => isStartDayOfTrip(trip, day, deviceTimezone))
                 if (startingTrip) {
                     tripBalances[startingTrip.id] = {
                         availableOvertimeHours: currentExpectedOvertimeHoursBalance,
@@ -97,7 +99,7 @@ export default function TripTable({ trips, timeTrackingEvents, isFreeDay }: Trip
                 currentExpectedOvertimeHoursBalance += doGetEventHoursSum(TimeTrackingEventType.PlannedWork)
 
                 if (isFreeDay && !isFreeDay(day)) {
-                    if ((trips ?? []).some(trip => isDayInTrip(trip, day))) {
+                    if ((trips ?? []).some(trip => isDayInTrip(trip, day, deviceTimezone))) {
                         currentExpectedOvertimeHoursBalance -= standardWorkingHoursPerWorkingDay - submittedTimeOffHours
                     }
                     else {
@@ -117,7 +119,7 @@ export default function TripTable({ trips, timeTrackingEvents, isFreeDay }: Trip
                     currentExpectedTimeOffHoursBalance -= standardWorkingHoursPerWorkingDay - submittedTimeOffHours
                 }
 
-                const endingTrip = trips?.find(trip => isEndDayOfTrip(trip, day))
+                const endingTrip = trips?.find(trip => isEndDayOfTrip(trip, day, deviceTimezone))
                 if (endingTrip) {
                     const endingBalance = tripBalances[endingTrip.id]
                     if (endingBalance) {
@@ -130,7 +132,7 @@ export default function TripTable({ trips, timeTrackingEvents, isFreeDay }: Trip
         }
 
         return tripBalances
-    }, [timeTrackingEvents, trips, lastTripEnd, daysOffset, timezone, standardWorkingHoursPerWorkingDay, expectedOvertimeHoursPerDay, openingTimeOffHours, isFreeDay])
+    }, [timeTrackingEvents, trips, lastTripEnd, daysOffset, timezone, deviceTimezone, standardWorkingHoursPerWorkingDay, expectedOvertimeHoursPerDay, openingTimeOffHours, isFreeDay])
 
     return shouldRenderTable && (
         <div
@@ -200,7 +202,7 @@ export default function TripTable({ trips, timeTrackingEvents, isFreeDay }: Trip
                                 </td>
                                 <td className="p-3 text-center">
                                     {trip.start && trip.end && (
-                                        formatDateRange(trip.start, trip.end - 1, t("general.format.date.year.excluded"), configuration?.homeLocation?.timezone)
+                                        formatDateRange(trip.start, trip.end - 1, t("general.format.date.year.excluded"), configuration?.homeLocation?.timezone ?? deviceTimezone)
                                     )}
                                 </td>
                                 <td className="p-3 text-center">

@@ -1,6 +1,7 @@
 import { FolderSync } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
+import { useTimezone } from "../contexts/TimezoneContext.tsx"
 import type { Device } from "../types/CoreSwaggerTypes.ts"
 import { isDeviceOnline } from "../utils/deviceUtils.ts"
 import { formatDeviceType } from "../utils/formattingUtils.ts"
@@ -22,6 +23,8 @@ interface DeviceCardProps {
 export default function DeviceCard({ device, onFolderSynchronizationRequested }: DeviceCardProps) {
     const { t } = useTranslation()
 
+    const deviceTimezone = useTimezone()
+
     const isOnline = device ? isDeviceOnline(device) : false
 
     const handleFolderSynchronizedRequested = () => {
@@ -37,12 +40,12 @@ export default function DeviceCard({ device, onFolderSynchronizationRequested }:
                 {isOnline ? t("device.label.online") : t("device.label.offline")}
             </span>
         ),
-        [t("device.label.lastSeen")]: !isOnline && formatTimestamp(device.lastSeen, t("general.format.datetime.year.excluded")),
+        [t("device.label.lastSeen")]: !isOnline && formatTimestamp(device.lastSeen, t("general.format.datetime.year.excluded"), deviceTimezone),
         [t("device.label.synchronizedFolders")]: device.data?.synchronizedFolders?.length && (
             <ul className="list-disc list-inside">
                 {device.data.synchronizedFolders.map((folder: SynchronizedFolder) => (
                     <li className="break-all whitespace-normal font-mono">
-                        {formatTimestamp(folder.expiration, t("general.format.datetime.year.included"))} - {decodeURIComponent(folder.path)}
+                        {formatTimestamp(folder.expiration, t("general.format.datetime.year.included"), deviceTimezone)} - {decodeURIComponent(folder.path)}
                     </li>))}
             </ul>
         )

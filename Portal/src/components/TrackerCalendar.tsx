@@ -30,6 +30,7 @@ import { useState } from "react"
 import { useTranslation } from "react-i18next"
 
 import { useConfiguration } from "../contexts/ConfigContext.tsx"
+import { useTimezone } from "../contexts/TimezoneContext.tsx"
 import { useFormatters } from "../hooks/useFormatters.ts"
 import { useLocale } from "../hooks/useLocale.ts"
 import { usePredefinedUserInput } from "../hooks/usePredefinedUserInput.ts"
@@ -64,6 +65,7 @@ interface TrackerCalendarProps {
 
 export default function TrackerCalendar({ trips, isFreeDay, timeTrackingEvents, onEventCreated, onEventRemoved }: TrackerCalendarProps) {
     const { configuration } = useConfiguration()
+    const deviceTimezone = useTimezone()
     const locale = useLocale()
     const { formatDuration } = useFormatters()
     const { showCreateNegativeTimeTrackingEventToast, showRemoveTimeTrackingEventToast, showCopyTimeTrackingEventDescriptionToast, showCreateOvertimeToast, showCreatePlannedWorkToast } = usePredefinedUserInput()
@@ -132,7 +134,7 @@ export default function TrackerCalendar({ trips, isFreeDay, timeTrackingEvents, 
         }
 
         const standardWorkingHours = isFreeDay(day) ? 0 : standardWorkingHoursPerWorkingDay
-        const isInTrip = filteredTrips.some(trip => isDayInTrip(trip, day))
+        const isInTrip = filteredTrips.some(trip => isDayInTrip(trip, day, deviceTimezone))
 
         const positiveOvertime = getEvents(day, timeTrackingEvents?.[TimeTrackingEventType.Overtime] ?? null, hours => hours > 0, timezone)
         const negativeOvertime = getEvents(day, timeTrackingEvents?.[TimeTrackingEventType.Overtime] ?? null, hours => hours < 0, timezone)

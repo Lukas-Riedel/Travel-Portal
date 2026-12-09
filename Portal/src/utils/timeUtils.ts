@@ -11,6 +11,14 @@ export const ONE_DAY_SECONDS = 24 * ONE_HOUR_SECONDS
 export const ONE_WEEK_SECONDS = 7 * ONE_DAY_SECONDS
 export const ONE_MONTH_SECONDS = 30 * ONE_DAY_SECONDS
 
+const TIMEZONE_COOKIE_NAME = "portalTimezone"
+const TIMEZONE_COOKIE_MAX_AGE_SECONDS = 365 * ONE_DAY_SECONDS
+const FALLBACK_TIMEZONE = "UTC"
+
+export function storeTimezoneCookie(timezone: string): void {
+    document.cookie = `${TIMEZONE_COOKIE_NAME}=${encodeURIComponent(timezone)}; Path=/; SameSite=Lax; Secure; Max-Age=${TIMEZONE_COOKIE_MAX_AGE_SECONDS}`
+}
+
 export function getCurrentYear(): number {
     return new Date().getFullYear()
 }
@@ -49,14 +57,14 @@ export function getZonedDate(dateOrTimestamp: number | Date, timezone: string): 
 }
 
 export function getTimezoneOrDefault(timezone?: string): string {
-    return timezone || Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"
+    return timezone || Intl.DateTimeFormat().resolvedOptions().timeZone || FALLBACK_TIMEZONE
 }
 
-export function formatTimestamp(dateOrTimestamp: number | Date, timestampFormat: string, timezone?: string) {
-    return format(getZonedDate(typeof dateOrTimestamp === "number" ? dateOrTimestamp : (dateOrTimestamp.getTime() / 1000), getTimezoneOrDefault(timezone)), timestampFormat)
+export function formatTimestamp(dateOrTimestamp: number | Date, timestampFormat: string, timezone: string) {
+    return format(getZonedDate(typeof dateOrTimestamp === "number" ? dateOrTimestamp : (dateOrTimestamp.getTime() / 1000), timezone), timestampFormat)
 }
 
-export function formatDateRange(startDateOrTimestamp: number | Date, endDateOrTimestamp: number | Date, timestampFormat: string, timezone?: string): string {
+export function formatDateRange(startDateOrTimestamp: number | Date, endDateOrTimestamp: number | Date, timestampFormat: string, timezone: string): string {
     const startFormatted = formatTimestamp(startDateOrTimestamp, timestampFormat, timezone)
     const endFormatted = formatTimestamp(endDateOrTimestamp, timestampFormat, timezone)
 
@@ -96,14 +104,15 @@ export async function getAirportLocalTime(airportName: string, datetime: Date): 
     return Math.round(fromZonedTime(datetime, await getAirportTimezone(airportName))?.getTime() / 1000)
 }
 
-export function isToday(timestamp: number): boolean {
-    return isSameDay(fromUnixTime(timestamp), new Date())
+export function isToday(timestamp: number, timezone: string): boolean {
+    return isSameDay(getZonedDate(timestamp, timezone), toZonedTime(new Date(), timezone))
 }
 
-export function getDaysFromTodayThrough(end: number, offsetDays?: number): Date[] {
+export function getDaysFromTodayThrough(end: number, timezone: string, offsetDays?: number): Date[] {
+    const today = toZonedTime(new Date(), timezone)
     return eachDayOfInterval({
-        start: startOfDay(offsetDays ? addDays(new Date(), 1) : new Date()),
-        end: startOfDay(fromUnixTime(end))
+        start: startOfDay(offsetDays ? addDays(today, 1) : today),
+        end: startOfDay(getZonedDate(end, timezone))
     })
 }
 

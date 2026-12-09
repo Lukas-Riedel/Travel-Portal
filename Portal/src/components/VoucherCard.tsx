@@ -1,6 +1,7 @@
 import { Diff, Trash2 } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
+import { useTimezone } from "../contexts/TimezoneContext.tsx"
 import { usePredefinedUserInput } from "../hooks/usePredefinedUserInput.ts"
 import type { Voucher } from "../types/CoreSwaggerTypes.ts"
 import { formatTimestamp } from "../utils/timeUtils.ts"
@@ -16,6 +17,8 @@ interface VoucherCardProps {
 
 export default function VoucherCard({ voucher, onVoucherValueUpdated, onVoucherRemoved }: VoucherCardProps) {
     const { t } = useTranslation()
+
+    const deviceTimezone = useTimezone()
     const { showRemoveVoucherToast, showSubtractVoucherValueToast } = usePredefinedUserInput()
 
     const handleVoucherRemoved = () => {
@@ -33,7 +36,7 @@ export default function VoucherCard({ voucher, onVoucherValueUpdated, onVoucherR
     const properties = voucher && ({
         [t("voucher.label.code")]: voucher.code,
         [t("voucher.label.value")]: `${voucher.value} ${voucher.currency}`,
-        [t("voucher.label.expiration")]: voucher.expiration && formatTimestamp(voucher.expiration, t("general.format.date.year.included"))
+        [t("voucher.label.expiration")]: voucher.expiration && formatTimestamp(voucher.expiration, t("general.format.date.year.included"), deviceTimezone)
     })
 
     if (!voucher) {

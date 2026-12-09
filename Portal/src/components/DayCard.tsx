@@ -1,4 +1,5 @@
-import { format, isToday } from "date-fns"
+import { format, isSameDay } from "date-fns"
+import { toZonedTime } from "date-fns-tz"
 import {
     Bed,
     Car,
@@ -21,6 +22,7 @@ import { useEffect, useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
 import ReactMarkdown from "react-markdown"
 
+import { useTimezone } from "../contexts/TimezoneContext.tsx"
 import { useFormatters } from "../hooks/useFormatters.ts"
 import { useLocale } from "../hooks/useLocale.ts"
 import { usePredefinedUserInput } from "../hooks/usePredefinedUserInput.ts"
@@ -41,7 +43,7 @@ import type { UseDevicesResults } from "../types/UseDevicesResult.ts"
 import { getEntityPrettyName } from "../utils/formattingUtils.ts"
 import { getFlightLink, getMapLink, getSatelliteLink } from "../utils/navigationUtils.ts"
 import { getSunAltitude, getSunrise, getSunset } from "../utils/sunUtils.ts"
-import { formatTimestamp, getCurrentTimestamp, getDayIndex, getTimezoneOrDefault } from "../utils/timeUtils.ts"
+import { formatTimestamp, getCurrentTimestamp, getDayIndex } from "../utils/timeUtils.ts"
 import AppLink from "./AppLink.tsx"
 import Card from "./Card.tsx"
 import LoadingCard from "./LoadingCard.tsx"
@@ -76,6 +78,7 @@ interface DayCardProps {
 export default function DayCard({ day, events, onlineAgents, stay, carRentals, fitness, publicHoliday, timezone, displayWarnings, noteSelector, onPhotosAdded, onNoteRemoved, onNoteAdded }: DayCardProps) {
     const { t } = useTranslation()
     const locale = useLocale()
+    const deviceTimezone = useTimezone()
     const { formatDuration, formatSteps, formatKilometers } = useFormatters()
     const { showCreateNoteToast, showRemoveNoteToast, showUploadPhotosToast, showCopyDayItineraryToast } = usePredefinedUserInput()
 
@@ -152,7 +155,7 @@ export default function DayCard({ day, events, onlineAgents, stay, carRentals, f
                 return `${dayEvent.name} (${formatTimestamp(dayEvent.start, t("general.format.datetime.year.excluded"), timezone || dayEvent.timezone)} - ${formatTimestamp(dayEvent.end, t("general.format.datetime.year.excluded"), timezone || dayEvent.timezone)})`
             }
             if (isFlight(dayEvent)) {
-                return `${dayEvent.from.shortName} - ${dayEvent.to.shortName} (${formatTimestamp(dayEvent.start, t("general.format.datetime.year.excluded"), timezone || dayEvent.from.timezone)} - ${formatTimestamp(dayEvent.end, t("general.format.datetime.year.excluded"), timezone || dayEvent.to.timezone)})`
+                return `${dayEvent.from.shortName} - ${dayEvent.to.shortName} (${formatTimestamp(dayEvent.start, t("general.format.datetime.year.excluded"), timezone || dayEvent.from.timezone || deviceTimezone)} - ${formatTimestamp(dayEvent.end, t("general.format.datetime.year.excluded"), timezone || dayEvent.to.timezone || deviceTimezone)})`
             }
             return null
         }
@@ -160,10 +163,10 @@ export default function DayCard({ day, events, onlineAgents, stay, carRentals, f
         showCopyDayItineraryToast(() => navigator.clipboard.writeText((events ?? []).map(formatDayEvent).filter(Boolean).join("\n")))
     }
 
-    const handlePhotosAdded = (placeId: string, placeName: string, albumId?: string, timestamp?: number, sendNotification?: boolean, trip?: TripIdentifier) => {
+    const handlePhotosAdded = (placeId: string, placeName: string, albumId?: string, placeTimezone?: string, timestamp?: number, sendNotification?: boolean, trip?: TripIdentifier) => {
         if (onPhotosAdded && onlineAgents) {
             showUploadPhotosToast(onlineAgents, (path: string, agentId: string, sendNotification: boolean, mainPhotoPosition?: number) =>
-                onPhotosAdded(agentId, placeId, placeName, path, sendNotification, albumId, timestamp, mainPhotoPosition), sendNotification, trip && timestamp ? `${trip.year}/${trip.name} ${trip.year}/${placeName} ${formatTimestamp(timestamp, t("general.format.date.year.included"))}` : undefined)
+                onPhotosAdded(agentId, placeId, placeName, path, sendNotification, albumId, timestamp, mainPhotoPosition), sendNotification, trip && timestamp ? `${trip.year}/${trip.name} ${trip.year}/${placeName} ${formatTimestamp(timestamp, t("general.format.date.year.included"), placeTimezone ?? deviceTimezone)}` : undefined)
         }
     }
 
@@ -219,7 +222,7 @@ export default function DayCard({ day, events, onlineAgents, stay, carRentals, f
 
     // TODO: Split to smaller components (like WeatherSummary)?
     return (events.length > 0 || stay || (carRentals && carRentals.length > 0)) && (
-        <Card className={`h-full flex flex-col ${day && isToday(day) && "bg-gray-100 border border-gray-400 text-gray-900 shadow-lg"}`}>
+        <Card className={`h-full flex flex-col ${day && isSameDay(day, toZonedTime(new Date(), deviceTimezone)) && "bg-gray-100 border border-gray-400 text-gray-900 shadow-lg"}`}>
             <div className="mb-4">
                 <div className="flex justify-between items-start">
                     <div className="group relative inline-flex items-center shrink-0">
@@ -300,7 +303,7 @@ export default function DayCard({ day, events, onlineAgents, stay, carRentals, f
                                         <PlaneTakeoff size={16} />
                                     </span>
                                     <span className={`font-medium ${getColor(event, "text-sky-600")}`}>
-                                        {doFormatTimestamp(event.start, getTimezoneOrDefault(event.from.timezone))}
+                                        {doFormatTimestamp(event.start, event.from.timezone ?? deviceTimezone)}
                                     </span>
                                     <span className={`whitespace-nowrap ${getColor(event, "text-sky-600")}`}>
                                         {event.from.id ? (
@@ -367,7 +370,7 @@ export default function DayCard({ day, events, onlineAgents, stay, carRentals, f
                                     {onPhotosAdded && (
                                         <button
                                             className={`btn-icon ${getColor(event, "text-indigo-600")}`}
-                                            onClick={() => handlePhotosAdded(event.id, event.name, event.album?.id, event.start, event.trip !== undefined, event.trip)}>
+                                            onClick={() => handlePhotosAdded(event.id, event.name, event.album?.id, event.timezone, event.start, event.trip !== undefined, event.trip)}>
                                             <ImagePlus size={16} />
                                         </button>
                                     )}

@@ -160,8 +160,8 @@ export function getAircraftLink(registration: string): string {
     return `https://www.flightradar24.com/data/aircraft/${registration}`
 }
 
-export function getFlightPriceLink(flight: Flight): string {
-    return `https://www.google.com/travel/flights?q=One way flight from ${flight.from.shortName} to ${flight.to.shortName} on ${formatTimestamp(flight.start, "d.M.yyyy", flight.from.timezone)}`
+export function getFlightPriceLink(flight: Flight, deviceTimezone: string): string {
+    return `https://www.google.com/travel/flights?q=One way flight from ${flight.from.shortName} to ${flight.to.shortName} on ${formatTimestamp(flight.start, "d.M.yyyy", flight.from.timezone ?? deviceTimezone)}`
 }
 
 export function getGoogleCalendarLink(date: Date): string {

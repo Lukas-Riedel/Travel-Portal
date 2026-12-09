@@ -5,6 +5,7 @@ export interface RootLoaderResult {
     authSession: AuthenticatedSession | null
     configuration: AppConfiguration | null
     deviceId: string
+    timezone: string
     defaultUsername: string
     env: Record<string, string>
 }

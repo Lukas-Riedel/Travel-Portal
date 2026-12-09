@@ -5,7 +5,7 @@ import { toast, Toaster } from "sonner"
 import { useEvents } from "../hooks/useEvents.ts"
 import { useFormatters } from "../hooks/useFormatters.ts"
 import { EventType } from "../types/EventType.ts"
-import { formatTimestamp } from "../utils/timeUtils.ts"
+import { formatTimestamp, getTimezoneOrDefault } from "../utils/timeUtils.ts"
 
 export default function AppNotifications() {
     const { t } = useTranslation()
@@ -34,7 +34,7 @@ export default function AppNotifications() {
         (voucherExpiringEvents ?? []).forEach(event => {
             event.markAsRead()
 
-            toast.success(t("notification.voucherExpiring", { issuer: event.args.issuer, value: event.args.value, currency: event.args.currency, formattedExpiration: formatTimestamp(event.args.expiration, t("general.format.date.year.included")) }))
+            toast.success(t("notification.voucherExpiring", { issuer: event.args.issuer, value: event.args.value, currency: event.args.currency, formattedExpiration: formatTimestamp(event.args.expiration, t("general.format.date.year.included"), getTimezoneOrDefault()) }))
         })
     }, [voucherExpiringEvents])
 
@@ -43,7 +43,7 @@ export default function AppNotifications() {
         (subscriptionExpiringEvents ?? []).forEach(event => {
             event.markAsRead()
 
-            toast.success(t("notification.subscriptionExpiring", { description: event.args.description, formattedExpiration: formatTimestamp(event.args.expiration, t("general.format.date.year.included")) }))
+            toast.success(t("notification.subscriptionExpiring", { description: event.args.description, formattedExpiration: formatTimestamp(event.args.expiration, t("general.format.date.year.included"), getTimezoneOrDefault()) }))
         })
     }, [subscriptionExpiringEvents])
 
@@ -52,7 +52,7 @@ export default function AppNotifications() {
         (documentExpiringEvents ?? []).forEach(event => {
             event.markAsRead()
 
-            toast.success(t("notification.documentExpiring", { name: event.args.name, formattedExpiration: formatTimestamp(event.args.expiration, t("general.format.date.year.included")) }))
+            toast.success(t("notification.documentExpiring", { name: event.args.name, formattedExpiration: formatTimestamp(event.args.expiration, t("general.format.date.year.included"), getTimezoneOrDefault()) }))
         })
     }, [documentExpiringEvents])
 
@@ -61,7 +61,7 @@ export default function AppNotifications() {
         (flightLoggedEvents ?? []).forEach(event => {
             event.markAsRead()
 
-            toast.success(t("notification.flightLogged", { flight: event.args.flight, airport: event.args.to, formattedLocalTime: formatTimestamp(event.args.actualArrival, t("general.format.time")) }))
+            toast.success(t("notification.flightLogged", { flight: event.args.flight, airport: event.args.to, formattedLocalTime: formatTimestamp(event.args.actualArrival, t("general.format.time"), getTimezoneOrDefault()) }))
         })
     }, [flightLoggedEvents])
 

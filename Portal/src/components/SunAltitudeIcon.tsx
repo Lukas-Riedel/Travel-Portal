@@ -2,6 +2,7 @@ import { addMinutes, startOfDay } from "date-fns"
 import { Sun, Sunrise, Sunset } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
+import { useTimezone } from "../contexts/TimezoneContext.tsx"
 import type { Place } from "../types/CoreSwaggerTypes.ts"
 import { getSunAltitude } from "../utils/sunUtils.ts"
 import { formatTimestamp } from "../utils/timeUtils.ts"
@@ -14,6 +15,7 @@ interface SunAltitudeIconProps {
 
 export default function SunAltitudeIcon({ place, altitude, date }: SunAltitudeIconProps) {
     const { t } = useTranslation()
+    const deviceTimezone = useTimezone()
 
     const isSunrise = Object.is(altitude, +0)
     const isSunset = Object.is(altitude, -0)
@@ -60,7 +62,7 @@ export default function SunAltitudeIcon({ place, altitude, date }: SunAltitudeIc
                 {isSunrise ? t("weather.sun.sunrise") : isSunset ? t("weather.sun.sunset") : `${Math.abs(altitude)}°`}
             </div>
             <div className="font-semibold">
-                {time ? formatTimestamp(time, t("general.format.time"), place?.timezone) : "---"}
+                {time ? formatTimestamp(time, t("general.format.time"), place?.timezone ?? deviceTimezone) : "---"}
             </div>
         </div>
     )

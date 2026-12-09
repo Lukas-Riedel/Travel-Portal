@@ -5,6 +5,7 @@ import { useState } from "react"
 import { useTranslation } from "react-i18next"
 
 import { useConfiguration } from "../contexts/ConfigContext"
+import { useTimezone } from "../contexts/TimezoneContext"
 import { usePredefinedUserInput } from "../hooks/usePredefinedUserInput.ts"
 import type { Place, Trip } from "../types/CoreSwaggerTypes.ts"
 import type { Date as PlaceDate, Flight, Note } from "../types/CoreSwaggerTypes.ts"
@@ -31,6 +32,7 @@ interface TripCalendarProps {
 export default function TripCalendar({ trip, places, onlineAgents, tripCandidates, displayWarnings, onTripMoved, onTripLoaded, onPhotosAdded, onNoteAdded, onNoteRemoved }: TripCalendarProps) {
     const { t } = useTranslation()
     const { configuration } = useConfiguration()
+    const deviceTimezone = useTimezone()
     const { showMoveTripToast, showLoadTripToast, showCopyTripItineraryToast } = usePredefinedUserInput()
 
     const [timezone, setTimezone] = useState<string | undefined>(undefined)
@@ -51,9 +53,9 @@ export default function TripCalendar({ trip, places, onlineAgents, tripCandidate
         const getItineraryPart = (title: string, items: string[]) => items.length > 0 && `## ${title}\n${items.map(item => `- ${item}`).join("\n")}`
 
         const convertedPlaces = (places ?? []).flatMap(place => (place.dates ?? []).map(date => ({ text: `${place.name} (${formatTimestamp(date.start, t("general.format.datetime.year.excluded"), place.timezone)} - ${formatTimestamp(date.end, t("general.format.datetime.year.excluded"), place.timezone)})`, start: date.start }))).sort((a, b) => a.start - b.start).map(item => item.text)
-        const convertedFlights = [...((trip?.flights ?? [])), ...((trip?.watchedFlights ?? []))].map(flight => `${flight.from.shortName} - ${flight.to.shortName} (${formatTimestamp(flight.start, t("general.format.datetime.year.excluded"), flight.from.timezone)} - ${formatTimestamp(flight.end, t("general.format.datetime.year.excluded"), flight.to.timezone)})`)
-        const convertedStays = (trip?.stays ?? []).map(stay => `${stay.address} (${formatTimestamp(stay.start, t("general.format.date.year.excluded"))} - ${formatTimestamp(stay.end - ONE_DAY_SECONDS, t("general.format.date.year.excluded"))})`)
-        const convertedCarRentals = (trip?.carRentals ?? []).map(carRental => `${carRental.model} (${formatTimestamp(carRental.start, t("general.format.date.year.excluded"))} - ${formatTimestamp(carRental.end - ONE_DAY_SECONDS, t("general.format.date.year.excluded"))})`)
+        const convertedFlights = [...((trip?.flights ?? [])), ...((trip?.watchedFlights ?? []))].map(flight => `${flight.from.shortName} - ${flight.to.shortName} (${formatTimestamp(flight.start, t("general.format.datetime.year.excluded"), flight.from.timezone ?? deviceTimezone)} - ${formatTimestamp(flight.end, t("general.format.datetime.year.excluded"), flight.to.timezone ?? deviceTimezone)})`)
+        const convertedStays = (trip?.stays ?? []).map(stay => `${stay.address} (${formatTimestamp(stay.start, t("general.format.date.year.excluded"), configuration?.homeLocation?.timezone ?? deviceTimezone)} - ${formatTimestamp(stay.end - ONE_DAY_SECONDS, t("general.format.date.year.excluded"), configuration?.homeLocation?.timezone ?? deviceTimezone)})`)
+        const convertedCarRentals = (trip?.carRentals ?? []).map(carRental => `${carRental.model} (${formatTimestamp(carRental.start, t("general.format.date.year.excluded"), configuration?.homeLocation?.timezone ?? deviceTimezone)} - ${formatTimestamp(carRental.end - ONE_DAY_SECONDS, t("general.format.date.year.excluded"), configuration?.homeLocation?.timezone ?? deviceTimezone)})`)
         const convertedNotes = (trip?.notes ?? []).map(note => note.content)
 
         const itineraryParts = [
@@ -70,14 +72,14 @@ export default function TripCalendar({ trip, places, onlineAgents, tripCandidate
     return (
         <div className="relative w-full my-4">
             <CardGrid rowSize={4}>
-                {getTripDays(trip ?? undefined, places ?? undefined, configuration?.homeLocation?.timezone)?.map((day, index) => (
+                {getTripDays(trip ?? undefined, places ?? undefined, configuration?.homeLocation?.timezone ?? deviceTimezone)?.map((day, index) => (
                     <DayCard
                         key={day.getTime()}
                         day={day}
                         onlineAgents={onlineAgents}
                         events={(places && getCalendarEvents(day, trip?.flights, trip?.watchedFlights, places, timezone) as (Flight | (Place & PlaceDate))[]) ?? null}
-                        stay={trip ? getTripStay(trip, day, configuration?.homeLocation?.timezone) : undefined}
-                        carRentals={trip ? getTripCarRentals(trip, day, configuration?.homeLocation?.timezone) : undefined}
+                        stay={trip ? getTripStay(trip, day, configuration?.homeLocation?.timezone ?? deviceTimezone) : undefined}
+                        carRentals={trip ? getTripCarRentals(trip, day, configuration?.homeLocation?.timezone ?? deviceTimezone) : undefined}
                         noteSelector={prefix => trip?.notes?.filter(note => note.content.startsWith(prefix))?.map(note => ({ ...note, content: note.content.substring(prefix.length) })) ?? []}
                         fitness={trip?.fitness && trip.fitness[index] || undefined}
                         publicHoliday={trip ? getTripPublicHoliday(trip, day) : undefined}

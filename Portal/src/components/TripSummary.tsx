@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next"
 import { TailSpin } from "react-loader-spinner"
 
 import { useConfiguration } from "../contexts/ConfigContext"
+import { useTimezone } from "../contexts/TimezoneContext"
 import { useFormatters } from "../hooks/useFormatters.ts"
 import { useTargetLocation } from "../hooks/useTargetLocation.ts"
 import type { BridgeXDeviceData } from "../types/BridgeXDeviceData.ts"
@@ -58,6 +59,7 @@ interface TripSummaryProps {
 export default function TripSummary({ trip, places, onlineAgents, lastSeenBridgeXDevice, displayDeviceData, displayWarnings, onNoteAdded, onNoteRemoved, onPhotosAdded }: TripSummaryProps) {
     const { configuration } = useConfiguration()
     const { t } = useTranslation()
+    const deviceTimezone = useTimezone()
     const { formatRefreshedBefore } = useFormatters()
 
     const currentSunAltitude = lastSeenBridgeXDevice?.data?.latitude && lastSeenBridgeXDevice?.data?.longitude ? Math.round(getSunAltitude(getCurrentTimestamp(), lastSeenBridgeXDevice.data as Coordinates)) : undefined
@@ -88,7 +90,7 @@ export default function TripSummary({ trip, places, onlineAgents, lastSeenBridge
         return () => resizeObserver.disconnect()
     }, [hasTrip])
 
-    const days = trip && getTripDays(trip, places ?? undefined, configuration?.homeLocation?.timezone)?.filter(date => isTodayOrFutureDay(date, timezone ?? configuration?.homeLocation?.timezone))
+    const days = trip && getTripDays(trip, places ?? undefined, configuration?.homeLocation?.timezone ?? deviceTimezone)?.filter(date => isTodayOrFutureDay(date, timezone ?? configuration?.homeLocation?.timezone))
 
     const tripPlacesWithoutLayover = trip && places?.filter(place => !place.dates?.some(date => date?.layover))
     const countryCategories = [...new Map(tripPlacesWithoutLayover?.map(place => getPlaceCategory(place, CategoryCategory.Country))
@@ -96,7 +98,7 @@ export default function TripSummary({ trip, places, onlineAgents, lastSeenBridge
 
     const targetLocation = useTargetLocation()
 
-    const tripProgress = trip && isCurrentTrip(trip, configuration?.homeLocation?.timezone) ? Math.min(Math.max(((getCurrentTimestamp() - (trip.start ?? 0)) / ((trip.end ?? 1) - (trip.start ?? 0))) * 100, 0), 100) : undefined
+    const tripProgress = trip && isCurrentTrip(trip, configuration?.homeLocation?.timezone ?? deviceTimezone) ? Math.min(Math.max(((getCurrentTimestamp() - (trip.start ?? 0)) / ((trip.end ?? 1) - (trip.start ?? 0))) * 100, 0), 100) : undefined
 
     if (!trip) {
         return (
@@ -131,10 +133,10 @@ export default function TripSummary({ trip, places, onlineAgents, lastSeenBridge
                 </AppLink>
                 {trip.start && trip.end && (
                     <div className="text-xl text-gray-700">
-                        {formatDateRange(trip.start, trip.end - 1, t("general.format.date.year.included"), configuration?.homeLocation?.timezone)}
+                        {formatDateRange(trip.start, trip.end - 1, t("general.format.date.year.included"), configuration?.homeLocation?.timezone ?? deviceTimezone)}
                     </div>
                 )}
-                {lastSeenBridgeXDevice && (displayDeviceData || isCurrentTrip(trip, configuration?.homeLocation?.timezone)) && (
+                {lastSeenBridgeXDevice && (displayDeviceData || isCurrentTrip(trip, configuration?.homeLocation?.timezone ?? deviceTimezone)) && (
                     <>
                         {lastSeenBridgeXDevice.lastSeen + LOCATION_UNAVAILABLE_THRESHOLD_SECONDS > getCurrentTimestamp() ? (
                             <div className="flex items-center justify-center w-full text-green-600 space-x-1 mt-4 link-hover hover:text-green-400">
@@ -251,8 +253,8 @@ export default function TripSummary({ trip, places, onlineAgents, lastSeenBridge
                     day={day}
                     onlineAgents={onlineAgents}
                     events={(places && getCalendarEvents(day, trip?.flights, trip?.watchedFlights, places, timezone) as (Flight | (Place & PlaceDate))[]) ?? null}
-                    stay={trip ? getTripStay(trip, day, configuration?.homeLocation?.timezone) : undefined}
-                    carRentals={trip ? getTripCarRentals(trip, day, configuration?.homeLocation?.timezone) : undefined}
+                    stay={trip ? getTripStay(trip, day, configuration?.homeLocation?.timezone ?? deviceTimezone) : undefined}
+                    carRentals={trip ? getTripCarRentals(trip, day, configuration?.homeLocation?.timezone ?? deviceTimezone) : undefined}
                     fitness={trip?.fitness?.[(day.getTime() - startOfDay(getZonedDate(trip?.start ?? 0, getTimezoneOrDefault(configuration?.homeLocation?.timezone))).getTime()) / (ONE_DAY_SECONDS * 1000)]}
                     noteSelector={prefix => trip?.notes?.filter(note => note.content.startsWith(prefix))?.map(note => ({ ...note, content: note.content.substring(prefix.length) })) ?? []}
                     publicHoliday={getTripPublicHoliday(trip, day)}
