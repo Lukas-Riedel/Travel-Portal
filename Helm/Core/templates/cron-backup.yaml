@@ -14,7 +14,7 @@ spec:
       template:
         metadata:
           labels:
-            app: {{ .Release.Name }}
+            app: {{ .Release.Name }}-backup
             version: "{{ .Values.core.tag }}"
             client: {{ .Values.core.grafana.client.name }}
             logging: "true"

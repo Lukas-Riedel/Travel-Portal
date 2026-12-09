@@ -14,7 +14,7 @@ spec:
       template:
         metadata:
           labels:
-            app: {{ .Release.Name }}
+            app: {{ .Release.Name }}-scheduler
             version: "{{ .Values.core.tag }}"
             client: {{ .Values.core.grafana.client.name }}
             logging: "true"

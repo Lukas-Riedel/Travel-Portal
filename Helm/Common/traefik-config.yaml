@@ -19,6 +19,16 @@ spec:
         exposedPort: 5671
         expose:
           default: true
+    persistence:
+      enabled: true
+      existingClaim: traefik-pvc
+      path: /data
+    logs:
+      access:
+        enabled: true
+        format: json
+        filters:
+          statuscodes: "500-599"
     additionalArguments:
         - "--certificatesresolvers.letsencrypt.acme.email=admin@lriedel.cz"
         - "--certificatesresolvers.letsencrypt.acme.storage=/data/acme.json"
