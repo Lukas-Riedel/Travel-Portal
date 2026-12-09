@@ -32,6 +32,7 @@ import {
 import AirlineCardGrid from "../components/AirlineCardGrid.tsx"
 
 const ConfigurationEditor = lazy(() => import("../components/ConfigurationEditor.tsx"))
+import ClientOnly from "../components/ClientOnly.tsx"
 import DataConsistencyIssueCardGrid from "../components/DataConsistencyIssueCardGrid.tsx"
 import DeviceCardGrid from "../components/DeviceCardGrid.tsx"
 import DocumentCardGrid from "../components/DocumentCardGrid.tsx"
@@ -383,13 +384,16 @@ export default function AdminPage() {
             )}
             {activeTab === AdminMenuTabName.Configuration && hasRole(UserRole.ConfigurationEdit) && (
                 <>
-                    <Suspense fallback={null}>
-                        <ConfigurationEditor
-                            configuration={configuration}
-                            onConfigurationUpdated={updateConfigurationEntry}
-                            selectedKey={selectedKey ?? undefined}
-                            onKeySelected={setSelectedKey} />
-                    </Suspense>
+                    {/* react-json-view touches `document` when imported, so the editor is neither loaded nor rendered on the server. */}
+                    <ClientOnly>
+                        <Suspense fallback={null}>
+                            <ConfigurationEditor
+                                configuration={configuration}
+                                onConfigurationUpdated={updateConfigurationEntry}
+                                selectedKey={selectedKey ?? undefined}
+                                onKeySelected={setSelectedKey} />
+                        </Suspense>
+                    </ClientOnly>
                     <form
                         action={getGoogleCloudAuthenticationLink()}
                         method="post"

@@ -1,4 +1,5 @@
-import { optimize } from "svgo"
+// The browser build is used on both sides: the default "svgo" entry imports Node's "os", which throws when the client bundle runs it during hydration.
+import { optimize } from "svgo/browser"
 
 export function getSafeSvgString(svgString: string, prefix: string): string {
     const result = optimize(svgString, {

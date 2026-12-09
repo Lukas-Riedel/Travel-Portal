@@ -15,6 +15,7 @@ import { type Highlight, type HighlightTier, type Photo, type Place, PlaceInclud
 import type { Highlightable } from "../types/Highlightable.ts"
 import type { UseDevicesResults } from "../types/UseDevicesResult.ts"
 import { getOnlyElement } from "../utils/collectionUtils.ts"
+import { shuffleDeterministically } from "../utils/randomUtils.ts"
 
 const DEFAULT_ROTATION = 0
 const DEFAULT_ZOOM = 1
@@ -459,23 +460,5 @@ const getShuffledHighlights = (highlights: Highlight[] | null, shouldShuffle: bo
         return highlights ?? []
     }
 
-    const shuffledHighlights = [...highlights]
-    let seed = highlights.reduce((hash, highlight) => {
-        const value = `${highlight.id}:${highlight.photo.id}`
-        for (let index = 0; index < value.length; index++) {
-            hash ^= value.charCodeAt(index)
-            hash = Math.imul(hash, 16777619)
-        }
-        return hash
-    }, 2166136261) >>> 0
-
-    for (let index = shuffledHighlights.length - 1; index > 0; index--) {
-        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
-        const swapIndex = seed % (index + 1)
-        const current = shuffledHighlights[index]!
-        shuffledHighlights[index] = shuffledHighlights[swapIndex]!
-        shuffledHighlights[swapIndex] = current
-    }
-
-    return shuffledHighlights
+    return shuffleDeterministically(highlights, highlights.map(highlight => highlight.id).join())
 }

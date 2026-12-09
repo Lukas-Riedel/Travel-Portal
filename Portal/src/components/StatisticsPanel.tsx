@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useMemo, useRef } from "react"
 import { useTranslation } from "react-i18next"
 import { TailSpin } from "react-loader-spinner"
 
 import { useConfiguration } from "../contexts/ConfigContext.tsx"
 import { useFormatters } from "../hooks/useFormatters.ts"
 import type { Statistics } from "../types/CoreSwaggerTypes.ts"
+import { shuffleDeterministically } from "../utils/randomUtils.ts"
 
 const LOADING_STATISTICS_COUNT = 20
 const MAX_STATISTICS_VALUES_COUNT = 5
@@ -18,20 +19,12 @@ export default function StatisticsPanel({ statistics }: StatisticsPanelProps) {
     const { configuration } = useConfiguration()
     const { formatStatisticsUnit } = useFormatters()
 
-    const createShuffledStatistics = () => [...(statistics ?? [])].sort(() => Math.random() - 0.5)
-
     const containerRef = useRef<HTMLDivElement | null>(null)
     const isDraggingRef = useRef(false)
     const dragStartX = useRef(0)
     const scrollStartX = useRef(0)
     const animationFrame = useRef<number | null>(null)
-    const [shuffledStatistics, setShuffledStatistics] = useState(() => statistics && createShuffledStatistics())
-
-    useEffect(() => {
-        if (statistics) {
-            setShuffledStatistics(createShuffledStatistics())
-        }
-    }, [statistics])
+    const shuffledStatistics = useMemo(() => statistics && shuffleDeterministically(statistics, statistics.map(stat => stat.name).join()), [statistics])
 
     useEffect(() => {
         let lastTimestamp: number | null = null

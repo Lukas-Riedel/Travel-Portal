@@ -278,7 +278,7 @@ export default function WeatherRow({ coordinates, weather, start, end, timezone,
                                 size={14}
                                 strokeWidth={2.3}
                                 style={{
-                                    transform: `rotate(${45 + getSunAzimuth(start, coordinates)}deg)`,
+                                    transform: `rotate(${(45 + getSunAzimuth(start, coordinates)).toFixed(1)}deg)`,
                                     transformOrigin: "center center"
                                 }}
                             />
@@ -293,7 +293,7 @@ export default function WeatherRow({ coordinates, weather, start, end, timezone,
                                 size={14}
                                 strokeWidth={2.3}
                                 style={{
-                                    transform: `rotate(${45 + getSunAzimuth(end, coordinates)}deg)`,
+                                    transform: `rotate(${(45 + getSunAzimuth(end, coordinates)).toFixed(1)}deg)`,
                                     transformOrigin: "center center"
                                 }}
                             />
