@@ -19,19 +19,7 @@ export default defineConfig(({ mode }) => {
                 workbox: {
                     maximumFileSizeToCacheInBytes: 4 * 1024 * 1024
                 },
-                manifest: {
-                    name: "Osobní portál",
-                    short_name: "Osobní portál",
-                    lang: "cs",
-                    start_url: ".",
-                    display: "standalone",
-                    background_color: "#ffffff",
-                    theme_color: "#55acee",
-                    icons: [
-                        { src: "icon-192.png", sizes: "192x192", type: "image/png" },
-                        { src: "icon-512.png", sizes: "512x512", type: "image/png" }
-                    ]
-                }
+                manifest: false
             })
         ],
         ssr: {

@@ -2,6 +2,7 @@ import { layout, route, type RouteConfig } from "@react-router/dev/routes"
 
 export default [
     route("/", "loaders/homeRedirectLoader.ts", { id: "home" }),
+    route("manifest.webmanifest", "loaders/manifestLoader.ts"),
     layout("layouts/MainLayout.tsx", [
         layout("layouts/PageErrorLayout.tsx", [
             route("feed", "pages/RecentPlacesPage.tsx"),

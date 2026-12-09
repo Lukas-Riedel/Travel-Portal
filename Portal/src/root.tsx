@@ -1,4 +1,4 @@
-﻿import "./index.css"
+import "./index.css"
 import "sonner/dist/styles.css"
 
 import type { TFunction } from "i18next"
@@ -25,7 +25,6 @@ import { createI18n } from "./i18n.ts"
 import { PageTitleType } from "./types/PageTitleType.ts"
 import type { RootLoaderResult } from "./types/RootLoaderResult.ts"
 
-const THEME_COLOR = "#55acee"
 const ICON_URL = "/icon-512.png"
 
 interface PageTitleFragment {
@@ -129,7 +128,6 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 <title>{title}</title>
                 <meta name="application-name" content={portalTitle} />
                 <meta name="description" content={description} />
-                <meta name="theme-color" content={THEME_COLOR} />
                 <meta name="color-scheme" content="light" />
                 <meta name="robots" content="noindex, nofollow" />
                 <meta name="referrer" content="strict-origin-when-cross-origin" />
@@ -151,7 +149,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 <link rel="icon" type="image/svg+xml" href="/icon.svg" />
                 <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
                 <link rel="apple-touch-icon" sizes="192x192" href="/icon-192.png" />
-                <link rel="manifest" href="/manifest.webmanifest" />
+                <link rel="manifest" href="/manifest.webmanifest" crossOrigin="use-credentials" />
                 <Links />
             </head>
             <body>
