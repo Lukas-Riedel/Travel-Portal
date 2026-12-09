@@ -85,16 +85,18 @@ app.use(express.json())
 app.use("/auth", authRouter)
 app.use("/management", managementRouter)
 
-app.get("/firebase-messaging-sw.js", async (_req, res) => {
+app.get("/firebase-messaging-sw.js", async (req, res) => {
     const serviceWorker = await readFile("build/client/firebase-messaging-sw.js", "utf8")
 
-    const env = Object.fromEntries(
-        SERVICE_WORKER_ENV_KEYS.map(key => [key, process.env[key]])
-    )
+    const env = {
+        ...Object.fromEntries(SERVICE_WORKER_ENV_KEYS.map(key => [key, process.env[key]])),
+        LANGUAGE: getLanguage(req.headers.cookie, req.headers["accept-language"]),
+    }
 
     res.setHeader("Content-Type", "text/javascript; charset=utf-8")
     res.setHeader("Service-Worker-Allowed", "/")
     res.setHeader("Cache-Control", "no-cache")
+    res.setHeader("Vary", "Accept-Language, Cookie")
     res.send(`self.env = ${JSON.stringify(env)}\n${serviceWorker}`)
 })
 

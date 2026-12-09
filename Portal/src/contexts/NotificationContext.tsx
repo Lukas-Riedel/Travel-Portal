@@ -1,6 +1,7 @@
 import { FirebaseError } from "firebase/app"
 import { getToken, onMessage } from "firebase/messaging"
 import { createContext, type ReactNode, useContext, useEffect, useState } from "react"
+import { useTranslation } from "react-i18next"
 
 import { createDevice } from "../clients/coreClient.ts"
 import { messaging } from "../lib/firebase.ts"
@@ -17,6 +18,7 @@ interface NotificationProviderProps {
 }
 
 export const NotificationProvider = ({ children }: NotificationProviderProps) => {
+    const { i18n } = useTranslation()
     const { isLoggedIn } = useAuth()
     const { deviceId } = useConfiguration()
 
@@ -81,6 +83,12 @@ export const NotificationProvider = ({ children }: NotificationProviderProps) =>
             navigator.serviceWorker.ready.then(fetchToken);
         }
     }, [isLoggedIn])
+
+    useEffect(() => {
+        if ("serviceWorker" in navigator) {
+            navigator.serviceWorker.ready.then(registration => registration.update())
+        }
+    }, [i18n.language])
 
     useEffect(() => {
         if (fcmToken) {

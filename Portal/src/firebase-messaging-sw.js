@@ -1,8 +1,11 @@
 import { precacheAndRoute } from "workbox-precaching"
 precacheAndRoute(self.__WB_MANIFEST || [])
 
+import { format } from "date-fns"
+import { formatInTimeZone } from "date-fns-tz"
 import { initializeApp } from "firebase/app"
 import { getMessaging, onBackgroundMessage } from "firebase/messaging/sw"
+import { createInstance } from "i18next"
 
 self.addEventListener("install", _ => {
     self.skipWaiting()
@@ -30,12 +33,35 @@ const messaging = getMessaging(app)
 const isWindows = /windows/i.test(navigator.userAgent)
 const icon = isWindows ? "icon-192.png" : "icon-1.png"
 
+const notificationModules = import.meta.glob("./locales/*/common.json", { eager: true, import: "notification" })
+const generalModules = import.meta.glob("./locales/*/common.json", { eager: true, import: "general" })
+const resources = Object.fromEntries(
+    Object.entries(notificationModules).map(([path, notification]) => [path.split("/")[2], { common: { notification, general: generalModules[path] } }])
+)
+
+const defaultLanguage = self.env?.DEFAULT_LANGUAGE
+const i18n = createInstance()
+i18n.init({
+    resources,
+    lng: [self.env?.LANGUAGE, defaultLanguage, ...Object.keys(resources)].find(language => language in resources),
+    fallbackLng: defaultLanguage ? [defaultLanguage] : Object.keys(resources),
+    ns: ["common"],
+    defaultNS: "common",
+    initAsync: false,
+    interpolation: {
+        escapeValue: false
+    }
+})
+const t = i18n.t.bind(i18n)
+
+const formatExpiration = timestamp => format(new Date(timestamp * 1000), t("general.format.date.year.included"))
+
 onBackgroundMessage(messaging, payload => {
     if (payload.data.event === "NewDataConsistencyIssuesDetected") {
         const args = JSON.parse(payload.data.args)
 
-        self.registration.showNotification("Vyskytly se nové problémy", {
-            body: "Hlášeno " + args.count + " nových problémů",
+        self.registration.showNotification(t("notification.newDataConsistencyIssuesDetected.title"), {
+            body: t("notification.newDataConsistencyIssuesDetected.message", { formattedProblems: t("general.unit.problem", { count: args.count }) }),
             icon,
             data: "/admin?tab=issues"
         })
@@ -53,14 +79,9 @@ onBackgroundMessage(messaging, payload => {
 
     if (payload.data.event === "VoucherExpiring") {
         const args = JSON.parse(payload.data.args)
-        const formattedExpiration = new Intl.DateTimeFormat(undefined, {
-            day: "numeric",
-            month: "numeric",
-            year: "numeric"
-        }).format(new Date(args.expiration * 1000))
 
-        self.registration.showNotification("Blíží se expirace poukazu", {
-            body: `Poukaz vydavatele ${args.issuer} o hodnotě ${args.value} ${args.currency} expiruje dne ${formattedExpiration}`,
+        self.registration.showNotification(t("notification.voucherExpiring.title"), {
+            body: t("notification.voucherExpiring.message", { issuer: args.issuer, value: args.value, currency: args.currency, formattedExpiration: formatExpiration(args.expiration) }),
             icon,
             data: "/admin?tab=vouchers"
         })
@@ -68,14 +89,9 @@ onBackgroundMessage(messaging, payload => {
 
     if (payload.data.event === "SubscriptionExpiring") {
         const args = JSON.parse(payload.data.args)
-        const formattedExpiration = new Intl.DateTimeFormat(undefined, {
-            day: "numeric",
-            month: "numeric",
-            year: "numeric"
-        }).format(new Date(args.expiration * 1000))
 
-        self.registration.showNotification("Blíží se expirace předplatného", {
-            body: `${args.description} expiruje dne ${formattedExpiration}`,
+        self.registration.showNotification(t("notification.subscriptionExpiring.title"), {
+            body: t("notification.subscriptionExpiring.message", { description: args.description, formattedExpiration: formatExpiration(args.expiration) }),
             icon,
             data: "/admin?tab=subscriptions"
         })
@@ -83,14 +99,9 @@ onBackgroundMessage(messaging, payload => {
 
     if (payload.data.event === "DocumentExpiring") {
         const args = JSON.parse(payload.data.args)
-        const formattedExpiration = new Intl.DateTimeFormat(undefined, {
-            day: "numeric",
-            month: "numeric",
-            year: "numeric"
-        }).format(new Date(args.expiration * 1000))
 
-        self.registration.showNotification("Blíží se expirace dokumentu", {
-            body: `${args.name} expiruje dne ${formattedExpiration}`,
+        self.registration.showNotification(t("notification.documentExpiring.title"), {
+            body: t("notification.documentExpiring.message", { name: args.name, formattedExpiration: formatExpiration(args.expiration) }),
             icon,
             data: "/admin?tab=documents"
         })
@@ -98,15 +109,10 @@ onBackgroundMessage(messaging, payload => {
 
     if (payload.data.event === "FlightLogged") {
         const args = JSON.parse(payload.data.args)
-        const formattedActualArrival = new Intl.DateTimeFormat("cs-CZ", {
-            hour: "2-digit",
-            minute: "2-digit",
-            hour12: false,
-            timeZone: args.timezone
-        }).format(new Date(args.actualArrival * 1000))
+        const formattedLocalTime = formatInTimeZone(new Date(args.actualArrival * 1000), args.timezone, t("general.format.time"))
 
-        self.registration.showNotification("Let přistál", {
-            body: "Let " + args.flight + " přistál na letišti " + args.to + " v " + formattedActualArrival + " místního času",
+        self.registration.showNotification(t("notification.flightLogged.title"), {
+            body: t("notification.flightLogged.message", { flight: args.flight, airport: args.to, formattedLocalTime }),
             icon,
             data: "https://www.flightradar24.com/data/flights/" + args.flight
         })
@@ -116,23 +122,23 @@ onBackgroundMessage(messaging, payload => {
         const wrappedEvent = JSON.parse(payload.data.args)
 
         if (wrappedEvent.name === "PhotosUploadingTriggered" && wrappedEvent.args.sendNotification) {
-            self.registration.showNotification("Fotky byly nahrány", {
-                body: "Místo " + wrappedEvent.args.placeName + " má nové fotky",
+            self.registration.showNotification(t("notification.processingEnded.photosUploadingTriggered.title"), {
+                body: t("notification.processingEnded.photosUploadingTriggered.message", { placeName: wrappedEvent.args.placeName }),
                 icon,
                 image: wrappedEvent.args.result ? `${wrappedEvent.args.result}=w1024` : undefined,
                 data: "/place/" + wrappedEvent.args.placeId
             })
         }
         else if (wrappedEvent.name === "PhotoReplacingTriggered" && wrappedEvent.args.sendNotification) {
-            self.registration.showNotification("Fotka byla nahrazena", {
-                body: "Místo " + wrappedEvent.args.placeName + " má novou fotku",
+            self.registration.showNotification(t("notification.processingEnded.photoReplacingTriggered.title"), {
+                body: t("notification.processingEnded.photoReplacingTriggered.message", { placeName: wrappedEvent.args.placeName }),
                 icon,
                 data: "/place/" + wrappedEvent.args.placeId
             })
         }
         else if (wrappedEvent.name === "PhotoFlagged" && wrappedEvent.args.sendNotification) {
-            self.registration.showNotification("Fotka byla označena", {
-                body: "Fotka v albu " + wrappedEvent.args.albumName + " byla označena",
+            self.registration.showNotification(t("notification.processingEnded.photoFlagged.title"), {
+                body: t("notification.processingEnded.photoFlagged.message", { albumName: wrappedEvent.args.albumName }),
                 icon,
                 data: "/"
             })
@@ -143,22 +149,22 @@ onBackgroundMessage(messaging, payload => {
         const wrappedEvent = JSON.parse(payload.data.args)
 
         if (wrappedEvent.name === "PhotosUploadingTriggered" && wrappedEvent.args.sendNotification) {
-            self.registration.showNotification("Fotky nebyly nahrány", {
-                body: "Nahrávání fotek pro místo " + wrappedEvent.args.placeName + " se nezdařilo",
+            self.registration.showNotification(t("notification.processingFailed.photosUploadingTriggered.title"), {
+                body: t("notification.processingFailed.photosUploadingTriggered.message", { placeName: wrappedEvent.args.placeName }),
                 icon,
                 data: "/place/" + wrappedEvent.args.placeId
             })
         }
         else if (wrappedEvent.name === "PhotoReplacingTriggered" && wrappedEvent.args.sendNotification) {
-            self.registration.showNotification("Fotka nebyla nahrazena", {
-                body: "Nahrazování fotky pro místo " + wrappedEvent.args.placeName + " se nezdařilo",
+            self.registration.showNotification(t("notification.processingFailed.photoReplacingTriggered.title"), {
+                body: t("notification.processingFailed.photoReplacingTriggered.message", { placeName: wrappedEvent.args.placeName }),
                 icon,
                 data: "/place/" + wrappedEvent.args.placeId
             })
         }
         else if (wrappedEvent.name === "PhotoFlagged" && wrappedEvent.args.sendNotification) {
-            self.registration.showNotification("Fotka nebyla označena", {
-                body: "Označení fotky v albu " + wrappedEvent.args.albumName + " se nezdařilo",
+            self.registration.showNotification(t("notification.processingFailed.photoFlagged.title"), {
+                body: t("notification.processingFailed.photoFlagged.message", { albumName: wrappedEvent.args.albumName }),
                 icon,
                 data: "/"
             })

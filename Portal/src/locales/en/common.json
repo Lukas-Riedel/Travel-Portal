@@ -145,26 +145,67 @@
         }
     },
     "notification": {
-        "newDataConsistencyIssuesDetected": "Reported {{formattedProblems}}",
-        "flightLogged": "Flight {{flight}} landed at {{airport}} at {{formattedLocalTime}} local time",
+        "newDataConsistencyIssuesDetected": {
+            "title": "New problems have occurred",
+            "message": "Reported {{formattedProblems}}"
+        },
+        "flightLogged": {
+            "title": "Flight landed",
+            "message": "Flight {{flight}} landed at {{airport}} at {{formattedLocalTime}} local time"
+        },
         "processingStarted": {
-            "photosUploadingTriggered": "Uploading photos for the place {{placeName}} has started",
-            "photoReplacingTriggered": "Replacing the photo for the place {{placeName}} has started",
-            "photoFlagged": "Flagging the photo in the album {{albumName}} has started"
+            "photosUploadingTriggered": {
+                "message": "Uploading photos for the place {{placeName}} has started"
+            },
+            "photoReplacingTriggered": {
+                "message": "Replacing the photo for the place {{placeName}} has started"
+            },
+            "photoFlagged": {
+                "message": "Flagging the photo in the album {{albumName}} has started"
+            }
         },
         "processingEnded": {
-            "photosUploadingTriggered": "Uploading photos for the place {{placeName}} has finished",
-            "photoReplacingTriggered": "Replacing the photo for the place {{placeName}} has finished",
-            "photoFlagged": "The photo in the album {{albumName}} was flagged"
+            "photosUploadingTriggered": {
+                "title": "Photos were uploaded",
+                "message": "The place {{placeName}} has new photos",
+                "toast": "Uploading photos for the place {{placeName}} has finished"
+            },
+            "photoReplacingTriggered": {
+                "title": "The photo was replaced",
+                "message": "The place {{placeName}} has a new photo",
+                "toast": "Replacing the photo for the place {{placeName}} has finished"
+            },
+            "photoFlagged": {
+                "title": "The photo was flagged",
+                "message": "The photo in the album {{albumName}} was flagged"
+            }
         },
         "processingFailed": {
-            "photosUploadingTriggered": "Uploading photos for the place {{placeName}} failed",
-            "photoReplacingTriggered": "Replacing the photo for the place {{placeName}} failed",
-            "photoFlagged": "Flagging the photo in the album {{albumName}} failed"
+            "photosUploadingTriggered": {
+                "title": "Photos were not uploaded",
+                "message": "Uploading photos for the place {{placeName}} failed"
+            },
+            "photoReplacingTriggered": {
+                "title": "The photo was not replaced",
+                "message": "Replacing the photo for the place {{placeName}} failed"
+            },
+            "photoFlagged": {
+                "title": "The photo was not flagged",
+                "message": "Flagging the photo in the album {{albumName}} failed"
+            }
         },
-        "voucherExpiring": "The voucher from {{issuer}} worth {{value}} {{currency}} expires on {{formattedExpiration}}",
-        "subscriptionExpiring": "{{description}} expires on {{formattedExpiration}}",
-        "documentExpiring": "{{name}} expires on {{formattedExpiration}}"
+        "voucherExpiring": {
+            "title": "Voucher expiration is approaching",
+            "message": "The voucher from {{issuer}} worth {{value}} {{currency}} expires on {{formattedExpiration}}"
+        },
+        "subscriptionExpiring": {
+            "title": "Subscription expiration is approaching",
+            "message": "{{description}} expires on {{formattedExpiration}}"
+        },
+        "documentExpiring": {
+            "title": "Document expiration is approaching",
+            "message": "{{name}} expires on {{formattedExpiration}}"
+        }
     },
     "search": {
         "label": {

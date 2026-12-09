@@ -172,26 +172,67 @@
         }
     },
     "notification": {
-        "newDataConsistencyIssuesDetected": "Hlášeno {{formattedProblems}}",
-        "flightLogged": "Let {{flight}} přistál na letišti {{airport}} v {{formattedLocalTime}} místního času",
+        "newDataConsistencyIssuesDetected": {
+            "title": "Vyskytly se nové problémy",
+            "message": "Hlášeno {{formattedProblems}}"
+        },
+        "flightLogged": {
+            "title": "Let přistál",
+            "message": "Let {{flight}} přistál na letišti {{airport}} v {{formattedLocalTime}} místního času"
+        },
         "processingStarted": {
-            "photosUploadingTriggered": "Nahrávání fotek pro místo {{placeName}} bylo zahájeno",
-            "photoReplacingTriggered": "Nahrazování fotky pro místo {{placeName}} bylo zahájeno",
-            "photoFlagged": "Označování fotky v albu {{albumName}} bylo zahájeno"
+            "photosUploadingTriggered": {
+                "message": "Nahrávání fotek pro místo {{placeName}} bylo zahájeno"
+            },
+            "photoReplacingTriggered": {
+                "message": "Nahrazování fotky pro místo {{placeName}} bylo zahájeno"
+            },
+            "photoFlagged": {
+                "message": "Označování fotky v albu {{albumName}} bylo zahájeno"
+            }
         },
         "processingEnded": {
-            "photosUploadingTriggered": "Nahrávání fotek pro místo {{placeName}} bylo dokončeno",
-            "photoReplacingTriggered": "Nahrazování fotky pro místo {{placeName}} bylo dokončeno",
-            "photoFlagged": "Fotka v albu {{albumName}} byla označena"
+            "photosUploadingTriggered": {
+                "title": "Fotky byly nahrány",
+                "message": "Místo {{placeName}} má nové fotky",
+                "toast": "Nahrávání fotek pro místo {{placeName}} bylo dokončeno"
+            },
+            "photoReplacingTriggered": {
+                "title": "Fotka byla nahrazena",
+                "message": "Místo {{placeName}} má novou fotku",
+                "toast": "Nahrazování fotky pro místo {{placeName}} bylo dokončeno"
+            },
+            "photoFlagged": {
+                "title": "Fotka byla označena",
+                "message": "Fotka v albu {{albumName}} byla označena"
+            }
         },
         "processingFailed": {
-            "photosUploadingTriggered": "Nahrávání fotek pro místo {{placeName}} se nezdařilo",
-            "photoReplacingTriggered": "Nahrazování fotky pro místo {{placeName}} se nezdařilo",
-            "photoFlagged": "Označení fotky v albu {{albumName}} se nezdařilo"
+            "photosUploadingTriggered": {
+                "title": "Fotky nebyly nahrány",
+                "message": "Nahrávání fotek pro místo {{placeName}} se nezdařilo"
+            },
+            "photoReplacingTriggered": {
+                "title": "Fotka nebyla nahrazena",
+                "message": "Nahrazování fotky pro místo {{placeName}} se nezdařilo"
+            },
+            "photoFlagged": {
+                "title": "Fotka nebyla označena",
+                "message": "Označení fotky v albu {{albumName}} se nezdařilo"
+            }
         },
-        "voucherExpiring": "Poukaz vydavatele {{issuer}} o hodnotě {{value}} {{currency}} expiruje dne {{formattedExpiration}}",
-        "subscriptionExpiring": "{{description}} expiruje dne {{formattedExpiration}}",
-        "documentExpiring": "{{name}} expiruje dne {{formattedExpiration}}"
+        "voucherExpiring": {
+            "title": "Blíží se expirace poukazu",
+            "message": "Poukaz vydavatele {{issuer}} o hodnotě {{value}} {{currency}} expiruje dne {{formattedExpiration}}"
+        },
+        "subscriptionExpiring": {
+            "title": "Blíží se expirace předplatného",
+            "message": "{{description}} expiruje dne {{formattedExpiration}}"
+        },
+        "documentExpiring": {
+            "title": "Blíží se expirace dokumentu",
+            "message": "{{name}} expiruje dne {{formattedExpiration}}"
+        }
     },
     "search": {
         "label": {

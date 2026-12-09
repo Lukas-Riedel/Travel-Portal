@@ -16,7 +16,7 @@ export default function AppNotifications() {
         (newDataConsistencyIssuesDetectedEvents ?? []).forEach(event => {
             event.markAsRead()
 
-            toast.success(t("notification.newDataConsistencyIssuesDetected", { formattedProblems: formatNewProblems(event.args.count) }))
+            toast.success(t("notification.newDataConsistencyIssuesDetected.message", { formattedProblems: formatNewProblems(event.args.count) }))
         })
     }, [newDataConsistencyIssuesDetectedEvents])
 
@@ -34,7 +34,7 @@ export default function AppNotifications() {
         (voucherExpiringEvents ?? []).forEach(event => {
             event.markAsRead()
 
-            toast.success(t("notification.voucherExpiring", { issuer: event.args.issuer, value: event.args.value, currency: event.args.currency, formattedExpiration: formatTimestamp(event.args.expiration, t("general.format.date.year.included"), getTimezoneOrDefault()) }))
+            toast.success(t("notification.voucherExpiring.message", { issuer: event.args.issuer, value: event.args.value, currency: event.args.currency, formattedExpiration: formatTimestamp(event.args.expiration, t("general.format.date.year.included"), getTimezoneOrDefault()) }))
         })
     }, [voucherExpiringEvents])
 
@@ -43,7 +43,7 @@ export default function AppNotifications() {
         (subscriptionExpiringEvents ?? []).forEach(event => {
             event.markAsRead()
 
-            toast.success(t("notification.subscriptionExpiring", { description: event.args.description, formattedExpiration: formatTimestamp(event.args.expiration, t("general.format.date.year.included"), getTimezoneOrDefault()) }))
+            toast.success(t("notification.subscriptionExpiring.message", { description: event.args.description, formattedExpiration: formatTimestamp(event.args.expiration, t("general.format.date.year.included"), getTimezoneOrDefault()) }))
         })
     }, [subscriptionExpiringEvents])
 
@@ -52,7 +52,7 @@ export default function AppNotifications() {
         (documentExpiringEvents ?? []).forEach(event => {
             event.markAsRead()
 
-            toast.success(t("notification.documentExpiring", { name: event.args.name, formattedExpiration: formatTimestamp(event.args.expiration, t("general.format.date.year.included"), getTimezoneOrDefault()) }))
+            toast.success(t("notification.documentExpiring.message", { name: event.args.name, formattedExpiration: formatTimestamp(event.args.expiration, t("general.format.date.year.included"), getTimezoneOrDefault()) }))
         })
     }, [documentExpiringEvents])
 
@@ -61,7 +61,7 @@ export default function AppNotifications() {
         (flightLoggedEvents ?? []).forEach(event => {
             event.markAsRead()
 
-            toast.success(t("notification.flightLogged", { flight: event.args.flight, airport: event.args.to, formattedLocalTime: formatTimestamp(event.args.actualArrival, t("general.format.time"), getTimezoneOrDefault()) }))
+            toast.success(t("notification.flightLogged.message", { flight: event.args.flight, airport: event.args.to, formattedLocalTime: formatTimestamp(event.args.actualArrival, t("general.format.time"), getTimezoneOrDefault()) }))
         })
     }, [flightLoggedEvents])
 
@@ -71,13 +71,13 @@ export default function AppNotifications() {
             event.markAsRead()
 
             if (event.name === EventType.PhotosUploadingTriggered && event.args.sendNotification) {
-                toast.success(t("notification.processingStarted.photosUploadingTriggered", { placeName: event.args.placeName }))
+                toast.success(t("notification.processingStarted.photosUploadingTriggered.message", { placeName: event.args.placeName }))
             }
             else if (event.name === EventType.PhotoReplacingTriggered && event.args.sendNotification) {
-                toast.success(t("notification.processingStarted.photoReplacingTriggered", { placeName: event.args.placeName }))
+                toast.success(t("notification.processingStarted.photoReplacingTriggered.message", { placeName: event.args.placeName }))
             }
             else if (event.name === EventType.PhotoFlagged && event.args.sendNotification) {
-                toast.success(t("notification.processingStarted.photoFlagged", { albumName: event.args.albumName }))
+                toast.success(t("notification.processingStarted.photoFlagged.message", { albumName: event.args.albumName }))
             }
         })
     }, [processingStartedEvents])
@@ -88,13 +88,13 @@ export default function AppNotifications() {
             event.markAsRead()
 
             if (event.name === EventType.PhotosUploadingTriggered && event.args.sendNotification) {
-                toast.success(t("notification.processingEnded.photosUploadingTriggered", { placeName: event.args.placeName }))
+                toast.success(t("notification.processingEnded.photosUploadingTriggered.toast", { placeName: event.args.placeName }))
             }
             else if (event.name === EventType.PhotoReplacingTriggered && event.args.sendNotification) {
-                toast.success(t("notification.processingEnded.photoReplacingTriggered", { placeName: event.args.placeName }))
+                toast.success(t("notification.processingEnded.photoReplacingTriggered.toast", { placeName: event.args.placeName }))
             }
             else if (event.name === EventType.PhotoFlagged && event.args.sendNotification) {
-                toast.success(t("notification.processingEnded.photoFlagged", { albumName: event.args.albumName }))
+                toast.success(t("notification.processingEnded.photoFlagged.message", { albumName: event.args.albumName }))
             }
         })
     }, [processingEndedEvents])
@@ -105,13 +105,13 @@ export default function AppNotifications() {
             event.markAsRead()
 
             if (event.name === EventType.PhotosUploadingTriggered && event.args.sendNotification) {
-                toast.success(t("notification.processingFailed.photosUploadingTriggered", { placeName: event.args.placeName }))
+                toast.success(t("notification.processingFailed.photosUploadingTriggered.message", { placeName: event.args.placeName }))
             }
             else if (event.name === EventType.PhotoReplacingTriggered && event.args.sendNotification) {
-                toast.success(t("notification.processingFailed.photoReplacingTriggered", { placeName: event.args.placeName }))
+                toast.success(t("notification.processingFailed.photoReplacingTriggered.message", { placeName: event.args.placeName }))
             }
             else if (event.name === EventType.PhotoFlagged && event.args.sendNotification) {
-                toast.success(t("notification.processingFailed.photoFlagged", { albumName: event.args.albumName }))
+                toast.success(t("notification.processingFailed.photoFlagged.message", { albumName: event.args.albumName }))
             }
         })
     }, [processingFailedEvents])
