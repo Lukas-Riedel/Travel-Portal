@@ -120,6 +120,10 @@ export default function MainLayout() {
 
     const handleLanguageSwitched = async (language: string) => {
         storeLanguageCookie(language)
+        // BridgeX reads the language from the cookie, so it has to register the device again with the new one.
+        if (typeof Android !== "undefined" && Android.refreshDevice) {
+            Android.refreshDevice()
+        }
         // The Google Maps script is loaded for one language only and its loader throws when it is used again with a different one,
         // so a full reload is the only way to switch the language once the script has been loaded.
         if ("google" in window) {

@@ -23,6 +23,13 @@ class AndroidBridge(
     }
 
     @JavascriptInterface
+    fun refreshDevice() {
+        mainActivity.lifecycleScope.launch(Dispatchers.IO) {
+            deviceInitializer.initialize()
+        }
+    }
+
+    @JavascriptInterface
     fun share(title: String?, url: String?) {
         try {
             val intent = Intent(Intent.ACTION_SEND).apply {

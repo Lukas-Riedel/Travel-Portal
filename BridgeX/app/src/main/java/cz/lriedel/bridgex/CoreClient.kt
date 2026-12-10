@@ -69,6 +69,7 @@ interface CoreClient {
                     val newRequest = requestBuilder
                         .addHeader("Authorization", "Bearer $accessToken")
                         .addHeader("Request-Origin", DeviceType.BRIDGEX.value)
+                        .header("Accept-Language", LanguageProvider.getLanguage())
                         .build()
                     chain.proceed(newRequest)
                 }.build()

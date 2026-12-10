@@ -32,6 +32,7 @@ declare global {
 
     const Android: {
         login?: (username: string, password: string) => void
+        refreshDevice?: () => void
         share?: (title: string, url: string) => void
     } | undefined
 }
