@@ -9,12 +9,14 @@ import android.os.BatteryManager
 import android.os.Build
 import android.provider.Settings
 import android.util.Log
+import android.webkit.CookieManager
 import androidx.core.content.ContextCompat
 import com.google.android.gms.location.CurrentLocationRequest
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
 import com.google.android.gms.tasks.CancellationTokenSource
 import com.google.firebase.messaging.FirebaseMessaging
+import cz.lriedel.bridgex.BuildConfig
 import cz.lriedel.bridgex.CoreClient
 import cz.lriedel.bridgex.authentication.AuthenticationService
 import cz.lriedel.bridgex.geocoding.AddressResponse
@@ -36,8 +38,9 @@ class DeviceInitializer(
 
         try {
             val deviceData = createData(fcmToken)
+            val language = getLanguage()
             for (deviceType in DeviceType.entries) {
-                coreClient.createDevice(DeviceRequest(deviceId, deviceType.value, deviceName, deviceData))
+                coreClient.createDevice(DeviceRequest(deviceId, deviceType.value, deviceName, deviceData, language))
             }
         }
         catch (e: Exception) {
@@ -102,6 +105,23 @@ class DeviceInitializer(
         return lastLocation
     }
 
+    private fun getLanguage(): String {
+        val cookieLanguage = try {
+            CookieManager.getInstance().getCookie(BuildConfig.PORTAL_BASE_URL)
+                ?.split(";")
+                ?.map { it.trim() }
+                ?.firstOrNull { it.startsWith("$LANGUAGE_COOKIE_NAME=") }
+                ?.substringAfter("=")
+                ?.let { java.net.URLDecoder.decode(it, "UTF-8") }
+        }
+        catch (e: Exception) {
+            Log.w(DeviceInitializer::class.java.simpleName, "Unable to read the Portal language cookie.", e)
+            null
+        }
+
+        return cookieLanguage?.takeIf { it.isNotBlank() } ?: java.util.Locale.getDefault().language
+    }
+
     private fun getOrCreateDeviceId(): String {
         var deviceId = sharedPreferences.getString(DEVICE_ID_KEY, null)
         if (deviceId == null) {
@@ -115,6 +135,7 @@ class DeviceInitializer(
         private const val DEVICE_PREFERENCES_NAME = "DevicePreferences"
         private const val DEVICE_ID_KEY = "deviceId"
         private const val DEVICE_NAME_KEY = "device_name"
+        private const val LANGUAGE_COOKIE_NAME = "portalLanguage"
         private const val BRIDGEX_LOCATION_READ_ROLE = "bridgex.location.read"
         private const val MAX_LOCATION_AGE_MILLISECONDS = 30 * 60 * 1000L
         private const val LOCATION_FETCH_TIMEOUT_MILLISECONDS = 10 * 1000L

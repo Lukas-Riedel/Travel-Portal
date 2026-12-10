@@ -37,7 +37,7 @@
                 ->statementBuilder($sql, $whereClause)
                 ->getMappedResultSet(function($deviceRow) {
                     return new Device($deviceRow["id"], DeviceType::from($deviceRow["type"]), $deviceRow["name"],
-                        json_decode($deviceRow["data"], true), $deviceRow["user_id"], $deviceRow["last_seen"]);
+                        json_decode($deviceRow["data"], true), $deviceRow["user_id"], $deviceRow["language"], $deviceRow["last_seen"]);
                 });
         }
 
@@ -58,7 +58,7 @@
             }
 
             return new Device($deviceRow["id"], DeviceType::from($deviceRow["type"]), $deviceRow["name"],
-                json_decode($deviceRow["data"], true), $deviceRow["user_id"], $deviceRow["last_seen"]);
+                json_decode($deviceRow["data"], true), $deviceRow["user_id"], $deviceRow["language"], $deviceRow["last_seen"]);
         }
 
         public function insertDevice(Device $device) : bool {
@@ -69,9 +69,11 @@
                     name,
                     data,
                     user_id,
+                    language,
                     last_seen
                 )
                 VALUES (
+                    ?,
                     ?,
                     ?,
                     ?,
@@ -84,7 +86,7 @@
             return $this->databaseClient
                 ->statementBuilder($sql)
                 ->withParameters($device->getId(), $device->getType()->value, $device->getName(), json_encode($device->getData()),
-                    $device->getUserId(), $device->getLastSeen())
+                    $device->getUserId(), $device->getLanguage(), $device->getLastSeen())
                 ->execute() === 1;
         }
 

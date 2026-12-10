@@ -141,13 +141,14 @@ export const getDocument = async (documentId: string): Promise<Document> =>
 export const removeDocument = async (documentId: string): Promise<void> =>
     coreClient.delete(`documents/${documentId}`)
 
-export const createDevice = async (id: string, data: Record<string, unknown>): Promise<Device> =>
+export const createDevice = async (id: string, data: Record<string, unknown>, language: string): Promise<Device> =>
     coreClient.post<Device>("devices",
         {
             id,
             type: DeviceType.Portal,
             name: navigator.userAgent,
-            data
+            data,
+            language
         }
     ).then(extractData)
 

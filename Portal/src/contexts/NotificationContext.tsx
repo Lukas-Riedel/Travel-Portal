@@ -92,9 +92,9 @@ export const NotificationProvider = ({ children }: NotificationProviderProps) =>
 
     useEffect(() => {
         if (fcmToken) {
-            createDevice(deviceId, { fcmToken })
+            createDevice(deviceId, { fcmToken }, i18n.language)
         }
-    }, [fcmToken, isLoggedIn])
+    }, [fcmToken, isLoggedIn, i18n.language])
 
     return (
         <NotificationContext.Provider value={{ messages }}>

@@ -64,6 +64,12 @@
                             example: [
                                 "fcmToken" => "fcm-1234567890"
                             ]
+                        ),
+                        new OA\Property(
+                            property: "language",
+                            description: "The language of the device",
+                            type: "string",
+                            example: "cs"
                         )
                     ]
                 )
@@ -122,11 +128,12 @@
             $deviceType = $this->requireJsonBodyField($request, "type");
             $deviceName = $this->requireJsonBodyField($request, "name");
             $deviceData = $this->getJsonBodyField($request, "data");
+            $deviceLanguage = $this->getJsonBodyField($request, "language");
             $userId = $this->getUserInfo($request)->getUserId();
 
             $mappedType = DeviceType::from($deviceType);
             
-            return $this->deviceService->registerOrUpdateDevice($deviceId, $mappedType, $deviceName, $deviceData, $userId);
+            return $this->deviceService->registerOrUpdateDevice($deviceId, $mappedType, $deviceName, $deviceData, $userId, $deviceLanguage);
         }
 
         #[OA\Get(

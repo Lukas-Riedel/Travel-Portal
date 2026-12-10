@@ -7,7 +7,7 @@
         schema: "Device",
         type: "object",
         description: "A class representing a device",
-        required: ["id", "type", "name", "lastSeen"],
+        required: ["id", "type", "name", "language", "lastSeen"],
         properties: [
             new OA\Property(
                 property: "id",
@@ -36,6 +36,12 @@
                 ]
             ),
             new OA\Property(
+                property: "language",
+                description: "The language of the device",
+                type: "string",
+                example: "cs"
+            ),
+            new OA\Property(
                 property: "lastSeen",
                 description: "The last seen time of the device in epoch seconds",
                 type: "integer",
@@ -51,14 +57,16 @@
         private readonly string $name;
         private readonly mixed $data;
         private readonly string $userId;
+        private readonly string $language;
         private readonly int $lastSeen;
 
-        public function __construct(string $id, DeviceType $type, string $name, mixed $data, string $userId, int $lastSeen) {
+        public function __construct(string $id, DeviceType $type, string $name, mixed $data, string $userId, string $language, int $lastSeen) {
             $this->id = $id;
             $this->type = $type;
             $this->name = $name;
             $this->data = $data;
             $this->userId = $userId;
+            $this->language = $language;
             $this->lastSeen = $lastSeen;
         }
 
@@ -80,6 +88,10 @@
 
         public function getUserId() : string {
             return $this->userId;
+        }
+
+        public function getLanguage() : string {
+            return $this->language;
         }
 
         public function getLastSeen() : int {
