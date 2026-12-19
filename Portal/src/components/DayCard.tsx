@@ -46,6 +46,7 @@ import { getSunAltitude, getSunrise, getSunset } from "../utils/sunUtils.ts"
 import { formatTimestamp, getCurrentTimestamp, getDayIndex } from "../utils/timeUtils.ts"
 import AppLink from "./AppLink.tsx"
 import Card from "./Card.tsx"
+import ClientOnly from "./ClientOnly.tsx"
 import LoadingCard from "./LoadingCard.tsx"
 import Tooltip from "./Tooltip.jsx"
 import WeatherSummary from "./WeatherSummary.tsx"
@@ -415,7 +416,9 @@ export default function DayCard({ day, events, onlineAgents, stay, carRentals, f
                                         <>
                                             <div className="flex items-center space-x-1">
                                                 <Upload className="w-4 h-4 mr-1 shrink-0" />
-                                                <RemainingUploadTime album={event.album} />
+                                                <ClientOnly>
+                                                    <RemainingUploadTime album={event.album} />
+                                                </ClientOnly>
                                             </div>
                                             <Tooltip>
                                                 <Upload size={16} />
