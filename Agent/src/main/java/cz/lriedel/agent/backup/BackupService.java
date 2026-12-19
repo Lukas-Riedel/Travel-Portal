@@ -1,6 +1,6 @@
 package cz.lriedel.agent.backup;
 
-import cz.lriedel.agent.NotificationProvider;
+import cz.lriedel.agent.client.CoreClient;
 import cz.lriedel.agent.persistance.SynchronizedFile;
 import cz.lriedel.agent.persistance.SynchronizedFileRepository;
 import lombok.SneakyThrows;
@@ -19,6 +19,7 @@ import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Stream;
@@ -30,6 +31,7 @@ import static java.util.stream.Collectors.toSet;
 @ConditionalOnProperty({"agent.backup.folder.source", "agent.backup.folder.target"})
 public class BackupService {
 
+    private static final String PHOTOS_BACKED_UP_EVENT_NAME = "PhotosBackedUp";
     private static final Duration SYNCHRONIZED_FILES_RETENTION_POLICY = Duration.ofDays(365);
     private static final DateTimeFormatter TARGET_FOLDER_DATE_TIME_FORMAT = DateTimeFormatter.ofPattern("yyyyMMdd'T'HHmmss");
 
@@ -39,16 +41,16 @@ public class BackupService {
 
     private final SynchronizedFileRepository synchronizedFileRepository;
 
-    private final NotificationProvider notificationProvider;
+    private final CoreClient coreClient;
 
     public BackupService(@Value("${agent.backup.folder.source}") Path sourceFolder, @Value("${agent.backup.folder.target}") Path targetFolder,
             @Value("${agent.backup.file.extensions}") List<String> supportedExtensions, SynchronizedFileRepository synchronizedFileRepository,
-            NotificationProvider notificationProvider) {
+            CoreClient coreClient) {
         this.sourceFolder = sourceFolder;
         this.targetFolder = targetFolder;
         this.supportedExtensions = supportedExtensions;
         this.synchronizedFileRepository = synchronizedFileRepository;
-        this.notificationProvider = notificationProvider;
+        this.coreClient = coreClient;
     }
 
     @SneakyThrows
@@ -72,8 +74,7 @@ public class BackupService {
                     synchronizedFileRepository.save(new SynchronizedFile(getHash(nonSynchronizedFile), Instant.now()));
                 }
                 log.info("Copied {} files to '{}'.", nonSynchronizedFiles.size(), folder);
-                notificationProvider.sendSystemNotification("Files back-up finished",
-                        String.format("Copied %d files to '%s'", nonSynchronizedFiles.size(), folder));
+                coreClient.createEvent(PHOTOS_BACKED_UP_EVENT_NAME, Map.of("count", nonSynchronizedFiles.size()));
             }
         }
         catch (IOException e) {

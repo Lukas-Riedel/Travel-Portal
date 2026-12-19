@@ -205,6 +205,10 @@
         "documentExpiring": {
             "title": "Document expiration is approaching",
             "message": "{{name}} expires on {{formattedExpiration}}"
+        },
+        "photosBackedUp": {
+            "title": "Photos were backed up",
+            "message": "Totally {{formattedPhotos}} were backed up"
         }
     },
     "search": {

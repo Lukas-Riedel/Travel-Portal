@@ -12,5 +12,6 @@ export enum EventType {
     VoucherExpiring = "VoucherExpiring",
     SubscriptionExpiring = "SubscriptionExpiring",
     DocumentExpiring = "DocumentExpiring",
+    PhotosBackedUp = "PhotosBackedUp",
     FlightLogged = "FlightLogged",
 }

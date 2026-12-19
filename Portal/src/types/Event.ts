@@ -45,6 +45,11 @@ interface DocumentExpiringEvent extends EventBase {
     args: { name: string; expiration: number }
 }
 
+interface PhotosBackedUpEvent extends EventBase {
+    name: EventType.PhotosBackedUp
+    args: { count: number }
+}
+
 interface FlightLoggedEvent extends EventBase {
     name: EventType.FlightLogged
     args: { flight: string; to: string; actualArrival: number }
@@ -69,6 +74,7 @@ export type Event =
     | VoucherExpiringEvent
     | SubscriptionExpiringEvent
     | DocumentExpiringEvent
+    | PhotosBackedUpEvent
     | FlightLoggedEvent
     | AllAlbumsInvalidatedEvent
     | FolderSynchronizationRequestedEvent

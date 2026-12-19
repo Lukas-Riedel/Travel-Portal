@@ -107,6 +107,16 @@ onBackgroundMessage(messaging, payload => {
         })
     }
 
+    if (payload.data.event === "PhotosBackedUp") {
+        const args = JSON.parse(payload.data.args)
+
+        self.registration.showNotification(t("notification.photosBackedUp.title"), {
+            body: t("notification.photosBackedUp.message", { formattedPhotos: t("general.unit.photo", { count: args.count }) }),
+            icon,
+            data: "/"
+        })
+    }
+
     if (payload.data.event === "FlightLogged") {
         const args = JSON.parse(payload.data.args)
         const formattedLocalTime = formatInTimeZone(new Date(args.actualArrival * 1000), args.timezone, t("general.format.time"))

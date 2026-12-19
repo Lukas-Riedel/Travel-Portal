@@ -89,6 +89,7 @@
         case EventVoucherExpiringRead = "event.voucherexpiring.read";
         case EventSubscriptionExpiringRead = "event.subscriptionexpiring.read";
         case EventDocumentExpiringRead = "event.documentexpiring.read";
+        case EventPhotosBackedUpRead = "event.photosbackedup.read";
         case PhotoReplacingTriggeredEventProcessingStartedRead = "event.processingstarted.photoreplacingtriggered.read";
         case PhotoReplacingTriggeredEventProcessingEndedRead = "event.processingended.photoreplacingtriggered.read";
         case PhotoReplacingTriggeredEventProcessingFailedRead = "event.processingfailed.photoreplacingtriggered.read";

@@ -232,6 +232,10 @@
         "documentExpiring": {
             "title": "Blíží se expirace dokumentu",
             "message": "{{name}} expiruje dne {{formattedExpiration}}"
+        },
+        "photosBackedUp": {
+            "title": "Fotky byly zálohovány",
+            "message": "Bylo zálohováno {{formattedPhotos}}"
         }
     },
     "search": {

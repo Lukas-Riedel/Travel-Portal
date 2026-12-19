@@ -13,6 +13,7 @@
     <string name="title_voucher_expiring">Voucher expiration is approaching</string>
     <string name="title_subscription_expiring">Subscription expiration is approaching</string>
     <string name="title_document_expiring">Document expiration is approaching</string>
+    <string name="title_photos_backed_up">Photos were backed up</string>
     <string name="title_flight_landed">Flight landed</string>
     <string name="title_highlights_created">Highlights were created</string>
     <string name="title_highlights_not_created">Highlights were not created</string>
@@ -29,6 +30,7 @@
     <string name="message_voucher_expiring">The voucher from %1$s worth %2$s %3$s expires on %4$s</string>
     <string name="message_subscription_expiring">%1$s expires on %2$s</string>
     <string name="message_document_expiring">%1$s expires on %2$s</string>
+    <string name="message_photos_backed_up">Totally %1$d photos were backed up</string>
     <string name="message_flight_landed">Flight %1$s landed at %2$s at %3$s local time</string>
     <string name="format_date">d/M/yyyy</string>
     <string name="format_time">h:mm a</string>

@@ -40,6 +40,7 @@ class CustomFirebaseMessagingService : FirebaseMessagingService() {
             VoucherExpiringNotificationFactory(this),
             SubscriptionExpiringNotificationFactory(this),
             DocumentExpiringNotificationFactory(this),
+            PhotosBackedUpNotificationFactory(this),
             FlightLoggedNotificationFactory(this)
         ).associateBy { factory ->
             factory.javaClass.simpleName.replace(NotificationFactory::class.java.simpleName, "")

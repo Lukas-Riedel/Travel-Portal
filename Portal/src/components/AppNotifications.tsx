@@ -56,6 +56,15 @@ export default function AppNotifications() {
         })
     }, [documentExpiringEvents])
 
+    const { events: photosBackedUpEvents } = useEvents(EventType.PhotosBackedUp)
+    useEffect(() => {
+        (photosBackedUpEvents ?? []).forEach(event => {
+            event.markAsRead()
+
+            toast.success(t("notification.photosBackedUp.message", { formattedPhotos: t("general.unit.photo", { count: event.args.count }) }))
+        })
+    }, [photosBackedUpEvents])
+
     const { events: flightLoggedEvents } = useEvents(EventType.FlightLogged)
     useEffect(() => {
         (flightLoggedEvents ?? []).forEach(event => {

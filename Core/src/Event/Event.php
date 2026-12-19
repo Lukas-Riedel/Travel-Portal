@@ -327,6 +327,10 @@
             return new CloudMessagingEvent(Event::getEventName(), array(UserRole::EventNewDataConsistencyIssueDetectedRead), array(DeviceType::Portal, DeviceType::BridgeX), array("count" => $count));
         }
 
+        public static function PhotosBackedUp(int $count) : Event {
+            return new CloudMessagingEvent(Event::getEventName(), array(UserRole::EventPhotosBackedUpRead), array(DeviceType::Portal, DeviceType::BridgeX), array("count" => $count));
+        }
+
         public static function ProcessingStarted(string $name, mixed $args) : Event {
             $requiredrole = (new \ReflectionEnum(UserRole::class))->getCase($name . "EventProcessingStartedRead")->getValue();
             return new CloudMessagingEvent(Event::getEventName(), array($requiredrole), array(DeviceType::Portal, DeviceType::BridgeX), array("name" => $name, "args" => $args));
