@@ -118,9 +118,7 @@ class MainActivity : AppCompatActivity() {
         }
         
         if (savedInstanceState == null) {
-            val bustParam = System.currentTimeMillis() / BUST_PARAM_MS
-            val separator = if (portalUrl.contains("?")) "&" else "?"
-            webView.loadUrl("$portalUrl${separator}t=$bustParam")
+            webView.loadUrl(portalUrl)
         }
         else {
             webView.restoreState(savedInstanceState)
@@ -139,6 +137,5 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         private const val ANDROID_BRIDGE_JAVASCRIPT_OBJECT_NAME = "Android"
-        private const val BUST_PARAM_MS = 24 * 3600 * 1000
     }
 }
