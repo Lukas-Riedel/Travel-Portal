@@ -29,7 +29,7 @@ const ICON_URL = "/icon-512.png"
 
 interface PageTitleFragment {
     type: PageTitleType
-    key?: string
+    key?: string | ((params: Record<string, string | undefined>) => string | undefined)
     queryKey?: (string | number)[]
     nameField?: string
     nameFields?: readonly string[]
@@ -86,7 +86,8 @@ const getResolvedTitle = (matches: RouteMatchWithTitle[], t: TFunction): string 
 
     const { match, fragment } = titleMatch
     if (fragment.type === PageTitleType.Section) {
-        return `${t(fragment.key ?? "")} | ${portalTitle}`
+        const key = typeof fragment.key === "function" ? fragment.key(match.params) : fragment.key
+        return `${t(key ?? "")} | ${portalTitle}`
     }
 
     const queryKey = resolveQueryKey(fragment, match.params)

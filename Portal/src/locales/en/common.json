@@ -571,14 +571,14 @@
                 "consideredPlaces": "Considered places",
                 "visitedPlaces": "Visited places",
                 "consideredTrips": "Trip proposals",
-                "statisticsPlaces": "Places",
-                "statisticsFlights": "Flights",
-                "statisticsExpenses": "Expenses",
-                "statisticsFitness": "Fitness",
-                "statisticsPhotos": "Photos",
-                "statisticsTrips": "Trips",
-                "statisticsStays": "Accommodation",
-                "statisticsTransport": "Transport"
+                "statisticsPlaces": "Place statistics",
+                "statisticsFlights": "Flight statistics",
+                "statisticsExpenses": "Expense statistics",
+                "statisticsFitness": "Fitness statistics",
+                "statisticsPhotos": "Photo statistics",
+                "statisticsTrips": "Trip statistics",
+                "statisticsStays": "Accommodation statistics",
+                "statisticsTransport": "Transport statistics"
             }
         }
     },

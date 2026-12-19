@@ -113,7 +113,7 @@ class MainActivity : AppCompatActivity() {
             tripId != null -> "${BuildConfig.PORTAL_BASE_URL}trip/$tripId"
             categoryId != null -> "${BuildConfig.PORTAL_BASE_URL}category/$categoryId"
             year != null -> "${BuildConfig.PORTAL_BASE_URL}year/$year"
-            issues > 0 -> "${BuildConfig.PORTAL_BASE_URL}admin?tab=issues"
+            issues > 0 -> "${BuildConfig.PORTAL_BASE_URL}admin/issues"
             else -> BuildConfig.PORTAL_BASE_URL
         }
         

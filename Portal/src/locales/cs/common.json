@@ -598,14 +598,14 @@
                 "consideredPlaces": "Zvažovaná místa",
                 "visitedPlaces": "Navštívená místa",
                 "consideredTrips": "Návrhy výletů",
-                "statisticsPlaces": "Místa",
-                "statisticsFlights": "Lety",
-                "statisticsExpenses": "Výdaje",
-                "statisticsFitness": "Fitness",
-                "statisticsPhotos": "Fotky",
-                "statisticsTrips": "Výlety",
-                "statisticsStays": "Ubytování",
-                "statisticsTransport": "Doprava"
+                "statisticsPlaces": "Statistiky míst",
+                "statisticsFlights": "Statistiky letů",
+                "statisticsExpenses": "Statistiky výdajů",
+                "statisticsFitness": "Statistiky fitness",
+                "statisticsPhotos": "Statistiky fotek",
+                "statisticsTrips": "Statistiky výletů",
+                "statisticsStays": "Statistiky ubytování",
+                "statisticsTransport": "Statistiky dopravy"
             }
         }
     },

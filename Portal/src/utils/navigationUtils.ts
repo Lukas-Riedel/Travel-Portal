@@ -1,6 +1,6 @@
-import type { ShouldRevalidateFunction } from "react-router"
+import type { ShouldRevalidateFunctionArgs } from "react-router"
 
-import { AdminMenuTabName } from "../types/AdminMenuTabName.ts"
+import { type AdminMenuTabName } from "../types/AdminMenuTabName.ts"
 import type { AdminNavigationTarget } from "../types/AdminNavigationTarget.ts"
 import { AppLinkTarget } from "../types/AppLinkTarget.ts"
 import type { Coordinates } from "../types/Coordinates.ts"
@@ -24,6 +24,8 @@ import type { PlaceAlbum } from "../types/PlaceAlbum.ts"
 import { PlansMenuTabName } from "../types/PlansMenuTabName.ts"
 import type { PlansNavigationTarget } from "../types/PlansNavigationTarget.ts"
 import { StaticNavigationTarget } from "../types/StaticNavigationTarget.ts"
+import { type StatisticsMenuTabName } from "../types/StatisticsMenuTabName.ts"
+import type { StatisticsNavigationTarget } from "../types/StatisticsNavigationTarget.ts"
 import { getEnv } from "./envUtils.ts"
 import { formatTimestamp } from "./timeUtils.ts"
 
@@ -44,6 +46,9 @@ const TRACKER_PAGE_PREFIX = "/tracker"
 const FLIGHT_PAGE_PREFIX = "/flight"
 const STATISTICS_PAGE_PREFIX = "/statistics"
 const FEED_PAGE_PREFIX = "/feed"
+const PLAN_CONSIDERED_PAGE_PREFIX = "/considered"
+const PLAN_VISITED_PAGE_PREFIX = "/visited"
+const PLAN_TRIPS_PAGE_PREFIX = "/trips"
 
 export const RECENT_PLACES_LIMIT_STEP = 10
 export const LIMIT_SEARCH_PARAM = "limit"
@@ -59,89 +64,99 @@ const isTrip = (to: Navigable): to is Trip | TripIdentifier => (to as Trip).coun
 // TODO: AirlineIdentifier and Label are structurally identical ({ id, name }) and cannot be distinguished at runtime. AirlineIdentifier will fall through to isLabel and incorrectly route to /label/:id.
 const isLabel = (to: Navigable): to is Label => (to as Label).name !== undefined && !isAirline(to) && !isCategory(to) && !isPlace(to) && !isTrip(to)
 const isPlaceAlbum = (to: Navigable): to is PlaceAlbum => (to as PlaceAlbum).place !== undefined && (to as PlaceAlbum).album !== undefined
-const isAdminNavigationTarget = (to: Navigable): to is AdminNavigationTarget => Object.values(AdminMenuTabName).includes((to as AdminNavigationTarget).tab as AdminMenuTabName)
-const isPlansNavigationTarget = (to: Navigable): to is PlansNavigationTarget => Object.values(PlansMenuTabName).includes((to as PlansNavigationTarget).tab as PlansMenuTabName)
-const isStaticNavigationTarget = (to: Navigable): to is StaticNavigationTarget => StaticNavigationTarget[to as number] !== undefined
+const isAdminNavigationTarget = (to: Navigable): to is AdminNavigationTarget => typeof to === "object" && to !== null && "adminTab" in to
+const isPlansNavigationTarget = (to: Navigable): to is PlansNavigationTarget => typeof to === "object" && to !== null && "plansTab" in to
+const isStatisticsNavigationTarget = (to: Navigable): to is StatisticsNavigationTarget => typeof to === "object" && to !== null && "statisticsTab" in to
+const isStaticNavigationTarget = (to: Navigable): to is StaticNavigationTarget => typeof to === "number" && StaticNavigationTarget[to] !== undefined
 
 export function getPath(to: Navigable, target: AppLinkTarget = AppLinkTarget.Default, currentPath?: string): string {
-    let path = ""
-    if (target === AppLinkTarget.Plans || currentPath?.startsWith(PLAN_PAGE_PREFIX)) {
-        path += PLAN_PAGE_PREFIX
-    }
+    const isPlanContext = target === AppLinkTarget.Plans || currentPath?.startsWith(PLAN_PAGE_PREFIX)
+    const planPrefix = isPlanContext ? PLAN_PAGE_PREFIX : ""
 
     if (isYearNumber(to)) {
-        path += YEAR_PAGE_PREFIX + "/" + to
+        return YEAR_PAGE_PREFIX + "/" + to
     }
     else if (isYearObject(to)) {
-        path += YEAR_PAGE_PREFIX + "/" + to.id
+        return YEAR_PAGE_PREFIX + "/" + to.id
     }
     else if (isAirline(to)) {
-        path += AIRLINE_PAGE_PREFIX + "/" + to.id
+        return AIRLINE_PAGE_PREFIX + "/" + to.id
     }
     else if (isAirport(to)) {
-        path += AIRPORT_PAGE_PREFIX + "/" + to.id
+        return AIRPORT_PAGE_PREFIX + "/" + to.id
     }
     else if (isCategory(to)) {
-        path += CATEGORY_PAGE_PREFIX + "/" + to.id
+        return planPrefix + CATEGORY_PAGE_PREFIX + "/" + to.id
     }
     else if (isPlace(to)) {
-        path += PLACE_PAGE_PREFIX + "/" + to.id
+        return planPrefix + PLACE_PAGE_PREFIX + "/" + to.id
     }
     else if (isTrip(to)) {
-        path += TRIP_PAGE_PREFIX + "/" + to.id
+        return planPrefix + TRIP_PAGE_PREFIX + "/" + to.id
     }
     else if (isLabel(to)) {
-        path += LABEL_PAGE_PREFIX + "/" + to.id
+        return planPrefix + LABEL_PAGE_PREFIX + "/" + to.id
     }
     else if (isPlaceAlbum(to)) {
-        path += PLACE_PAGE_PREFIX + "/" + to.place.id + ALBUM_PAGE_PREFIX + "/" + to.album.id
+        return planPrefix + PLACE_PAGE_PREFIX + "/" + to.place.id + ALBUM_PAGE_PREFIX + "/" + to.album.id
     }
     else if (isAdminNavigationTarget(to)) {
-        path += ADMIN_PAGE_PREFIX + "?" + getAdminURLSearchParams(to)
+        return ADMIN_PAGE_PREFIX + "/" + to.adminTab + (to.key ? `?key=${encodeURIComponent(to.key)}` : "")
     }
     else if (isPlansNavigationTarget(to)) {
-        path += PLAN_PAGE_PREFIX + "?" + getPlansURLSearchParams(to)
+        if (to.plansTab === PlansMenuTabName.ConsideredPlaces) {
+            return PLAN_PAGE_PREFIX + PLAN_CONSIDERED_PAGE_PREFIX
+        }
+        else if (to.plansTab === PlansMenuTabName.VisitedPlaces) {
+            return PLAN_PAGE_PREFIX + PLAN_VISITED_PAGE_PREFIX
+        }
+        else if (to.plansTab === PlansMenuTabName.ConsideredTrips) {
+            return PLAN_PAGE_PREFIX + PLAN_TRIPS_PAGE_PREFIX
+        }
+    }
+    else if (isStatisticsNavigationTarget(to)) {
+        return STATISTICS_PAGE_PREFIX + "/" + to.statisticsTab
     }
     else if (isStaticNavigationTarget(to)) {
         if (to === StaticNavigationTarget.Highlights) {
-            path = currentPath + "/" + HIGHLIGHT_PAGE_PREFIX
+            return currentPath + "/" + HIGHLIGHT_PAGE_PREFIX
         }
         else if (to === StaticNavigationTarget.Home) {
-            path = "/"
+            return "/"
         }
         else if (to === StaticNavigationTarget.Feed) {
-            path = FEED_PAGE_PREFIX
+            return FEED_PAGE_PREFIX
         }
         else if (to === StaticNavigationTarget.Trips) {
-            path = TRIP_PAGE_PREFIX
+            return TRIP_PAGE_PREFIX
         }
         else if (to === StaticNavigationTarget.Places) {
-            path = PLACE_PAGE_PREFIX
+            return PLACE_PAGE_PREFIX
         }
         else if (to === StaticNavigationTarget.Flights) {
-            path = FLIGHT_PAGE_PREFIX
+            return FLIGHT_PAGE_PREFIX
         }
         else if (to === StaticNavigationTarget.Statistics) {
-            path = STATISTICS_PAGE_PREFIX
+            return STATISTICS_PAGE_PREFIX
         }
         else if (to === StaticNavigationTarget.Plan) {
-            path = PLAN_PAGE_PREFIX
+            return PLAN_PAGE_PREFIX + PLAN_CONSIDERED_PAGE_PREFIX
         }
         else if (to === StaticNavigationTarget.Tracker) {
-            path = TRACKER_PAGE_PREFIX
+            return TRACKER_PAGE_PREFIX
         }
         else if (to === StaticNavigationTarget.Admin) {
-            path = ADMIN_PAGE_PREFIX
+            return ADMIN_PAGE_PREFIX
         }
         else if (to === StaticNavigationTarget.Chat) {
-            path = CHAT_PAGE_PREFIX
+            return CHAT_PAGE_PREFIX
         }
         else if (to === StaticNavigationTarget.Lifestyle) {
-            path = LIFESTYLE_PAGE_PREFIX
+            return LIFESTYLE_PAGE_PREFIX
         }
     }
 
-    return path;
+    return ""
 }
 
 export function getMapLink(address: string): string {
@@ -172,22 +187,16 @@ export function getGoogleCloudAuthenticationLink(): string {
     return (getEnv("IAM_BASE_URL") || "") + "/google/auth"
 }
 
-export function getAdminNavigationTarget(tab: AdminMenuTabName, key?: string): AdminNavigationTarget {
-    return { tab, key }
+export function getAdminNavigationTarget(adminTab: AdminMenuTabName, key?: string): AdminNavigationTarget {
+    return { adminTab, key }
 }
 
-export function getAdminURLSearchParams(target: AdminNavigationTarget): URLSearchParams {
-    const params: Record<string, string> = { tab: target.tab }
-    if (target.key) params.key = target.key
-    return new URLSearchParams(params)
+export function getPlansNavigationTarget(plansTab: PlansMenuTabName): PlansNavigationTarget {
+    return { plansTab }
 }
 
-export function getPlansNavigationTarget(tab: PlansMenuTabName): PlansNavigationTarget {
-    return { tab }
-}
-
-export function getPlansURLSearchParams(target: PlansNavigationTarget): URLSearchParams {
-    return new URLSearchParams({ tab: target.tab })
+export function getStatisticsNavigationTarget(statisticsTab: StatisticsMenuTabName): StatisticsNavigationTarget {
+    return { statisticsTab }
 }
 
 export function getRecentPlacesLimit(searchParams: URLSearchParams): number {
@@ -195,7 +204,7 @@ export function getRecentPlacesLimit(searchParams: URLSearchParams): number {
     return limit > 0 ? limit : RECENT_PLACES_LIMIT_STEP
 }
 
-export const shouldRevalidate: ShouldRevalidateFunction = ({ currentUrl, nextUrl, formMethod, defaultShouldRevalidate }) => {
+export function shouldRevalidate({ currentUrl, nextUrl, formMethod, defaultShouldRevalidate }: ShouldRevalidateFunctionArgs): boolean {
     if (!formMethod && currentUrl.pathname === nextUrl.pathname && currentUrl.search !== nextUrl.search) {
         return false
     }

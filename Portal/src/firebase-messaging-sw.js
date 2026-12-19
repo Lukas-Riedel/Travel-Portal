@@ -63,7 +63,7 @@ onBackgroundMessage(messaging, payload => {
         self.registration.showNotification(t("notification.newDataConsistencyIssuesDetected.title"), {
             body: t("notification.newDataConsistencyIssuesDetected.message", { formattedProblems: t("general.unit.problem", { count: args.count }) }),
             icon,
-            data: "/admin?tab=issues"
+            data: "/admin/issues"
         })
     }
 
@@ -83,7 +83,7 @@ onBackgroundMessage(messaging, payload => {
         self.registration.showNotification(t("notification.voucherExpiring.title"), {
             body: t("notification.voucherExpiring.message", { issuer: args.issuer, value: args.value, currency: args.currency, formattedExpiration: formatExpiration(args.expiration) }),
             icon,
-            data: "/admin?tab=vouchers"
+            data: "/admin/vouchers"
         })
     }
 
@@ -93,7 +93,7 @@ onBackgroundMessage(messaging, payload => {
         self.registration.showNotification(t("notification.subscriptionExpiring.title"), {
             body: t("notification.subscriptionExpiring.message", { description: args.description, formattedExpiration: formatExpiration(args.expiration) }),
             icon,
-            data: "/admin?tab=subscriptions"
+            data: "/admin/subscriptions"
         })
     }
 
@@ -103,7 +103,7 @@ onBackgroundMessage(messaging, payload => {
         self.registration.showNotification(t("notification.documentExpiring.title"), {
             body: t("notification.documentExpiring.message", { name: args.name, formattedExpiration: formatExpiration(args.expiration) }),
             icon,
-            data: "/admin?tab=documents"
+            data: "/admin/documents"
         })
     }
 
