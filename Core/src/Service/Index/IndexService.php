@@ -4,6 +4,7 @@
     use Core\Client\Clustering\ClusteringClient;
     use Core\Client\Embedding\EmbeddingClient;
     use Core\Client\Search\SearchClient;
+    use Core\Service\Highlight\HighlightTier;
     use Monolog\Logger;
     use Ramsey\Uuid\Uuid;
 
@@ -78,41 +79,46 @@
         public function getSelectedPhotoIdsForPlace(string $placeId, array $keywords, int $count, ?string $mainHighlightPhotoId) : array {
             return $this->doGetSelectedPhotoIds($keywords, $count, $mainHighlightPhotoId, array(),
                 fn($embedding) => $this->indexQueryDefinitionFactory->createPhotoSelectionQuery(
-                    $embedding, round($count / count($keywords)) * $this->selectedPhotoCandidatesLimitCoefficient, null, array($placeId), array(), array(), null, null),
+                    $embedding, round($count / count($keywords)) * $this->selectedPhotoCandidatesLimitCoefficient, null, array($placeId), array(), array(), null, null, null),
                 fn($embedding, $prioritizedPhotoIds) => $this->indexQueryDefinitionFactory->createPhotoSelectionQuery(
-                    $embedding, count($prioritizedPhotoIds), null, array($placeId), array(), $prioritizedPhotoIds, null, null));
+                    $embedding, count($prioritizedPhotoIds), null, array($placeId), array(), $prioritizedPhotoIds, null, null, null),
+                false);
         }
 
         public function getSelectedPhotoIdsForTrip(string $tripId, array $keywords, int $count, ?string $mainHighlightPhotoId, array $tripPlaceHighlightPhotoIds) : array {
             return $this->doGetSelectedPhotoIds($keywords, $count, $mainHighlightPhotoId, $tripPlaceHighlightPhotoIds,
                 fn($embedding) => $this->indexQueryDefinitionFactory->createPhotoSelectionQuery(
-                    $embedding, round($count / count($keywords)) * $this->selectedPhotoCandidatesLimitCoefficient, null, array(), array($tripId), array(), null, null),
+                    $embedding, round($count / count($keywords)) * $this->selectedPhotoCandidatesLimitCoefficient, null, array(), array($tripId), array(), null, null, null),
                 fn($embedding, $prioritizedPhotoIds) => $this->indexQueryDefinitionFactory->createPhotoSelectionQuery(
-                    $embedding, count($prioritizedPhotoIds), null, array(), array($tripId), $prioritizedPhotoIds, null, null));            
+                    $embedding, count($prioritizedPhotoIds), null, array(), array($tripId), $prioritizedPhotoIds, null, null, null),
+                false);            
         }
 
         public function getSelectedPhotoIdsForCategory(array $categoryPlaceIds, array $keywords, int $count, ?string $mainHighlightPhotoId, array $placeMainHighlightPhotoIds) : array {
             return $this->doGetSelectedPhotoIds($keywords, $count, $mainHighlightPhotoId, $placeMainHighlightPhotoIds,
-                fn($embedding) => $this->indexQueryDefinitionFactory->createPhotoSelectionQuery(
-                    $embedding, round($count / count($keywords)) * $this->selectedPhotoCandidatesLimitCoefficient, null, $categoryPlaceIds, array(), array(), true, null),
+                fn($embedding, $tier) => $this->indexQueryDefinitionFactory->createPhotoSelectionQuery(
+                    $embedding, round($count / count($keywords)) * $this->selectedPhotoCandidatesLimitCoefficient, null, $categoryPlaceIds, array(), array(), true, null, $tier),
                 fn($embedding, $prioritizedPhotoIds) => $this->indexQueryDefinitionFactory->createPhotoSelectionQuery(
-                    $embedding, count($prioritizedPhotoIds), null, $categoryPlaceIds, array(), $prioritizedPhotoIds, null, null));
+                    $embedding, count($prioritizedPhotoIds), null, $categoryPlaceIds, array(), $prioritizedPhotoIds, null, null, null),
+                true);
         }
 
         public function getSelectedPhotoIdsForLabel(array $labelPlaceIds, string $keyword, int $count, ?string $mainHighlightPhotoId, array $placeMainHighlightPhotoIds) : array {
             return $this->doGetSelectedPhotoIds(array($keyword), $count, $mainHighlightPhotoId, $placeMainHighlightPhotoIds,
-                fn($embedding) => $this->indexQueryDefinitionFactory->createPhotoSelectionQuery(
-                    $embedding, $count * $this->selectedPhotoCandidatesLimitCoefficient, null, $labelPlaceIds, array(), array(), true, null),
+                fn($embedding, $tier) => $this->indexQueryDefinitionFactory->createPhotoSelectionQuery(
+                    $embedding, $count * $this->selectedPhotoCandidatesLimitCoefficient, null, $labelPlaceIds, array(), array(), true, null, $tier),
                 fn($embedding, $prioritizedPhotoIds) => $this->indexQueryDefinitionFactory->createPhotoSelectionQuery(
-                    $embedding, count($prioritizedPhotoIds), null, $labelPlaceIds, array(), $prioritizedPhotoIds, null, null));
+                    $embedding, count($prioritizedPhotoIds), null, $labelPlaceIds, array(), $prioritizedPhotoIds, null, null, null),
+                true);
         }
 
         public function getSelectedPhotoIdsForYear(int $year, array $keywords, int $count, ?string $mainHighlightPhotoId, array $tripMainHighlightPhotoIds) : array {
             return $this->doGetSelectedPhotoIds($keywords, $count, $mainHighlightPhotoId, $tripMainHighlightPhotoIds,
-                fn($embedding) => $this->indexQueryDefinitionFactory->createPhotoSelectionQuery(
-                    $embedding, round($count / count($keywords)) * $this->selectedPhotoCandidatesLimitCoefficient, $year, array(), array(), array(), null, true),
+                fn($embedding, $tier) => $this->indexQueryDefinitionFactory->createPhotoSelectionQuery(
+                    $embedding, round($count / count($keywords)) * $this->selectedPhotoCandidatesLimitCoefficient, $year, array(), array(), array(), null, true, $tier),
                 fn($embedding, $prioritizedPhotoIds) => $this->indexQueryDefinitionFactory->createPhotoSelectionQuery(
-                    $embedding, count($prioritizedPhotoIds), $year, array(), array(), $prioritizedPhotoIds, null, null));
+                    $embedding, count($prioritizedPhotoIds), $year, array(), array(), $prioritizedPhotoIds, null, null, null),
+                true);
         }
 
         public function reindex() : void {           
@@ -166,19 +172,7 @@
         }
 
         private function doGetSelectedPhotoIds(array $keywords, int $count, ?string $mainHighlightPhotoId,
-            ?array $prioritizedPhotoIds, callable $entriesQuerySupplier, callable $prioritizedEntriesQuerySupplier) : array {  
-            $searchEntries = array();
-            
-            foreach ($keywords as &$keyword) {
-                $keywordEmbedding = $this->embeddingClient->getTextEmbedding($keyword, self::KEYWORD_LANGUAGE);
-                foreach ($this->searchClient->search($this->photoIndexName, $entriesQuerySupplier($keywordEmbedding)) as &$searchEntry) {
-                    $photoId = $searchEntry->getData()["photo_id"];
-                    if (!isset($searchEntries[$photoId]) || $searchEntry->getScore() > $searchEntries[$photoId]->getScore()) {
-                        $searchEntries[$photoId] = $searchEntry;
-                    }
-                }
-            }
-
+            ?array $prioritizedPhotoIds, callable $entriesQuerySupplier, callable $prioritizedEntriesQuerySupplier, bool $tiered) : array {
             $allPrioritizedPhotoIds = array();
             if ($mainHighlightPhotoId !== null) {
                 $allPrioritizedPhotoIds[] = $mainHighlightPhotoId;
@@ -187,21 +181,59 @@
                 $allPrioritizedPhotoIds = array_merge($allPrioritizedPhotoIds, $prioritizedPhotoIds);
             }
 
+            $prioritizedEntries = array();
             if (!empty($allPrioritizedPhotoIds)) {
-                foreach ($keywords as &$keyword) {
-                    $keywordEmbedding = $this->embeddingClient->getTextEmbedding($keyword, self::KEYWORD_LANGUAGE);
-                    foreach ($this->searchClient->search($this->photoIndexName, $prioritizedEntriesQuerySupplier($keywordEmbedding, $allPrioritizedPhotoIds)) as &$searchEntry) {
-                        $photoId = $searchEntry->getData()["photo_id"];
-                        if (!isset($searchEntries[$photoId]) || $searchEntry->getScore() > $searchEntries[$photoId]->getScore()) {
-                            $searchEntries[$photoId] = $searchEntry;
-                        }
+                $prioritizedEntries = $this->searchPhotoEntries($keywords,
+                    fn($embedding) => $prioritizedEntriesQuerySupplier($embedding, $allPrioritizedPhotoIds));
+            }
+
+            $prioritizedPhotoIdsMap = array_flip($prioritizedPhotoIds ?? array());
+
+            if (!$tiered) {
+                $searchEntries = $this->searchPhotoEntries($keywords, fn($embedding) => $entriesQuerySupplier($embedding, null));
+                foreach ($prioritizedEntries as $photoId => &$searchEntry) {
+                    if (!isset($searchEntries[$photoId]) || $searchEntry->getScore() > $searchEntries[$photoId]->getScore()) {
+                        $searchEntries[$photoId] = $searchEntry;
+                    }
+                }
+
+                return $this->selectPhotoIdsFromEntries($searchEntries, $count, $mainHighlightPhotoId, $prioritizedPhotoIdsMap);
+            }
+
+            $selectedPhotoIds = $this->selectPhotoIdsFromEntries($prioritizedEntries, $count, $mainHighlightPhotoId, $prioritizedPhotoIdsMap);
+            foreach (HighlightTier::cases() as &$tier) {
+                $remainingCount = $count - count($selectedPhotoIds);
+                if ($remainingCount <= 0) {
+                    break;
+                }
+
+                $tierEntries = array_diff_key($this->searchPhotoEntries($keywords, fn($embedding) => $entriesQuerySupplier($embedding, $tier->toNumber())), array_flip($selectedPhotoIds));
+                $selectedPhotoIds = array_merge($selectedPhotoIds, $this->selectPhotoIdsFromEntries($tierEntries, $remainingCount, $mainHighlightPhotoId, $prioritizedPhotoIdsMap));
+            }
+
+            return $selectedPhotoIds;
+        }
+
+        private function searchPhotoEntries(array $keywords, callable $querySupplier) : array {
+            $searchEntries = array();
+
+            foreach ($keywords as &$keyword) {
+                $keywordEmbedding = $this->embeddingClient->getTextEmbedding($keyword, self::KEYWORD_LANGUAGE);
+                foreach ($this->searchClient->search($this->photoIndexName, $querySupplier($keywordEmbedding)) as &$searchEntry) {
+                    $photoId = $searchEntry->getData()["photo_id"];
+                    if (!isset($searchEntries[$photoId]) || $searchEntry->getScore() > $searchEntries[$photoId]->getScore()) {
+                        $searchEntries[$photoId] = $searchEntry;
                     }
                 }
             }
 
+            return $searchEntries;
+        }
+
+        private function selectPhotoIdsFromEntries(array $searchEntries, int $count, ?string $mainHighlightPhotoId, array $prioritizedPhotoIdsMap) : array {
             if (count($searchEntries) <= $count) {
                 return array_keys($searchEntries);
-            }         
+            }
             
             $searchEntries = array_values($searchEntries);
             $embeddings = array_map(fn($searchEntry) => $searchEntry->getData()["embedding"], $searchEntries);
@@ -217,7 +249,6 @@
                 }
             }
 
-            $prioritizedPhotoIdsMap = array_flip($prioritizedPhotoIds);
             $candidates = array_map(function($index, $entry) use(&$clustersMetadata, &$mainHighlightPhotoId, &$prioritizedPhotoIdsMap) {
                 $photoId = $entry->getData()["photo_id"];
                 $clusterMetadata = $clustersMetadata[$index];

@@ -32,11 +32,13 @@
                 $trips = $this->tripService->getRegularTrips(null, null, null, array(TripIncludedEntity::Highlights->value), 
                     TripSortingStrategy::OldestAscending);
 
+                $highlightTiers = array();
                 $tripHighlightIds = array();
                 foreach ($trips as &$trip) {
                     $tripHighlightIds[$trip->getId()] = array();
                     foreach ($trip->getHighlights() as &$highlight) {
                         $tripHighlightIds[$trip->getId()][$highlight->getPhoto()->getId()] = $highlight->getId();
+                        $highlightTiers[$highlight->getPhoto()->getId()] = $highlight->getTier()->toNumber();
                     }
                 }
 
@@ -44,6 +46,7 @@
                     $placeHighlightIds = array();
                     foreach ($place->getHighlights() as &$highlight) {
                         $placeHighlightIds[$highlight->getPhoto()->getId()] = $highlight->getId();
+                        $highlightTiers[$highlight->getPhoto()->getId()] = $highlight->getTier()->toNumber();
                     }
 
                     foreach ($place->getDates() as &$date) {
@@ -63,6 +66,7 @@
                                     "highlightId" => isset($placeHighlightIds[$photoEmbedding->getId()]) ? $placeHighlightIds[$photoEmbedding->getId()]
                                         : ($tripId !== null && isset($tripHighlightIds[$tripId][$photoEmbedding->getId()]) ? $tripHighlightIds[$tripId][$photoEmbedding->getId()] 
                                         : null),
+                                    "highlightTier" => $highlightTiers[$photoEmbedding->getId()] ?? null,
                                     "iso" => $photoEmbedding->getIso(),
                                     "isPlaceHighlight" => isset($placeHighlightIds[$photoEmbedding->getId()]),
                                     "isTripHighlight" => $tripId !== null 

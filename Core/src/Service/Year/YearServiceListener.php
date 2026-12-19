@@ -43,6 +43,12 @@
             }
         }
 
+        public function onHighlightUpdated(mixed $message) : void {
+            if ($message["highlightType"] === HighlightType::Year->value) {
+                $this->yearService->refreshYearHighlights($message["entityId"], $this->maxHighlightsPerYearCount);
+            }
+        }
+
         public function onHighlightRemoved(mixed $message) : void {
             if ($message["highlightType"] === HighlightType::Year->value) {
                 $year = $this->yearService->getYear($message["entityId"]);

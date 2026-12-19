@@ -81,6 +81,12 @@
             }
         }
 
+        public function onHighlightUpdated(mixed $message) : void {
+            if ($message["highlightType"] === HighlightType::Label->value) {
+                $this->labelService->refreshLabelHighlights($message["entityId"], $this->maxHighlightsPerLabelCount);
+            }
+        }
+
         public function onHighlightRemoved(mixed $message) : void {
             if ($message["highlightType"] === HighlightType::Label->value) {
                 $label = $this->labelService->getLabel($message["entityId"]);

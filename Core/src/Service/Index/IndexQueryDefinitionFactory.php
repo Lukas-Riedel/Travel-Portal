@@ -17,7 +17,7 @@
             );
         }
 
-        public function createPhotoSelectionQuery(array $embedding, int $limit, ?int $year, array $placeIds, array $tripIds, array $photoIds, ?bool $placeHighlightsOnly, ?bool $tripHighlightsOnly) : array {            
+        public function createPhotoSelectionQuery(array $embedding, int $limit, ?int $year, array $placeIds, array $tripIds, array $photoIds, ?bool $placeHighlightsOnly, ?bool $tripHighlightsOnly, ?int $highlightTier) : array {
             $filterConditions = array();
             if ($year !== null) {
                 $filterConditions[] = array("term" => array("year" => $year));
@@ -36,6 +36,9 @@
             }
             if ($tripHighlightsOnly !== null) {
                 $filterConditions[] = array("term" => array("is_trip_highlight" => $tripHighlightsOnly));
+            }
+            if ($highlightTier !== null) {
+                $filterConditions[] = array("term" => array("highlight_tier" => $highlightTier));
             }
             
             return array(
@@ -297,6 +300,7 @@
                         "trip_id" => array("type" => "keyword"),
                         "year" => array("type" => "keyword"),
                         "iso" => array("type" => "integer"),
+                        "highlight_tier" => array("type" => "integer"),
                         "is_place_highlight" => array("type" => "boolean"),
                         "is_trip_highlight" => array("type" => "boolean"),
                         "is_place_main_highlight" => array("type" => "boolean"),

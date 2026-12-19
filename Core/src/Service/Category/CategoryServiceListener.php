@@ -70,6 +70,12 @@
             }
         }
 
+        public function onHighlightUpdated(mixed $message) : void {
+            if ($message["highlightType"] === HighlightType::Category->value) {
+                $this->categoryService->refreshCategoryHighlights($message["entityId"], $this->maxHighlightsPerCategoryCount);
+            }
+        }
+
         public function onHighlightRemoved(mixed $message) : void {
             if ($message["highlightType"] === HighlightType::Category->value) {
                 $category = $this->categoryService->getCategory($message["entityId"]);

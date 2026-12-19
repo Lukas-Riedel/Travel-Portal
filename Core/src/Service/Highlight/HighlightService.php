@@ -334,6 +334,7 @@
             });
             return $wasUpdated;
         }
+
         public function deleteStaleHighlightIdentifiers() : void {
             $this->highlightMapper->deleteStaleHighlightIdentifiers();
         }
@@ -358,19 +359,23 @@
             global $tripService, $placeService;
 
             if ($highlightType === HighlightType::Category) {
-                $excludedCategoryIds = $this->highlightMapper->selectEntityIdsForHighlightId($highlightType, $highlightId);
                 $placesForHighlightId = array_map(fn($placeId) => $placeService->getRegularPlace($placeId),
                     $this->highlightMapper->selectEntityIdsForHighlightId(HighlightType::Place, $highlightId));
-                return array_filter(array_unique(array_map(fn($category) => $category->getId(), 
-                    array_merge(...array_map(fn($place) => $place->getCategories(), $placesForHighlightId)))),
-                    fn($categoryId) => !in_array($categoryId, $excludedCategoryIds));
+                return array_unique(array_map(fn($category) => $category->getId(),
+                    array_merge(...array_map(fn($place) => $place->getCategories(), $placesForHighlightId))));
+            }
+            if ($highlightType === HighlightType::Label) {
+                $placesForHighlightId = array_map(fn($placeId) => $placeService->getRegularPlace($placeId),
+                    $this->highlightMapper->selectEntityIdsForHighlightId(HighlightType::Place, $highlightId));
+                return array_unique(array_map(fn($label) => $label->getId(),
+                    array_merge(...array_map(fn($place) => $place->getLabels(), $placesForHighlightId))));
             }
             if ($highlightType === HighlightType::Year) {
-                $excludedYears = $this->highlightMapper->selectEntityIdsForHighlightId($highlightType, $highlightId);
                 $tripsForHighlightId = array_map(fn($tripId) => $tripService->getRegularTrip($tripId),
                     $this->highlightMapper->selectEntityIdsForHighlightId(HighlightType::Trip, $highlightId));
-                return array_filter(array_unique(array_map(fn($trip) => $trip->getYear(), $tripsForHighlightId)),
-                    fn($year) => !in_array($year, $excludedYears));
+                return empty($tripsForHighlightId)
+                    ? $this->highlightMapper->selectEntityIdsForHighlightId($highlightType, $highlightId)
+                    : array_unique(array_map(fn($trip) => $trip->getYear(), $tripsForHighlightId));
             }
             return $this->highlightMapper->selectEntityIdsForHighlightId($highlightType, $highlightId);
         }
