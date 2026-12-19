@@ -65,10 +65,20 @@ interface FolderSynchronizationRequestedEvent extends EventBase {
     args: Record<string, never>
 }
 
+type ProcessedEvent = PhotosUploadingTriggeredEvent | PhotoReplacingTriggeredEvent | PhotoFlaggedEvent
+
+interface ProcessingEvent<T extends EventType.ProcessingStarted | EventType.ProcessingEnded | EventType.ProcessingFailed> extends EventBase {
+    name: T
+    args: { [E in ProcessedEvent as E["name"]]: { name: E["name"]; args: E["args"] } }[ProcessedEvent["name"]]
+}
+
 export type Event =
     | PhotosUploadingTriggeredEvent
     | PhotoReplacingTriggeredEvent
     | PhotoFlaggedEvent
+    | ProcessingEvent<EventType.ProcessingStarted>
+    | ProcessingEvent<EventType.ProcessingEnded>
+    | ProcessingEvent<EventType.ProcessingFailed>
     | NewDataConsistencyIssuesDetectedEvent
     | TaskDeadlineReachedEvent
     | VoucherExpiringEvent

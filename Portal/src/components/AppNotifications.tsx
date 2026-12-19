@@ -79,14 +79,15 @@ export default function AppNotifications() {
         (processingStartedEvents ?? []).forEach(event => {
             event.markAsRead()
 
-            if (event.name === EventType.PhotosUploadingTriggered && event.args.sendNotification) {
-                toast.success(t("notification.processingStarted.photosUploadingTriggered.message", { placeName: event.args.placeName }))
+            const { name, args } = event.args
+            if (name === EventType.PhotosUploadingTriggered && args.sendNotification) {
+                toast.success(t("notification.processingStarted.photosUploadingTriggered.message", { placeName: args.placeName }))
             }
-            else if (event.name === EventType.PhotoReplacingTriggered && event.args.sendNotification) {
-                toast.success(t("notification.processingStarted.photoReplacingTriggered.message", { placeName: event.args.placeName }))
+            else if (name === EventType.PhotoReplacingTriggered && args.sendNotification) {
+                toast.success(t("notification.processingStarted.photoReplacingTriggered.message", { placeName: args.placeName }))
             }
-            else if (event.name === EventType.PhotoFlagged && event.args.sendNotification) {
-                toast.success(t("notification.processingStarted.photoFlagged.message", { albumName: event.args.albumName }))
+            else if (name === EventType.PhotoFlagged && args.sendNotification) {
+                toast.success(t("notification.processingStarted.photoFlagged.message", { albumName: args.albumName }))
             }
         })
     }, [processingStartedEvents])
@@ -96,14 +97,15 @@ export default function AppNotifications() {
         (processingEndedEvents ?? []).forEach(event => {
             event.markAsRead()
 
-            if (event.name === EventType.PhotosUploadingTriggered && event.args.sendNotification) {
-                toast.success(t("notification.processingEnded.photosUploadingTriggered.toast", { placeName: event.args.placeName }))
+            const { name, args } = event.args
+            if (name === EventType.PhotosUploadingTriggered && args.sendNotification) {
+                toast.success(t("notification.processingEnded.photosUploadingTriggered.toast", { placeName: args.placeName }))
             }
-            else if (event.name === EventType.PhotoReplacingTriggered && event.args.sendNotification) {
-                toast.success(t("notification.processingEnded.photoReplacingTriggered.toast", { placeName: event.args.placeName }))
+            else if (name === EventType.PhotoReplacingTriggered && args.sendNotification) {
+                toast.success(t("notification.processingEnded.photoReplacingTriggered.toast", { placeName: args.placeName }))
             }
-            else if (event.name === EventType.PhotoFlagged && event.args.sendNotification) {
-                toast.success(t("notification.processingEnded.photoFlagged.message", { albumName: event.args.albumName }))
+            else if (name === EventType.PhotoFlagged && args.sendNotification) {
+                toast.success(t("notification.processingEnded.photoFlagged.message", { albumName: args.albumName }))
             }
         })
     }, [processingEndedEvents])
@@ -113,14 +115,15 @@ export default function AppNotifications() {
         (processingFailedEvents ?? []).forEach(event => {
             event.markAsRead()
 
-            if (event.name === EventType.PhotosUploadingTriggered && event.args.sendNotification) {
-                toast.success(t("notification.processingFailed.photosUploadingTriggered.message", { placeName: event.args.placeName }))
+            const { name, args } = event.args
+            if (name === EventType.PhotosUploadingTriggered && args.sendNotification) {
+                toast.success(t("notification.processingFailed.photosUploadingTriggered.message", { placeName: args.placeName }))
             }
-            else if (event.name === EventType.PhotoReplacingTriggered && event.args.sendNotification) {
-                toast.success(t("notification.processingFailed.photoReplacingTriggered.message", { placeName: event.args.placeName }))
+            else if (name === EventType.PhotoReplacingTriggered && args.sendNotification) {
+                toast.success(t("notification.processingFailed.photoReplacingTriggered.message", { placeName: args.placeName }))
             }
-            else if (event.name === EventType.PhotoFlagged && event.args.sendNotification) {
-                toast.success(t("notification.processingFailed.photoFlagged.message", { albumName: event.args.albumName }))
+            else if (name === EventType.PhotoFlagged && args.sendNotification) {
+                toast.success(t("notification.processingFailed.photoFlagged.message", { albumName: args.albumName }))
             }
         })
     }, [processingFailedEvents])
