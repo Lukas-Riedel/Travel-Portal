@@ -71,8 +71,12 @@
                 
                 $this->logger->debug("Publishing the '" . $event->getName() . "' event to FCM...", $payload);
 
-                $this->httpClient->executeRequest(HttpMethod::POST, sprintf(self::FCM_SEND_URL_FORMAT, $this->projectId),
+                $response = $this->httpClient->executeRequest(HttpMethod::POST, sprintf(self::FCM_SEND_URL_FORMAT, $this->projectId),
                     array("Authorization: Bearer " . $this->authenticationService->getGoogleFcmAccessToken(), "Content-Type: application/json"), json_encode($payload));
+
+                if (!is_array($response) || isset($response["error"])) {
+                    $this->logger->error("FCM rejected the '" . $event->getName() . "' event.", array("response" => $response));
+                }
             }
         }
 
