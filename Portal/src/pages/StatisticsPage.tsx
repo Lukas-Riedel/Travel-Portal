@@ -1,18 +1,13 @@
 import { Backpack, Camera, Car, Footprints, Hotel, MapPin, Plane, Wallet } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
-import PlaceMapAndFlightMapToggle from "../components/PlaceMapAndFlightMapToggle"
-import StaticMapFrame from "../components/StaticMapFrame.tsx"
 import StatisticsCardGrid from "../components/StatisticsCardGrid"
 import TabMenu from "../components/TabMenu.tsx"
 import { useAuth } from "../contexts/AuthContext.tsx"
-import { useCountryCategoriesMap } from "../hooks/useCountryCategoriesMap.ts"
 import { useQueryParamState } from "../hooks/useQueryParamState.ts"
-import { useRegularTrips } from "../hooks/useRegularTrips.ts"
 import { useStatistics } from "../hooks/useStatistics"
-import { useTimeFilteredRegularPlaces } from "../hooks/useTimeFilteredRegularPlaces"
 import { useYears } from "../hooks/useYears.ts"
-import { PlaceSortingStrategy, StatisticsName, TripIncludedEntity, UserRole, YearIncludedEntity } from "../types/CoreSwaggerTypes.ts"
+import { StatisticsName, UserRole, YearIncludedEntity } from "../types/CoreSwaggerTypes.ts"
 import { PageTitleType } from "../types/PageTitleType.ts"
 import { StatisticsMenuTabName } from "../types/StatisticsMenuTabName.ts"
 
@@ -112,11 +107,6 @@ export default function StatisticsPage() {
 
     const statistics = useStatistics()
     const years = useYears({ include: [YearIncludedEntity.Statistics] })
-    const { places } = useTimeFilteredRegularPlaces({ sort: PlaceSortingStrategy.ValueScore })
-    const { trips } = useRegularTrips({ include: [TripIncludedEntity.Flights] })
-    const countryCategoriesMap = useCountryCategoriesMap()
-
-    const flights = (trips ?? []).flatMap(trip => trip.flights ?? []).filter(flight => flight.registration)
 
     const hasStatistics = (tab: StatisticsMenuTabName) => !!statistics?.some(item => STATISTICS_TABS[item.name] === tab)
 
@@ -178,13 +168,6 @@ export default function StatisticsPage() {
 
     return hasRole(UserRole.StatisticsRead) && (
         <>
-            <StaticMapFrame>
-                <PlaceMapAndFlightMapToggle
-                    places={places}
-                    flights={flights ?? null}
-                    placeMainCategorySelector={place => countryCategoriesMap?.get(place.country ?? "") ?? null}
-                    airportMainCategorySelector={airport => countryCategoriesMap?.get(airport.country ?? "") ?? null} />
-            </StaticMapFrame>
             <TabMenu
                 tabs={tabs}
                 selectedTab={activeTab}
