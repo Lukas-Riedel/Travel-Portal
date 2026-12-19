@@ -321,7 +321,9 @@ public class PhotoService implements AgentContextDataProvider {
     @SneakyThrows
     private static void createWritableDirectory(Path directory) {
         Files.createDirectories(directory);
-        Files.setPosixFilePermissions(directory, PosixFilePermissions.fromString("rwxrwxrwx"));
+        if (directory.getFileSystem().supportedFileAttributeViews().contains("posix")) {
+            Files.setPosixFilePermissions(directory, PosixFilePermissions.fromString("rwxrwxrwx"));
+        }
     }
 
     @SneakyThrows
