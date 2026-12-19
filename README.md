@@ -106,3 +106,5 @@ The answer is: **Absolutely not.** A simple spreadsheet or a basic monolithic ap
 **"So why build it this way?"**
 
 Because this project is a testament to engineering for the sake of learning. It’s an over-engineered playground designed to master **K8s, RMQ, Keycloak, and GenAI** in a real-world environment. It’s about solving the problem of "digital laziness" with the most complex and professional tools available.
+
+*(And yes — the entire microservices architecture and core foundation were **proudly designed and implemented before the AI era**. While modern AI tools are now used for bug fixes and minor features, the system's backbone was entirely hand-crafted.)*
