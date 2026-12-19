@@ -15,11 +15,11 @@
 - name: IBM_DATAPLATFORM_BASE_URL
   value: "{{ .Values.core.url.ibm.dataplatform.base }}"
 - name: DB_HOST
-  value: "{{ .Values.core.db.hostname }}"            
+  value: "{{ .Values.core.db.host }}"
 - name: DB_PORT
-  value: "{{ .Values.core.db.port }}"  
+  value: "{{ .Values.core.db.port }}"
 - name: DB_NAME
-  value: "{{ .Values.core.db.database }}"  
+  value: "{{ .Values.core.db.database }}"
 - name: DB_USER
   valueFrom:
     secretKeyRef:
@@ -31,34 +31,34 @@
       name: postgres-secret
       key: postgres-password
 - name: REDIS_HOST
-  value: "{{ .Values.core.redis.hostname }}"            
+  value: "{{ .Values.core.redis.host }}"
 - name: REDIS_PORT
-  value: "{{ .Values.core.redis.port }}"  
+  value: "{{ .Values.core.redis.port }}"
 - name: REDIS_PASSWORD
   valueFrom:
     secretKeyRef:
       name: redis-secret
       key: redis-password
 - name: OPENSEARCH_HOST
-  value: "{{ .Values.core.opensearch.hostname }}"            
+  value: "{{ .Values.core.opensearch.host }}"
 - name: OPENSEARCH_PORT
   value: "{{ .Values.core.opensearch.port }}"
 - name: FLARESOLVERR_HOST
-  value: "{{ .Values.core.flaresolverr.hostname }}"            
+  value: "{{ .Values.core.flaresolverr.host }}"
 - name: FLARESOLVERR_PORT
   value: "{{ .Values.core.flaresolverr.port }}"
 - name: LIBRE_TRANSLATE_HOST
-  value: "{{ .Values.core.libretranslate.hostname }}"            
+  value: "{{ .Values.core.libretranslate.host }}"
 - name: LIBRE_TRANSLATE_PORT
   value: "{{ .Values.core.libretranslate.port }}"
 - name: RMQ_INTERNAL_HOST
-  value: "{{ .Values.core.rabbitmq.internal.hostname }}"            
+  value: "{{ .Values.core.rabbitmq.internal.host }}"
 - name: RMQ_INTERNAL_PORT
-  value: "{{ .Values.core.rabbitmq.internal.port.amqp }}"  
+  value: "{{ .Values.core.rabbitmq.internal.port.amqp }}"
 - name: RMQ_EXTERNAL_HOST
-  value: "{{ .Values.core.rabbitmq.external.hostname }}"            
+  value: "{{ .Values.core.rabbitmq.external.host }}"
 - name: RMQ_EXTERNAL_PORT
-  value: "{{ .Values.core.rabbitmq.external.port.amqp }}"  
+  value: "{{ .Values.core.rabbitmq.external.port.amqp }}"
 - name: RMQ_VHOST
   value: "{{ .Values.core.rabbitmq.vhost }}"  
 - name: RMQ_USER

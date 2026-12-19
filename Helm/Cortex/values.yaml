@@ -23,7 +23,7 @@ cortex:
       cumulative:
         max: "240000"
   iam:
-    host: iam
+    host: iam.default.svc.cluster.local
     port: 8080
     client:
       cortex:
@@ -31,10 +31,10 @@ cortex:
       allowed:
         - travel-portal-core
   core:
-    host: core
+    host: core.default.svc.cluster.local
     port: 8080
   piston:
-    host: piston
+    host: piston.default.svc.cluster.local
     port: 2000
   grafana:
     client:

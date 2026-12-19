@@ -4,16 +4,16 @@ agent:
   tag: latest
   replicas: 1
   iam:
-    host: iam
+    host: iam.default.svc.cluster.local
     port: 8080
     client:
       agent:
         id: travel-portal-agent
   core:
-    host: core
+    host: core.default.svc.cluster.local
     port: 8080
   db:
-    hostname: postgres
+    host: postgres.default.svc.cluster.local
     port: 5432
     database: agent
   grafana:

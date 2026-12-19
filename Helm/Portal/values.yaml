@@ -18,10 +18,10 @@ portal:
     core:
       base: https://api.lriedel.cz
   core:
-    host: core
+    host: core.default.svc.cluster.local
     port: 8080
   iam:
-    host: iam
+    host: iam.default.svc.cluster.local
     port: 8080
     client:
       app:
@@ -44,7 +44,7 @@ portal:
     client:
       name: travel-portal-service
   redis:
-    hostname: redis
+    host: redis.default.svc.cluster.local
     port: 6379
   language:
     default: en

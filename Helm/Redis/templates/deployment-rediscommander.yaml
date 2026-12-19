@@ -47,7 +47,7 @@ spec:
             timeoutSeconds: 1  
           env:
             - name: REDIS_HOST
-              value: redis
+              value: "{{ .Release.Name }}.default.svc.cluster.local"
             - name: REDIS_PORT
               value: "{{ .Values.redis.service.port }}"
             - name: REDIS_PASSWORD

@@ -104,7 +104,7 @@ spec:
             - name: DEFAULT_PASSWORD
               value: "{{ .Values.portal.credentials.default.password }}"
             - name: REDIS_HOST
-              value: "{{ .Values.portal.redis.hostname }}"
+              value: "{{ .Values.portal.redis.host }}"
             - name: REDIS_PORT
               value: "{{ .Values.portal.redis.port }}"
             - name: REDIS_PASSWORD

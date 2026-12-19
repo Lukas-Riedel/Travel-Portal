@@ -22,7 +22,7 @@ spec:
           image: node:20-alpine
           env:
             - name: PISTON_URL
-              value: "http://{{ .Release.Name }}:{{ .Values.piston.service.port }}"
+              value: "http://{{ .Release.Name }}.default.svc.cluster.local:{{ .Values.piston.service.port }}"
             - name: PISTON_RUNTIMES
               value: {{ .Values.piston.runtimes | toJson | quote }}
             - name: RETRY_ATTEMPTS

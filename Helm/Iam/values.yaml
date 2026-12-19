@@ -18,7 +18,7 @@ iam:
   url:
     base: https://iam.lriedel.cz
   redis:
-    hostname: redis
+    host: redis.default.svc.cluster.local
     port: 6379
   fcm:
     project:

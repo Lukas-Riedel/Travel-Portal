@@ -80,7 +80,7 @@ spec:
                   name: {{ .Release.Name }}-secret
                   key: encryption-key
             - name: REDIS_HOST
-              value: "{{ .Values.iam.redis.hostname }}"            
+              value: "{{ .Values.iam.redis.host }}"
             - name: REDIS_PORT
               value: "{{ .Values.iam.redis.port }}"  
             - name: REDIS_PASSWORD

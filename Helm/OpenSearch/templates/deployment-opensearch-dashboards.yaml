@@ -45,7 +45,7 @@ spec:
             timeoutSeconds: 5
           env:
             - name: OPENSEARCH_HOSTS
-              value: "http://{{ .Release.Name }}:{{ .Values.opensearch.service.port }}"
+              value: "http://{{ .Release.Name }}.default.svc.cluster.local:{{ .Values.opensearch.service.port }}"
             - name: DISABLE_SECURITY_DASHBOARDS_PLUGIN
               value: "true"
 {{- end }}

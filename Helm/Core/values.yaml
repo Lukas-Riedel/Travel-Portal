@@ -17,30 +17,30 @@ core:
         base: https://api.eu-de.dataplatform.cloud.ibm.com
         # base: https://api.dai.dev.cloud.ibm.com
   db:
-    hostname: postgres
+    host: postgres.default.svc.cluster.local
     port: 5432
     database: core
   redis:
-    hostname: redis
+    host: redis.default.svc.cluster.local
     port: 6379
   opensearch:
-    hostname: opensearch
+    host: opensearch.default.svc.cluster.local
     port: 9200
   flaresolverr:
-    hostname: flaresolverr
+    host: flaresolverr.default.svc.cluster.local
     port: 8191
   libretranslate:
-    hostname: libretranslate
+    host: libretranslate.default.svc.cluster.local
     port: 5000
   rabbitmq:
     internal:
-      hostname: rabbitmq
-      port: 
+      host: rabbitmq.default.svc.cluster.local
+      port:
         amqp: 5672
         management: 15672
     external:
-      hostname: rmq.lriedel.cz
-      port: 
+      host: rmq.lriedel.cz
+      port:
         management: 5671
     vhost: /
     heartbeat: "180"
@@ -52,13 +52,13 @@ core:
       id: travel-blog-free
   s3:
     region: eu-central-1
-    host: minio
+    host: minio.default.svc.cluster.local
     port: 9000
   cortex:
-    host: cortex
+    host: cortex.default.svc.cluster.local
     port: 8080
   iam:
-    host: iam
+    host: iam.default.svc.cluster.local
     port: 8080
     client:
       app:
