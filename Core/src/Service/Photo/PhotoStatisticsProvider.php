@@ -96,6 +96,7 @@
                     foreach ($this->photoService->getUsedCameras() as &$camera) {
                         $photoCountsByCamera[$camera] = $this->photoService->getPhotosCountForCamera($camera, $start, $end);
                     }
+                    $photoCountsByCamera = array_filter($photoCountsByCamera);
                     arsort($photoCountsByCamera);
 
                     if (count($photoCountsByCamera) > 1) {
