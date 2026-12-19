@@ -221,7 +221,7 @@ export default function DayCard({ day, events, onlineAgents, stay, carRentals, f
     }
 
     // TODO: Split to smaller components (like WeatherSummary)?
-    return (events.length > 0 || stay || (carRentals && carRentals.length > 0)) && (
+    return (
         <Card className={`h-full flex flex-col ${day && isSameDay(day, toZonedTime(new Date(), deviceTimezone)) && "bg-gray-100 border border-gray-400 text-gray-900 shadow-lg"}`}>
             <div className="mb-4">
                 <div className="flex justify-between items-start">
