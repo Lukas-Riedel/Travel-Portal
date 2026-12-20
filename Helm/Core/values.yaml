@@ -41,6 +41,7 @@ core:
     external:
       host: rmq.lriedel.cz
       port:
+        amqp: 5671
         management: 5671
     vhost: /
     heartbeat: "180"
