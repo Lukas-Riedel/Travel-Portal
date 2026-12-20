@@ -52,6 +52,7 @@
                     name: "include",
                     in: "query",
                     description: "The comma-separated list of included entities",
+                    schema: new OA\Schema(type: "string"),
                     example: "highlights,statistics"
                 )
             ],
@@ -463,7 +464,7 @@
         }
 
         #[OA\Post(
-            path: "/years/{yearId}/highlights/refresh",
+            path: "/years/{year}/highlights/refresh",
             summary: "Refresh highlights for a year with the specified identifier",
             operationId: "refreshYearHighlights",
             tags: ["Years"],

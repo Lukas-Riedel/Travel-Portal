@@ -78,6 +78,7 @@
                     in: "query",
                     required: true,
                     description: "The address of the place",
+                    schema: new OA\Schema(type: "string"),
                     example: "Vodičkova 25, 110 00 Prague 1, Czech Republic",
                 ),
                 new OA\Parameter(
@@ -176,54 +177,63 @@
                     name: "year",
                     in: "query",
                     description: "The year of the places",
-                    example: "2025"
+                    schema: new OA\Schema(type: "integer"),
+                    example: 2025
                 ),
                 new OA\Parameter(
                     name: "tripId",
                     in: "query",
                     description: "The identifier of the trip of the places",
+                    schema: new OA\Schema(type: "string"),
                     example: "ed94e7ac-a1f7-41ba-b2bf-6e211504037c"
                 ),
                 new OA\Parameter(
                     name: "categoryId",
                     in: "query",
                     description: "The identifier of the category of the places",
+                    schema: new OA\Schema(type: "string"),
                     example: "9ca296dd-55ac-4015-8ed3-5003402f1c74"
                 ),
                 new OA\Parameter(
                     name: "labelId",
                     in: "query",
                     description: "The identifier of the label of the places",
+                    schema: new OA\Schema(type: "string"),
                     example: "ceb8f307-b2e5-4b1b-810c-eaf270e547a0"
                 ),
                 new OA\Parameter(
                     name: "albumId",
                     in: "query",
                     description: "The identifier of the album of the places",
+                    schema: new OA\Schema(type: "string"),
                     example: "5d7bae2e-6530-403a-a668-bdbcbe5d8a81"
                 ),
                 new OA\Parameter(
                     name: "photoId",
                     in: "query",
                     description: "The identifier of the photo of the places",
+                    schema: new OA\Schema(type: "string"),
                     example: "3f3afd99-f667-4cb4-aef1-b9d26d318a54"
                 ),
                 new OA\Parameter(
                     name: "minStart",
                     in: "query",
                     description: "The minimum start date of the places in epoch seconds",
+                    schema: new OA\Schema(type: "integer", format: "int64"),
                     example: 1689786000
                 ),
                 new OA\Parameter(
                     name: "maxEnd",
                     in: "query",
                     description: "The maximum end date of the places in epoch seconds",
+                    schema: new OA\Schema(type: "integer", format: "int64"),
                     example: 1689786000
                 ),
                 new OA\Parameter(
                     name: "maxQuality",
                     in: "query",
                     description: "The maximum quality of the places",
+                    schema: new OA\Schema(type: "number", format: "float"),
                     example: 80
                 ),
                 new OA\Parameter(
@@ -236,18 +246,21 @@
                     name: "nearbyPlaces",
                     in: "query",
                     description: "The count of nearby places for each returned place",
+                    schema: new OA\Schema(type: "integer"),
                     example: 3
                 ),
                 new OA\Parameter(
                     name: "limit",
                     in: "query",
                     description: "The limit of returned places",
+                    schema: new OA\Schema(type: "integer"),
                     example: 50
                 ),
                 new OA\Parameter(
                     name: "include",
                     in: "query",
                     description: "The comma-separated list of included entities",
+                    schema: new OA\Schema(type: "string"),
                     example: "highlights,dates"
                 ),
                 new OA\Parameter(
@@ -377,6 +390,7 @@
                     name: "nearbyPlaces",
                     in: "query",
                     description: "The count of nearby places for the returned place",
+                    schema: new OA\Schema(type: "integer"),
                     example: 3
                 ),
             ],

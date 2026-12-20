@@ -53,18 +53,21 @@
                     name: "country",
                     in: "query",
                     description: "The country of the categories",
+                    schema: new OA\Schema(type: "string"),
                     example: "Czechia"
                 ),
                 new OA\Parameter(
                     name: "categories",
                     in: "query",
                     description: "The comma-separated list of category categories",
+                    schema: new OA\Schema(type: "string"),
                     example: "country,administrative"
                 ),
                 new OA\Parameter(
                     name: "include",
                     in: "query",
                     description: "The comma-separated list of included entities",
+                    schema: new OA\Schema(type: "string"),
                     example: "highlights,statistics"
                 )
             ],

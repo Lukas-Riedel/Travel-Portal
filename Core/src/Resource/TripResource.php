@@ -78,7 +78,8 @@
                     name: "year",
                     in: "query",
                     description: "The year of the trips",
-                    example: "2025"
+                    schema: new OA\Schema(type: "integer"),
+                    example: 2025
                 ),
                 new OA\Parameter(
                     name: "type",
@@ -90,6 +91,7 @@
                     name: "include",
                     in: "query",
                     description: "The comma-separated list of included entities",
+                    schema: new OA\Schema(type: "string"),
                     example: "highlights,statistics"
                 ),
                 new OA\Parameter(

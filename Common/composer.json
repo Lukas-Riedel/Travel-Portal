@@ -8,12 +8,12 @@
         }
     },
     "require": {
-        "slim/slim": "4.14.0",
-        "slim/psr7": "^1.7",
-        "zircote/swagger-php": "^5.1",
-        "firebase/php-jwt": "^6.0 || ^7.0",
-        "monolog/monolog": "^3.9",
-        "ramsey/uuid": "^4.9",
-        "predis/predis": "^3.3"
+        "slim/slim": "^4.16",
+        "slim/psr7": "^1.9",
+        "zircote/swagger-php": "^7.15",
+        "firebase/php-jwt": "^7.3",
+        "monolog/monolog": "^3.14",
+        "ramsey/uuid": "^4.10",
+        "predis/predis": "^3.8"
     }
 }

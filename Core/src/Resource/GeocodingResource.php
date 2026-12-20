@@ -43,6 +43,7 @@
                     in: "query",
                     required: true,
                     description: "The address to retrieve coordinates for",
+                    schema: new OA\Schema(type: "string"),
                     example: "Vodičkova 25, 110 00 Prague 1, Czech Republic",
                 )
             ],
@@ -130,14 +131,16 @@
                     in: "query",
                     required: true,
                     description: "The latitude to retrieve address for",
-                    example: "45.767019213737065"
+                    schema: new OA\Schema(type: "number", format: "float"),
+                    example: 45.767019213737065
                 ),
                 new OA\Parameter(
                     name: "longitude",
                     in: "query",
                     required: true,
                     description: "The longitude to retrieve address for",
-                    example: "4.844979856479775"
+                    schema: new OA\Schema(type: "number", format: "float"),
+                    example: 4.844979856479775
                 )
             ],
             responses: [

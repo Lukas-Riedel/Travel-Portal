@@ -71,19 +71,22 @@
                     in: "query",
                     required: true,
                     description: "The search query",
+                    schema: new OA\Schema(type: "string"),
                     example: "Prague"
                 ),            
                 new OA\Parameter(
                     name: "include",
                     in: "query",
                     description: "The comma-separated list of included entities",
+                    schema: new OA\Schema(type: "string"),
                     example: "place,category"
                 ),
                 new OA\Parameter(
                     name: "limit",
                     in: "query",
                     description: "The count of search results",
-                    example: "10"                
+                    schema: new OA\Schema(type: "integer"),
+                    example: 10
                 ),
             ],
             responses: [

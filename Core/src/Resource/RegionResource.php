@@ -216,6 +216,7 @@
                     name: "name",
                     in: "query",
                     description: "The name of the region",
+                    schema: new OA\Schema(type: "string"),
                     example: "Czechia"
                 )
             ],

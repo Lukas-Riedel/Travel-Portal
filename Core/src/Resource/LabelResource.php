@@ -52,6 +52,7 @@
                     name: "include",
                     in: "query",
                     description: "The comma-separated list of included entities",
+                    schema: new OA\Schema(type: "string"),
                     example: "highlights"
                 )
             ],

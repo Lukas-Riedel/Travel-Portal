@@ -141,12 +141,14 @@
                     name: "from",
                     in: "query",
                     description: "The minimum timestamp of the lifestyle events in epoch seconds",
+                    schema: new OA\Schema(type: "integer", format: "int64"),
                     example: 1689786000
                 ),
                 new OA\Parameter(
                     name: "to",
                     in: "query",
                     description: "The maximum timestamp of the lifestyle events in epoch seconds",
+                    schema: new OA\Schema(type: "integer", format: "int64"),
                     example: 1689786000
                 ),
                 new OA\Parameter(
