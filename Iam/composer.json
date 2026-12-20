@@ -8,19 +8,24 @@
         }
     },
     "repositories": [
-      {
-        "type": "path",
-        "url": "../Common",
-        "options": {
-          "symlink": false
+        {
+            "type": "path",
+            "url": "../Common",
+            "options": {
+                "symlink": false
+            }
         }
-      }
     ],
     "require": {
         "lriedel/common": "*@dev",
         "google/auth": "^1.47",
-        "ramsey/uuid": "^4.9",
-        "predis/predis": "^3.3",
-        "monolog/monolog": "^3.10"
+        "ramsey/uuid": "^4.10",
+        "predis/predis": "^3.8",
+        "monolog/monolog": "^3.14"
+    },
+    "config": {
+        "platform": {
+            "php": "8.4.29"
+        }
     }
 }
