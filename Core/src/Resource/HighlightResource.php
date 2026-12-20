@@ -7,12 +7,12 @@
     use Core\Service\Highlight\HighlightService;
     use Core\Service\Highlight\HighlightTier;
     use Monolog\Logger;
-    use OpenApi\Attributes as OA;
+    use OpenApi\Spec as OAS;
     use Slim\App;
     use Slim\Psr7\Request;
     use Slim\Psr7\Response;
 
-    #[OA\Tag(name: "Highlights")]
+    #[OAS\Tag(name: "Highlights")]
     class HighlightResource extends AbstractResource {
 
         private readonly HighlightService $highlightService;
@@ -32,74 +32,74 @@
             });
         }
 
-        #[OA\Get(
+        #[OAS\Operation\Get(
             path: "/highlights/{highlightId}",
             summary: "Retrieve a highlight with the specified identifier",
             operationId: "getHighlight",
             tags: ["Highlights"],
-            security: [ ["bearerAuth" => []] ],
+            security: [ new OAS\Security\Requirement(scheme: "bearerAuth") ],
             parameters: [
-                new OA\Parameter(
+                new OAS\Parameter(
                     name: "highlightId",
                     in: "path",
                     required: true,
                     description: "The identifier of the highlight",
-                    schema: new OA\Schema(type: "string"),
+                    schema: new OAS\Schema(type: "string"),
                     example: "80e193aa-8d74-4ff6-af1a-91cc2d6cef8a",
                 )
             ],
             responses: [
-                new OA\Response(
+                new OAS\Response(
                     response: 200,
                     description: "Success. Retrieved a highlight with the specified identifier.",
-                    content: new OA\JsonContent(ref: "#/components/schemas/Highlight")
+                    content: new OAS\MediaType\Json(ref: "#/components/schemas/Highlight")
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 400,
                     description: "Bad Request. The request had invalid syntax or could not be fulfilled.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Bad Request",
                                 ref: "#/components/examples/BadRequest"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 401,
                     description: "Unauthorized. The request required user authentication.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Unauthorized",
                                 ref: "#/components/examples/Unauthorized"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 403,
                     description: "Forbidden. The user did not have access to the requested resource.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Forbidden",
                                 ref: "#/components/examples/Forbidden"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 404,
                     description: "Not Found. The requested resource did not exist.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Not Found",
                                 ref: "#/components/examples/NotFound"
                             )
@@ -121,87 +121,86 @@
             return $highlight;
         }
 
-        #[OA\Patch(
+        #[OAS\Operation\Patch(
             path: "/highlights/{highlightId}",
             summary: "Update a highlight with the specified identifier",
             operationId: "updateHighlight",
             tags: ["Highlights"],
-            security: [ ["bearerAuth" => []] ],
-            requestBody: new OA\RequestBody(
+            security: [ new OAS\Security\Requirement(scheme: "bearerAuth") ],
+            requestBody: new OAS\RequestBody(
                 required: true,
-                content: new OA\JsonContent(
+                content: new OAS\MediaType\Json(
                     type: "object",
                     properties: [
-                        new OA\Property(
+                        new OAS\Property(
                             property: "tier",
-                            description: "The highlight quality tier",
-                            ref: "#/components/schemas/HighlightTier"
+                            schema: new OAS\Schema(description: "The highlight quality tier", ref: "#/components/schemas/HighlightTier")
                         )
                     ]
                 )
             ),
             parameters: [
-                new OA\Parameter(
+                new OAS\Parameter(
                     name: "highlightId",
                     in: "path",
                     required: true,
                     description: "The identifier of the highlight",
-                    schema: new OA\Schema(type: "string"),
+                    schema: new OAS\Schema(type: "string"),
                     example: "80e193aa-8d74-4ff6-af1a-91cc2d6cef8a",
                 )
             ],
             responses: [
-                new OA\Response(
+                new OAS\Response(
                     response: 200,
                     description: "Success. Updated a highlight with the specified identifier.",
-                    content: new OA\JsonContent(ref: "#/components/schemas/Highlight")
+                    content: new OAS\MediaType\Json(ref: "#/components/schemas/Highlight")
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 400,
                     description: "Bad Request. The request had invalid syntax or could not be fulfilled.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Bad Request",
                                 ref: "#/components/examples/BadRequest"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 401,
                     description: "Unauthorized. The request required user authentication.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Unauthorized",
                                 ref: "#/components/examples/Unauthorized"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 403,
                     description: "Forbidden. The user did not have access to the requested resource.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Forbidden",
                                 ref: "#/components/examples/Forbidden"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 404,
                     description: "Not Found. The requested resource did not exist.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Not Found",
                                 ref: "#/components/examples/NotFound"
                             )

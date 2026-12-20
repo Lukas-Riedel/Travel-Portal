@@ -1,31 +1,25 @@
 <?php
     namespace Core\Client\Calendar;
 
-    use OpenApi\Attributes as OA;
+    use OpenApi\Spec as OAS;
 
-    #[OA\Schema(
+    #[OAS\Schema(
         schema: "PublicHoliday",
         type: "object",
         description: "A class representing a public holiday",
         required: ["name", "category", "date"],
         properties: [
-            new OA\Property(
+            new OAS\Property(
                 property: "name",
-                description: "The name of the public holiday",
-                type: "string",
-                example: "Independence Day"
+                schema: new OAS\Schema(description: "The name of the public holiday", type: "string", example: "Independence Day")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "category",
-                description: "The category of the public holiday",
-                type: "string",
-                example: "United States"
+                schema: new OAS\Schema(description: "The category of the public holiday", type: "string", example: "United States")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "date",
-                description: "The date of the public holiday",
-                type: "string",
-                example: "4.7.2025"
+                schema: new OAS\Schema(description: "The date of the public holiday", type: "string", example: "4.7.2025")
             )
         ]
     )]

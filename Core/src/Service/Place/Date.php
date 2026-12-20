@@ -3,49 +3,37 @@
 
     use Core\Service\Photo\Album;
     use Core\Service\Trip\TripIdentifier;    
-    use OpenApi\Attributes as OA;
+    use OpenApi\Spec as OAS;
 
-    #[OA\Schema(
+    #[OAS\Schema(
         schema: "Date",
         type: "object",
         description: "A class representing a date",
         required: ["start", "end", "layover"],
         properties: [
-            new OA\Property(
+            new OAS\Property(
                 property: "start",
-                description: "The start time of the date in epoch seconds",
-                type: "integer",
-                format: "int64",
-                example: 1688563200
+                schema: new OAS\Schema(description: "The start time of the date in epoch seconds", type: "integer", format: "int64", example: 1688563200)
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "end",
-                description: "The end time of the date in epoch seconds",
-                type: "integer",
-                format: "int64",
-                example: 1689786000
+                schema: new OAS\Schema(description: "The end time of the date in epoch seconds", type: "integer", format: "int64", example: 1689786000)
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "layover",
-                description: "Whether the date is a layover",
-                type: "boolean",
-                example: true
+                schema: new OAS\Schema(description: "Whether the date is a layover", type: "boolean", example: true)
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "weather",
-                description: "The weather forecast for the date",
-                type: "array",
-                items: new OA\Items(ref: "#/components/schemas/Weather")
+                schema: new OAS\Schema(description: "The weather forecast for the date", type: "array", items: new OAS\Schema\Items(ref: "#/components/schemas/Weather"))
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "album",
-                description: "The album for the date",
-                ref: "#/components/schemas/Album"
+                schema: new OAS\Schema(description: "The album for the date", ref: "#/components/schemas/Album")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "trip",
-                description: "The trip of the date",
-                ref: "#/components/schemas/TripIdentifier"
+                schema: new OAS\Schema(description: "The trip of the date", ref: "#/components/schemas/TripIdentifier")
             )
         ]
     )]

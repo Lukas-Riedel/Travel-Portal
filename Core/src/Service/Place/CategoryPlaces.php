@@ -2,24 +2,21 @@
     namespace Core\Service\Place;
 
     use Core\Service\Category\CategoryIdentifier;    
-    use OpenApi\Attributes as OA;
+    use OpenApi\Spec as OAS;
 
-    #[OA\Schema(
+    #[OAS\Schema(
         schema: "CategoryPlaces",
         type: "object",
         description: "A class representing a places for the category",
         required: ["category", "places"],
         properties: [
-            new OA\Property(
+            new OAS\Property(
                 property: "category",
-                description: "The category for the places",
-                ref: "#/components/schemas/CategoryIdentifier"
+                schema: new OAS\Schema(description: "The category for the places", ref: "#/components/schemas/CategoryIdentifier")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "places",
-                description: "The places in the category",
-                type: "array",
-                items: new OA\Items(ref: "#/components/schemas/Place")
+                schema: new OAS\Schema(description: "The places in the category", type: "array", items: new OAS\Schema\Items(ref: "#/components/schemas/Place"))
             )
         ]
     )]

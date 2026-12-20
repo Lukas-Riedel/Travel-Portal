@@ -1,25 +1,21 @@
 <?php
     namespace Core\Service\Geocoding;
     
-    use OpenApi\Attributes as OA;
+    use OpenApi\Spec as OAS;
 
-    #[OA\Schema(
+    #[OAS\Schema(
         schema: "Address",
         type: "object",
         description: "A class representing an address",
         required: ["name", "address"],
         properties: [
-            new OA\Property(
+            new OAS\Property(
                 property: "name",
-                type: "string",
-                description: "The human-readable name of the location (e.g., hotel or airport)",
-                example: "Hotel Taggat"
+                schema: new OAS\Schema(type: "string", description: "The human-readable name of the location (e.g., hotel or airport)", example: "Hotel Taggat")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "address",
-                type: "string",
-                description: "The string representation of the address",
-                example: "108 Rue Vendôme, 69006 Lyon, France"
+                schema: new OAS\Schema(type: "string", description: "The string representation of the address", example: "108 Rue Vendôme, 69006 Lyon, France")
             )
         ]
     )]

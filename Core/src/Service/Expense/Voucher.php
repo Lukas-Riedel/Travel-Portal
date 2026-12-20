@@ -1,49 +1,37 @@
 <?php
     namespace Core\Service\Expense;
 
-    use OpenApi\Attributes as OA;
+    use OpenApi\Spec as OAS;
     
-    #[OA\Schema(
+    #[OAS\Schema(
         schema: "Voucher",
         type: "object",
         description: "A class representing a voucher",
         required: ["id", "code", "issuer", "value", "currency"],
         properties: [
-            new OA\Property(
+            new OAS\Property(
                 property: "id",
-                type: "string",
-                description: "The unique identifier of the voucher",
-                example: "c799fd70-cbc1-4624-992f-a3c740706f8a"
+                schema: new OAS\Schema(type: "string", description: "The unique identifier of the voucher", example: "c799fd70-cbc1-4624-992f-a3c740706f8a")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "code",
-                type: "string",
-                description: "The code of the voucher",
-                example: "REB39M43HAMA"
+                schema: new OAS\Schema(type: "string", description: "The code of the voucher", example: "REB39M43HAMA")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "issuer",
-                type: "string",
-                description: "The issuer of the voucher",
-                example: "FLIXBUS"
+                schema: new OAS\Schema(type: "string", description: "The issuer of the voucher", example: "FLIXBUS")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "value",
-                description: "The value of the voucher in the specified currency",
-                type: "number",
-                format: "float",
-                example: 58
+                schema: new OAS\Schema(description: "The value of the voucher in the specified currency", type: "number", format: "float", example: 58)
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "currency",
-                description: "The currency of the voucher",
-                ref: "#/components/schemas/ExpenseCurrency"
+                schema: new OAS\Schema(description: "The currency of the voucher", ref: "#/components/schemas/ExpenseCurrency")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "expiration",
-                type: "integer",
-                description: "The expiration of the voucher in epoch seconds",
-                example: 1753912800
+                schema: new OAS\Schema(type: "integer", description: "The expiration of the voucher in epoch seconds", example: 1753912800)
             )
         ]
     )]

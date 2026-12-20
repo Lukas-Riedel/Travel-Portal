@@ -1,9 +1,9 @@
 <?php
     namespace Core\Service\Note;
     
-    use OpenApi\Attributes as OA;
+    use OpenApi\Spec as OAS;
     
-    #[OA\Schema(
+    #[OAS\Schema(
         schema: "NoteType",
         type: "string",
         description: "An enum representing a note type"

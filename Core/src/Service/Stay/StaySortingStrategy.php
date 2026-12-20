@@ -1,9 +1,9 @@
 <?php
     namespace Core\Service\Stay;
 
-    use OpenApi\Attributes as OA;
+    use OpenApi\Spec as OAS;
     
-    #[OA\Schema(
+    #[OAS\Schema(
         schema: "StaySortingStrategy",
         type: "string",
         description: "The sorting strategy of the stays"

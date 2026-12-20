@@ -2,23 +2,21 @@
     namespace Core\Service\Fitness;
 
     use Core\Service\Trip\Trip;
-    use OpenApi\Attributes as OA;
+    use OpenApi\Spec as OAS;
 
-    #[OA\Schema(
+    #[OAS\Schema(
         schema: "TripFitness",
         type: "object",
         description: "A class representing fitness data associated with a trip",
         required: ["trip", "fitness"],
         properties: [
-            new OA\Property(
+            new OAS\Property(
                 property: "trip",
-                ref: "#/components/schemas/Trip",
-                description: "The trip associated with the fitness data"
+                schema: new OAS\Schema(ref: "#/components/schemas/Trip", description: "The trip associated with the fitness data")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "fitness",
-                ref: "#/components/schemas/Fitness",
-                description: "The fitness record associated with the trip"
+                schema: new OAS\Schema(ref: "#/components/schemas/Fitness", description: "The fitness record associated with the trip")
             )
         ]
     )]

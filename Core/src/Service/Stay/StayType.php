@@ -2,9 +2,9 @@
     namespace Core\Service\Stay;
 
     use Core\Client\Calendar\Calendar;
-    use OpenApi\Attributes as OA;
+    use OpenApi\Spec as OAS;
     
-    #[OA\Schema(
+    #[OAS\Schema(
         schema: "StayType",
         type: "string",
         description: "An enum representing a stay type"

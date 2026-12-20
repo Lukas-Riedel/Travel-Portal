@@ -1,9 +1,9 @@
 <?php
     namespace Core\Service\Flight;
 
-    use OpenApi\Attributes as OA;
+    use OpenApi\Spec as OAS;
     
-    #[OA\Schema(
+    #[OAS\Schema(
         schema: "FlightSortingStrategy",
         type: "string",
         description: "The sorting strategy of the flights"

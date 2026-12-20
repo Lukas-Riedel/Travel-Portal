@@ -1,52 +1,39 @@
 <?php
     namespace Core\Service\Device;
     
-    use OpenApi\Attributes as OA;
+    use OpenApi\Spec as OAS;
 
-    #[OA\Schema(
+    #[OAS\Schema(
         schema: "Device",
         type: "object",
         description: "A class representing a device",
         required: ["id", "type", "name", "language", "lastSeen"],
         properties: [
-            new OA\Property(
+            new OAS\Property(
                 property: "id",
-                description: "The device-generated identifier of the device",
-                type: "string",
-                example: "8f3b0c9a-5cfa-4d47-bf5e-8e8f9f3a1a2b"
+                schema: new OAS\Schema(description: "The device-generated identifier of the device", type: "string", example: "8f3b0c9a-5cfa-4d47-bf5e-8e8f9f3a1a2b")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "type",
-                description: "The type of the device",
-                ref: "#/components/schemas/DeviceType"
+                schema: new OAS\Schema(description: "The type of the device", ref: "#/components/schemas/DeviceType")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "name",
-                description: "The name of the device",
-                type: "string",
-                example: "DESKTOP-PC"
+                schema: new OAS\Schema(description: "The name of the device", type: "string", example: "DESKTOP-PC")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "data",
-                description: "The data of the device",
-                type: "object",
-                additionalProperties: true,
-                example: [
+                schema: new OAS\Schema(description: "The data of the device", type: "object", additionalProperties: true, example: [
                     "fcmToken" => "fcm-1234567890"
-                ]
+                ])
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "language",
-                description: "The language of the device",
-                type: "string",
-                example: "cs"
+                schema: new OAS\Schema(description: "The language of the device", type: "string", example: "cs")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "lastSeen",
-                description: "The last seen time of the device in epoch seconds",
-                type: "integer",
-                format: "int64",
-                example: 1688563200
+                schema: new OAS\Schema(description: "The last seen time of the device in epoch seconds", type: "integer", format: "int64", example: 1688563200)
             )
         ]
     )]

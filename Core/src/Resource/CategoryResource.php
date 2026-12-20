@@ -10,12 +10,12 @@
     use Core\Service\Category\CategoryService;
     use Core\Service\Highlight\HighlightService;
     use Monolog\Logger;
-    use OpenApi\Attributes as OA;
+    use OpenApi\Spec as OAS;
     use Slim\App;
     use Slim\Psr7\Request;
     use Slim\Psr7\Response;
 
-    #[OA\Tag(name: "Categories")]
+    #[OAS\Tag(name: "Categories")]
     class CategoryResource extends AbstractResource {
 
         private readonly CategoryService $categoryService;
@@ -42,77 +42,77 @@
             });
         }
 
-        #[OA\Get(
+        #[OAS\Operation\Get(
             path: "/categories",
             summary: "Retrieve a collection of categories",
             operationId: "listCategories",
             tags: ["Categories"],
-            security: [ ["bearerAuth" => []] ],
+            security: [ new OAS\Security\Requirement(scheme: "bearerAuth") ],
             parameters: [
-                new OA\Parameter(
+                new OAS\Parameter(
                     name: "country",
                     in: "query",
                     description: "The country of the categories",
-                    schema: new OA\Schema(type: "string"),
+                    schema: new OAS\Schema(type: "string"),
                     example: "Czechia"
                 ),
-                new OA\Parameter(
+                new OAS\Parameter(
                     name: "categories",
                     in: "query",
                     description: "The comma-separated list of category categories",
-                    schema: new OA\Schema(type: "string"),
+                    schema: new OAS\Schema(type: "string"),
                     example: "country,administrative"
                 ),
-                new OA\Parameter(
+                new OAS\Parameter(
                     name: "include",
                     in: "query",
                     description: "The comma-separated list of included entities",
-                    schema: new OA\Schema(type: "string"),
+                    schema: new OAS\Schema(type: "string"),
                     example: "highlights,statistics"
                 )
             ],
             responses: [
-                new OA\Response(
+                new OAS\Response(
                     response: 200,
                     description: "Success. Retrieved a collection of categories.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         type: "array",
-                        items: new OA\Items(ref: "#/components/schemas/Category")
+                        items: new OAS\Schema\Items(ref: "#/components/schemas/Category")
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 400,
                     description: "Bad Request. The request had invalid syntax or could not be fulfilled.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Bad Request",
                                 ref: "#/components/examples/BadRequest"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 401,
                     description: "Unauthorized. The request required user authentication.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Unauthorized",
                                 ref: "#/components/examples/Unauthorized"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 403,
                     description: "Forbidden. The user did not have access to the requested resource.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Forbidden",
                                 ref: "#/components/examples/Forbidden"
                             )
@@ -148,74 +148,74 @@
             return array_map(fn($category) => $this->filterCategoryPermissions($category, $request), $this->categoryService->getCategories($country, $mappedCategories, $mappedInclude));
         }
 
-        #[OA\Get(
+        #[OAS\Operation\Get(
             path: "/categories/{categoryId}",
             summary: "Retrieve a category with the specified identifier",
             operationId: "getCategory",
             tags: ["Categories"],
-            security: [ ["bearerAuth" => []] ],
+            security: [ new OAS\Security\Requirement(scheme: "bearerAuth") ],
             parameters: [
-                new OA\Parameter(
+                new OAS\Parameter(
                     name: "categoryId",
                     in: "path",
                     required: true,
                     description: "The identifier of the category",
-                    schema: new OA\Schema(type: "string"),
+                    schema: new OAS\Schema(type: "string"),
                     example: "80e193aa-8d74-4ff6-af1a-91cc2d6cef8a",
                 )
             ],
             responses: [
-                new OA\Response(
+                new OAS\Response(
                     response: 200,
                     description: "Success. Retrieved a category with the specified identifier.",
-                    content: new OA\JsonContent(ref: "#/components/schemas/Category")
+                    content: new OAS\MediaType\Json(ref: "#/components/schemas/Category")
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 400,
                     description: "Bad Request. The request had invalid syntax or could not be fulfilled.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Bad Request",
                                 ref: "#/components/examples/BadRequest"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 401,
                     description: "Unauthorized. The request required user authentication.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Unauthorized",
                                 ref: "#/components/examples/Unauthorized"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 403,
                     description: "Forbidden. The user did not have access to the requested resource.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Forbidden",
                                 ref: "#/components/examples/Forbidden"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 404,
                     description: "Not Found. The requested resource did not exist.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Not Found",
                                 ref: "#/components/examples/NotFound"
                             )
@@ -237,131 +237,116 @@
             return $this->filterCategoryPermissions($category, $request);
         }
 
-        #[OA\Patch(
+        #[OAS\Operation\Patch(
             path: "/categories/{categoryId}",
             summary: "Update a category with the specified identifier",
             operationId: "updateCategory",
             tags: ["Categories"],
-            security: [ ["bearerAuth" => []] ],
-            requestBody: new OA\RequestBody(
+            security: [ new OAS\Security\Requirement(scheme: "bearerAuth") ],
+            requestBody: new OAS\RequestBody(
                 required: true,
-                content: new OA\JsonContent(
+                content: new OAS\MediaType\Json(
                     type: "object",
                     properties: [
-                        new OA\Property(
+                        new OAS\Property(
                             property: "name",
-                            description: "The name of the category",
-                            type: "string",
-                            example: "Czech Republic"
+                            schema: new OAS\Schema(description: "The name of the category", type: "string", example: "Czech Republic")
                         ),
-                        new OA\Property(
+                        new OAS\Property(
                             property: "category",
-                            ref: "#/components/schemas/CategoryCategory"
+                            schema: new OAS\Schema(ref: "#/components/schemas/CategoryCategory")
                         ),
-                        new OA\Property(
+                        new OAS\Property(
                             property: "mainHighlight",
-                            description: "The main highlight of the category",
-                            type: "object",
-                            required: ["id"],
-                            properties: [
-                                new OA\Property(
+                            schema: new OAS\Schema(description: "The main highlight of the category", type: "object", required: ["id"], properties: [
+                                new OAS\Property(
                                     property: "id",
-                                    description: "The identifier of the main highlight of the category",
-                                    type: "string",
-                                    example: "f93c6a37-9151-4747-af7f-30eac920216e"
+                                    schema: new OAS\Schema(description: "The identifier of the main highlight of the category", type: "string", example: "f93c6a37-9151-4747-af7f-30eac920216e")
                                 )
-                            ]
+                            ])
                         ),
-                        new OA\Property(
+                        new OAS\Property(
                             property: "metadata",
-                            description: "The metadata of the category",
-                            type: "object",
-                            properties: [
-                                new OA\Property(
+                            schema: new OAS\Schema(description: "The metadata of the category", type: "object", properties: [
+                                new OAS\Property(
                                     property: "color",
-                                    description: "The color of the metadata of the category",
-                                    type: "string",
-                                    example: "#012169"
+                                    schema: new OAS\Schema(description: "The color of the metadata of the category", type: "string", example: "#012169")
                                 ),
-                                new OA\Property(
+                                new OAS\Property(
                                     property: "unicode",
-                                    description: "The unicode of the metadata of the category",
-                                    type: "string",
-                                    example: "1f1ec-1f1e7"
+                                    schema: new OAS\Schema(description: "The unicode of the metadata of the category", type: "string", example: "1f1ec-1f1e7")
                                 ),
-                                new OA\Property(
+                                new OAS\Property(
                                     property: "publicHolidaysCalendar",
-                                    description: "The public holidays calendar of the metadata of the category",
-                                    type: "string",
-                                    example: "https://calendar.google.com/calendar/ical/en.uk%23holiday%40group.v.calendar.google.com/public/basic.ics"
+                                    schema: new OAS\Schema(description: "The public holidays calendar of the metadata of the category", type: "string", example: "https://calendar.google.com/calendar/ical/en.uk%23holiday%40group.v.calendar.google.com/public/basic.ics")
                                 )
-                            ]
+                            ])
                         )
                     ]
                 )
             ),
             parameters: [
-                new OA\Parameter(
+                new OAS\Parameter(
                     name: "categoryId",
                     in: "path",
                     required: true,
                     description: "The identifier of the category",
-                    schema: new OA\Schema(type: "string"),
+                    schema: new OAS\Schema(type: "string"),
                     example: "80e193aa-8d74-4ff6-af1a-91cc2d6cef8a",
                 )
             ],
             responses: [
-                new OA\Response(
+                new OAS\Response(
                     response: 200,
                     description: "Success. Updated a category with the specified identifier.",
-                    content: new OA\JsonContent(ref: "#/components/schemas/Category")
+                    content: new OAS\MediaType\Json(ref: "#/components/schemas/Category")
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 400,
                     description: "Bad Request. The request had invalid syntax or could not be fulfilled.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Bad Request",
                                 ref: "#/components/examples/BadRequest"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 401,
                     description: "Unauthorized. The request required user authentication.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Unauthorized",
                                 ref: "#/components/examples/Unauthorized"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 403,
                     description: "Forbidden. The user did not have access to the requested resource.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Forbidden",
                                 ref: "#/components/examples/Forbidden"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 404,
                     description: "Not Found. The requested resource did not exist.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Not Found",
                                 ref: "#/components/examples/NotFound"
                             )
@@ -419,73 +404,73 @@
             return $this->filterCategoryPermissions($category, $request);
         }
 
-        #[OA\Delete(
+        #[OAS\Operation\Delete(
             path: "/categories/{categoryId}",
             summary: "Remove a category with the specified identifier",
             operationId: "removeCategory",
             tags: ["Categories"],
-            security: [ ["bearerAuth" => []] ],
+            security: [ new OAS\Security\Requirement(scheme: "bearerAuth") ],
             parameters: [
-                new OA\Parameter(
+                new OAS\Parameter(
                     name: "categoryId",
                     in: "path",
                     required: true,
                     description: "The identifier of the category",
-                    schema: new OA\Schema(type: "string"),
+                    schema: new OAS\Schema(type: "string"),
                     example: "80e193aa-8d74-4ff6-af1a-91cc2d6cef8a",
                 )
             ],
             responses: [
-                new OA\Response(
+                new OAS\Response(
                     response: 204,
                     description: "Success. Removed a category with the specified identifier."
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 400,
                     description: "Bad Request. The request had invalid syntax or could not be fulfilled.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Bad Request",
                                 ref: "#/components/examples/BadRequest"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 401,
                     description: "Unauthorized. The request required user authentication.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Unauthorized",
                                 ref: "#/components/examples/Unauthorized"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 403,
                     description: "Forbidden. The user did not have access to the requested resource.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Forbidden",
                                 ref: "#/components/examples/Forbidden"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 404,
                     description: "Not Found. The requested resource did not exist.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Not Found",
                                 ref: "#/components/examples/NotFound"
                             )
@@ -507,97 +492,92 @@
             return null;
         }
 
-        #[OA\Post(
+        #[OAS\Operation\Post(
             path: "/categories/{categoryId}/highlights",
             summary: "Create a highlight for a category with the specified identifier",
             operationId: "createCategoryHighlight",
             tags: ["Categories"],
-            security: [ ["bearerAuth" => []] ],
-            requestBody: new OA\RequestBody(
+            security: [ new OAS\Security\Requirement(scheme: "bearerAuth") ],
+            requestBody: new OAS\RequestBody(
                 required: true,
-                content: new OA\JsonContent(
+                content: new OAS\MediaType\Json(
                     type: "object",
                     required: ["photo"],
                     properties: [
-                        new OA\Property(
+                        new OAS\Property(
                             property: "photo",
-                            description: "The photo representing the highlight",
-                            type: "object",
-                            required: ["id"],
-                            properties: [
-                                new OA\Property(
+                            schema: new OAS\Schema(description: "The photo representing the highlight", type: "object", required: ["id"], properties: [
+                                new OAS\Property(
                                     property: "id",
-                                    description: "The identifier of the photo representing the highlight",
-                                    type: "string",
-                                    example: "f93c6a37-9151-4747-af7f-30eac920216e"
+                                    schema: new OAS\Schema(description: "The identifier of the photo representing the highlight", type: "string", example: "f93c6a37-9151-4747-af7f-30eac920216e")
                                 )
-                            ]
+                            ])
                         )
                     ]
                 )
             ),
             parameters: [
-                new OA\Parameter(
+                new OAS\Parameter(
                     name: "categoryId",
                     in: "path",
                     required: true,
                     description: "The identifier of the category",
-                    schema: new OA\Schema(type: "string"),
+                    schema: new OAS\Schema(type: "string"),
                     example: "80e193aa-8d74-4ff6-af1a-91cc2d6cef8a",
                 )
             ],
             responses: [
-                new OA\Response(
+                new OAS\Response(
                     response: 201,
                     description: "Success. Created a highlight for a category with the specified identifier.",
-                    content: new OA\JsonContent(ref: "#/components/schemas/Highlight")
+                    content: new OAS\MediaType\Json(ref: "#/components/schemas/Highlight")
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 400,
                     description: "Bad Request. The request had invalid syntax or could not be fulfilled.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Bad Request",
                                 ref: "#/components/examples/BadRequest"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 401,
                     description: "Unauthorized. The request required user authentication.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Unauthorized",
                                 ref: "#/components/examples/Unauthorized"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 403,
                     description: "Forbidden. The user did not have access to the requested resource.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Forbidden",
                                 ref: "#/components/examples/Forbidden"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 404,
                     description: "Not Found. The requested resource did not exist.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Not Found",
                                 ref: "#/components/examples/NotFound"
                             )
@@ -618,85 +598,85 @@
             return $this->highlightService->createCategoryHighlight($categoryId, $photo["id"]);
         }
 
-        #[OA\Post(
+        #[OAS\Operation\Post(
             path: "/categories/{categoryId}/highlights/refresh",
             summary: "Refresh highlights for a category with the specified identifier",
             operationId: "refreshCategoryHighlights",
             tags: ["Categories"],
-            security: [ ["bearerAuth" => []] ],
+            security: [ new OAS\Security\Requirement(scheme: "bearerAuth") ],
             parameters: [
-                new OA\Parameter(
+                new OAS\Parameter(
                     name: "categoryId",
                     in: "path",
                     required: true,
                     description: "The identifier of the category",
-                    schema: new OA\Schema(type: "string"),
+                    schema: new OAS\Schema(type: "string"),
                     example: "80e193aa-8d74-4ff6-af1a-91cc2d6cef8a",
                 ),
-                new OA\Parameter(
+                new OAS\Parameter(
                     name: "count",
                     in: "query",
                     required: true,
                     description: "The count of highlights to select",
-                    schema: new OA\Schema(type: "integer"),
+                    schema: new OAS\Schema(type: "integer"),
                     example: 15,
                 )
             ],
             responses: [
-                new OA\Response(
+                new OAS\Response(
                     response: 200,
                     description: "Success. Refreshed highlights for a category with the specified identifier.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         type: "array",
-                        items: new OA\Items(ref: "#/components/schemas/Highlight")
+                        items: new OAS\Schema\Items(ref: "#/components/schemas/Highlight")
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 400,
                     description: "Bad Request. The request had invalid syntax or could not be fulfilled.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Bad Request",
                                 ref: "#/components/examples/BadRequest"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 401,
                     description: "Unauthorized. The request required user authentication.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Unauthorized",
                                 ref: "#/components/examples/Unauthorized"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 403,
                     description: "Forbidden. The user did not have access to the requested resource.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Forbidden",
                                 ref: "#/components/examples/Forbidden"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 404,
                     description: "Not Found. The requested resource did not exist.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Not Found",
                                 ref: "#/components/examples/NotFound"
                             )
@@ -716,81 +696,81 @@
             return $this->categoryService->getCategory($categoryId)?->getHighlights();
         }
 
-        #[OA\Delete(
+        #[OAS\Operation\Delete(
             path: "/categories/{categoryId}/highlights/{highlightId}",
             summary: "Remove a highlight for a category with the specified identifier",
             operationId: "removeCategoryHighlight",
             tags: ["Categories"],
-            security: [ ["bearerAuth" => []] ],
+            security: [ new OAS\Security\Requirement(scheme: "bearerAuth") ],
             parameters: [
-                new OA\Parameter(
+                new OAS\Parameter(
                     name: "categoryId",
                     in: "path",
                     required: true,
                     description: "The identifier of the category",
-                    schema: new OA\Schema(type: "string"),
+                    schema: new OAS\Schema(type: "string"),
                     example: "80e193aa-8d74-4ff6-af1a-91cc2d6cef8a",
                 ),
-                new OA\Parameter(
+                new OAS\Parameter(
                     name: "highlightId",
                     in: "path",
                     required: true,
                     description: "The identifier of the highlight",
-                    schema: new OA\Schema(type: "string"),
+                    schema: new OAS\Schema(type: "string"),
                     example: "6846808f-b8d8-409c-bc78-97878b3a4446",
                 )
             ],
             responses: [
-                new OA\Response(
+                new OAS\Response(
                     response: 204,
                     description: "Success. Removed a highlight for a category with the specified identifier."
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 400,
                     description: "Bad Request. The request had invalid syntax or could not be fulfilled.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Bad Request",
                                 ref: "#/components/examples/BadRequest"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 401,
                     description: "Unauthorized. The request required user authentication.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Unauthorized",
                                 ref: "#/components/examples/Unauthorized"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 403,
                     description: "Forbidden. The user did not have access to the requested resource.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Forbidden",
                                 ref: "#/components/examples/Forbidden"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 404,
                     description: "Not Found. The requested resource did not exist.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Not Found",
                                 ref: "#/components/examples/NotFound"
                             )

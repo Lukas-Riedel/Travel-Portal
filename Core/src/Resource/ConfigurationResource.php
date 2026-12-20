@@ -6,12 +6,12 @@
     use Common\Routing\NotUpdatedException;
     use Common\Service\Authentication\UserRole;
     use Core\Service\Configuration\ConfigurationService;
-    use OpenApi\Attributes as OA;
+    use OpenApi\Spec as OAS;
     use Slim\App;
     use Slim\Psr7\Request;
     use Slim\Psr7\Response;
 
-    #[OA\Tag(name: "Configuration")]
+    #[OAS\Tag(name: "Configuration")]
     class ConfigurationResource extends AbstractResource {
 
         private readonly ConfigurationService $configurationService;
@@ -29,38 +29,38 @@
             });
         }
 
-        #[OA\Get(
+        #[OAS\Operation\Get(
             path: "/configuration",
             summary: "Retrieve a collection of configuration entries",
             operationId: "listConfiguration",
             tags: ["Configuration"],
-            security: [ ["bearerAuth" => []] ],
+            security: [ new OAS\Security\Requirement(scheme: "bearerAuth") ],
             responses: [
-                new OA\Response(
+                new OAS\Response(
                     response: 200,
                     description: "Success. Retrieved a collection of configuration entries.",
-                    content: new OA\JsonContent(ref: "#/components/schemas/AppConfiguration")
+                    content: new OAS\MediaType\Json(ref: "#/components/schemas/AppConfiguration")
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 400,
                     description: "Bad Request. The request had invalid syntax or could not be fulfilled.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Bad Request",
                                 ref: "#/components/examples/BadRequest"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 401,
                     description: "Unauthorized. The request required user authentication.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Unauthorized",
                                 ref: "#/components/examples/Unauthorized"
                             )
@@ -78,106 +78,106 @@
             return $this->configurationService->getAllConfigurationEntries($this->hasRole($request, UserRole::ConfigurationEdit));
         }
 
-        #[OA\Put(
+        #[OAS\Operation\Put(
             path: "/configuration/{configurationKey}",
             summary: "Replace a configuration entry with the specified key",
             operationId: "replaceConfiguration",
             tags: ["Configuration"],
-            security: [ ["bearerAuth" => []] ],
+            security: [ new OAS\Security\Requirement(scheme: "bearerAuth") ],
             parameters: [
-                new OA\Parameter(
+                new OAS\Parameter(
                     name: "configurationKey",
                     in: "path",
                     required: true,
                     description: "The key of the configuration entry",
-                    schema: new OA\Schema(type: "string"),
+                    schema: new OAS\Schema(type: "string"),
                     example: "expensify",
                 )
             ],
-            requestBody: new OA\RequestBody(
+            requestBody: new OAS\RequestBody(
                 required: true,
-                content: new OA\JsonContent(
-                    oneOf: [
-                        new OA\Schema(ref: "#/components/schemas/ExpensifyConfiguration"),
-                        new OA\Schema(ref: "#/components/schemas/DynamicLabelsConfiguration"),
-                        new OA\Schema(ref: "#/components/schemas/HomeLocationConfiguration"),
-                        new OA\Schema(ref: "#/components/schemas/CalendarConfiguration"),
-                        new OA\Schema(ref: "#/components/schemas/TimeTrackingConfiguration"),
-                        new OA\Schema(ref: "#/components/schemas/GenerativeContentPromptConfiguration"),
-                        new OA\Schema(ref: "#/components/schemas/EphemeralTasksConfiguration"),
-                        new OA\Schema(ref: "#/components/schemas/AgentConfiguration"),
-                        new OA\Schema(ref: "#/components/schemas/AgenticAiConfiguration"),
-                        new OA\Schema(ref: "#/components/schemas/KnownAddressesConfiguration"),
-                        new OA\Schema(ref: "#/components/schemas/LifestyleConfiguration")
-                    ]
+                content: new OAS\MediaType\Json(
+                    schema: new OAS\Schema(oneOf: [
+                        new OAS\Schema(ref: "#/components/schemas/ExpensifyConfiguration"),
+                        new OAS\Schema(ref: "#/components/schemas/DynamicLabelsConfiguration"),
+                        new OAS\Schema(ref: "#/components/schemas/HomeLocationConfiguration"),
+                        new OAS\Schema(ref: "#/components/schemas/CalendarConfiguration"),
+                        new OAS\Schema(ref: "#/components/schemas/TimeTrackingConfiguration"),
+                        new OAS\Schema(ref: "#/components/schemas/GenerativeContentPromptConfiguration"),
+                        new OAS\Schema(ref: "#/components/schemas/EphemeralTasksConfiguration"),
+                        new OAS\Schema(ref: "#/components/schemas/AgentConfiguration"),
+                        new OAS\Schema(ref: "#/components/schemas/AgenticAiConfiguration"),
+                        new OAS\Schema(ref: "#/components/schemas/KnownAddressesConfiguration"),
+                        new OAS\Schema(ref: "#/components/schemas/LifestyleConfiguration")
+                    ])
                 )
             ),
             responses: [
-                new OA\Response(
+                new OAS\Response(
                     response: 200,
                     description: "Success. Returned a replaced configuration entry with the specified key.",
-                    content: new OA\JsonContent(
-                        oneOf: [
-                            new OA\Schema(ref: "#/components/schemas/ExpensifyConfiguration"),
-                            new OA\Schema(ref: "#/components/schemas/DynamicLabelsConfiguration"),
-                            new OA\Schema(ref: "#/components/schemas/HomeLocationConfiguration"),
-                            new OA\Schema(ref: "#/components/schemas/CalendarConfiguration"),
-                            new OA\Schema(ref: "#/components/schemas/TimeTrackingConfiguration"),
-                            new OA\Schema(ref: "#/components/schemas/GenerativeContentPromptConfiguration"),
-                            new OA\Schema(ref: "#/components/schemas/EphemeralTasksConfiguration"),
-                            new OA\Schema(ref: "#/components/schemas/AgentConfiguration"),
-                            new OA\Schema(ref: "#/components/schemas/AgenticAiConfiguration"),
-                            new OA\Schema(ref: "#/components/schemas/KnownAddressesConfiguration"),
-                            new OA\Schema(ref: "#/components/schemas/LifestyleConfiguration")
-                        ]
+                    content: new OAS\MediaType\Json(
+                        schema: new OAS\Schema(oneOf: [
+                            new OAS\Schema(ref: "#/components/schemas/ExpensifyConfiguration"),
+                            new OAS\Schema(ref: "#/components/schemas/DynamicLabelsConfiguration"),
+                            new OAS\Schema(ref: "#/components/schemas/HomeLocationConfiguration"),
+                            new OAS\Schema(ref: "#/components/schemas/CalendarConfiguration"),
+                            new OAS\Schema(ref: "#/components/schemas/TimeTrackingConfiguration"),
+                            new OAS\Schema(ref: "#/components/schemas/GenerativeContentPromptConfiguration"),
+                            new OAS\Schema(ref: "#/components/schemas/EphemeralTasksConfiguration"),
+                            new OAS\Schema(ref: "#/components/schemas/AgentConfiguration"),
+                            new OAS\Schema(ref: "#/components/schemas/AgenticAiConfiguration"),
+                            new OAS\Schema(ref: "#/components/schemas/KnownAddressesConfiguration"),
+                            new OAS\Schema(ref: "#/components/schemas/LifestyleConfiguration")
+                        ])
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 400,
                     description: "Bad Request. The request had invalid syntax or could not be fulfilled.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Bad Request",
                                 ref: "#/components/examples/BadRequest"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 401,
                     description: "Unauthorized. The request required user authentication.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Unauthorized",
                                 ref: "#/components/examples/Unauthorized"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 403,
                     description: "Forbidden. The user did not have access to the requested resource.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Forbidden",
                                 ref: "#/components/examples/Forbidden"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 404,
                     description: "Not Found. The requested resource did not exist.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Not Found",
                                 ref: "#/components/examples/NotFound"
                             )

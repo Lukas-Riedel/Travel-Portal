@@ -1,42 +1,32 @@
 <?php
     namespace Core\Service\Lifestyle;
 
-    use OpenApi\Attributes as OA;
+    use OpenApi\Spec as OAS;
 
-    #[OA\Schema(
+    #[OAS\Schema(
         schema: "LifestyleEvent",
         type: "object",
         required: ["id", "timestamp", "type"],
         properties: [
-            new OA\Property(
-                property: "id", 
-                type: "string",
-                description: "The unique identifier of the lifestyle event",
-                example: "c799fd70-cbc1-4624-992f-a3c740706f8a"
+            new OAS\Property(
+                property: "id",
+                schema: new OAS\Schema(type: "string", description: "The unique identifier of the lifestyle event", example: "c799fd70-cbc1-4624-992f-a3c740706f8a")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "type",
-                description: "The type of the lifestyle event",
-                ref: "#/components/schemas/LifestyleEventType"
+                schema: new OAS\Schema(description: "The type of the lifestyle event", ref: "#/components/schemas/LifestyleEventType")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "timestamp",
-                type: "integer",
-                description: "The time of the lifestyle event in epoch seconds",
-                example: 1753912800
+                schema: new OAS\Schema(type: "integer", description: "The time of the lifestyle event in epoch seconds", example: 1753912800)
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "content",
-                type: "string",
-                description: "The content of the lifestyle event",
-                example: "Big Mac Meal"
+                schema: new OAS\Schema(type: "string", description: "The content of the lifestyle event", example: "Big Mac Meal")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "calories",
-                type: "number",
-                format: "float",
-                description: "The calories of the lifestyle event",
-                example: 1250.8
+                schema: new OAS\Schema(type: "number", format: "float", description: "The calories of the lifestyle event", example: 1250.8)
             )
         ]
     )]

@@ -10,12 +10,12 @@
     use Core\Service\Year\YearIncludedEntity;
     use Core\Service\Year\YearService;
     use Monolog\Logger;
-    use OpenApi\Attributes as OA;
+    use OpenApi\Spec as OAS;
     use Slim\App;
     use Slim\Psr7\Request;
     use Slim\Psr7\Response;
 
-    #[OA\Tag(name: "Years")]
+    #[OAS\Tag(name: "Years")]
     class YearResource extends AbstractResource {
 
         private readonly YearService $yearService;
@@ -41,63 +41,63 @@
             });
         }
         
-        #[OA\Get(
+        #[OAS\Operation\Get(
             path: "/years",
             summary: "Retrieve a collection of years",
             operationId: "listYears",
             tags: ["Years"],
-            security: [ ["bearerAuth" => []] ],
+            security: [ new OAS\Security\Requirement(scheme: "bearerAuth") ],
             parameters: [
-                new OA\Parameter(
+                new OAS\Parameter(
                     name: "include",
                     in: "query",
                     description: "The comma-separated list of included entities",
-                    schema: new OA\Schema(type: "string"),
+                    schema: new OAS\Schema(type: "string"),
                     example: "highlights,statistics"
                 )
             ],
             responses: [
-                new OA\Response(
+                new OAS\Response(
                     response: 200,
                     description: "Success. Retrieved a collection of years.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         type: "array",
-                        items: new OA\Items(ref: "#/components/schemas/Year")
+                        items: new OAS\Schema\Items(ref: "#/components/schemas/Year")
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 400,
                     description: "Bad Request. The request had invalid syntax or could not be fulfilled.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Bad Request",
                                 ref: "#/components/examples/BadRequest"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 401,
                     description: "Unauthorized. The request required user authentication.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Unauthorized",
                                 ref: "#/components/examples/Unauthorized"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 403,
                     description: "Forbidden. The user did not have access to the requested resource.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Forbidden",
                                 ref: "#/components/examples/Forbidden"
                             )
@@ -129,74 +129,74 @@
             return array_map(fn($year) => $this->filterYearPermissions($year, $request), $this->yearService->getYears($mappedInclude));
         }
 
-        #[OA\Get(
+        #[OAS\Operation\Get(
             path: "/years/{year}",
             summary: "Retrieve a year with the specified identifier",
             operationId: "getYear",
             tags: ["Years"],
-            security: [ ["bearerAuth" => []] ],
+            security: [ new OAS\Security\Requirement(scheme: "bearerAuth") ],
             parameters: [
-                new OA\Parameter(
+                new OAS\Parameter(
                     name: "year",
                     in: "path",
                     required: true,
                     description: "The identifier of the year",
-                    schema: new OA\Schema(type: "integer"),
+                    schema: new OAS\Schema(type: "integer"),
                     example: "2025",
                 )
             ],
             responses: [
-                new OA\Response(
+                new OAS\Response(
                     response: 200,
                     description: "Success. Retrieved a year with the specified identifier.",
-                    content: new OA\JsonContent(ref: "#/components/schemas/Year")
+                    content: new OAS\MediaType\Json(ref: "#/components/schemas/Year")
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 400,
                     description: "Bad Request. The request had invalid syntax or could not be fulfilled.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Bad Request",
                                 ref: "#/components/examples/BadRequest"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 401,
                     description: "Unauthorized. The request required user authentication.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Unauthorized",
                                 ref: "#/components/examples/Unauthorized"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 403,
                     description: "Forbidden. The user did not have access to the requested resource.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Forbidden",
                                 ref: "#/components/examples/Forbidden"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 404,
                     description: "Not Found. The requested resource did not exist.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Not Found",
                                 ref: "#/components/examples/NotFound"
                             )
@@ -218,96 +218,91 @@
             return $this->filterYearPermissions($year, $request);
         }
 
-        #[OA\Patch(
+        #[OAS\Operation\Patch(
             path: "/years/{year}",
             summary: "Update a year with the specified identifier",
             operationId: "updateYear",
             tags: ["Years"],
-            security: [ ["bearerAuth" => []] ],
-            requestBody: new OA\RequestBody(
+            security: [ new OAS\Security\Requirement(scheme: "bearerAuth") ],
+            requestBody: new OAS\RequestBody(
                 required: true,
-                content: new OA\JsonContent(
+                content: new OAS\MediaType\Json(
                     type: "object",
                     properties: [
-                        new OA\Property(
+                        new OAS\Property(
                             property: "mainHighlight",
-                            description: "The main highlight of the year",
-                            type: "object",
-                            required: ["id"],
-                            properties: [
-                                new OA\Property(
+                            schema: new OAS\Schema(description: "The main highlight of the year", type: "object", required: ["id"], properties: [
+                                new OAS\Property(
                                     property: "id",
-                                    description: "The identifier of the main highlight of the year",
-                                    type: "string",
-                                    example: "f93c6a37-9151-4747-af7f-30eac920216e"
+                                    schema: new OAS\Schema(description: "The identifier of the main highlight of the year", type: "string", example: "f93c6a37-9151-4747-af7f-30eac920216e")
                                 )
-                            ]
+                            ])
                         )
                     ]
                 )
             ),
             parameters: [
-                new OA\Parameter(
+                new OAS\Parameter(
                     name: "year",
                     in: "path",
                     required: true,
                     description: "The identifier of the year",
-                    schema: new OA\Schema(type: "integer"),
+                    schema: new OAS\Schema(type: "integer"),
                     example: "2025",
                 )
             ],
             responses: [
-                new OA\Response(
+                new OAS\Response(
                     response: 200,
                     description: "Success. Updated a year with the specified identifier.",
-                    content: new OA\JsonContent(ref: "#/components/schemas/Year")
+                    content: new OAS\MediaType\Json(ref: "#/components/schemas/Year")
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 400,
                     description: "Bad Request. The request had invalid syntax or could not be fulfilled.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Bad Request",
                                 ref: "#/components/examples/BadRequest"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 401,
                     description: "Unauthorized. The request required user authentication.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Unauthorized",
                                 ref: "#/components/examples/Unauthorized"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 403,
                     description: "Forbidden. The user did not have access to the requested resource.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Forbidden",
                                 ref: "#/components/examples/Forbidden"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 404,
                     description: "Not Found. The requested resource did not exist.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Not Found",
                                 ref: "#/components/examples/NotFound"
                             )
@@ -340,102 +335,96 @@
             return $this->filterYearPermissions($year, $request);
         }
 
-        #[OA\Post(
+        #[OAS\Operation\Post(
             path: "/years/{year}/highlights",
             summary: "Create a highlight for a year with the specified identifier",
             operationId: "createYearHighlight",
             tags: ["Years"],
-            security: [ ["bearerAuth" => []] ],
-            requestBody: new OA\RequestBody(
+            security: [ new OAS\Security\Requirement(scheme: "bearerAuth") ],
+            requestBody: new OAS\RequestBody(
                 required: true,
-                content: new OA\JsonContent(
+                content: new OAS\MediaType\Json(
                     type: "object",
                     required: ["photo"],
                     properties: [
-                        new OA\Property(
+                        new OAS\Property(
                             property: "photo",
-                            description: "The photo representing the highlight",
-                            type: "object",
-                            required: ["id"],
-                            properties: [
-                                new OA\Property(
+                            schema: new OAS\Schema(description: "The photo representing the highlight", type: "object", required: ["id"], properties: [
+                                new OAS\Property(
                                     property: "id",
-                                    description: "The identifier of the photo representing the highlight",
-                                    type: "string",
-                                    example: "f93c6a37-9151-4747-af7f-30eac920216e"
+                                    schema: new OAS\Schema(description: "The identifier of the photo representing the highlight", type: "string", example: "f93c6a37-9151-4747-af7f-30eac920216e")
                                 )
-                            ]
+                            ])
                         ),
-                        new OA\Property(
+                        new OAS\Property(
                             property: "tier",
-                            description: "The highlight quality tier. Required when no highlight exists for the photo yet, ignored otherwise.",
-                            ref: "#/components/schemas/HighlightTier"
+                            schema: new OAS\Schema(description: "The highlight quality tier. Required when no highlight exists for the photo yet, ignored otherwise.", ref: "#/components/schemas/HighlightTier")
                         )
                     ]
                 )
             ),
             parameters: [
-                new OA\Parameter(
+                new OAS\Parameter(
                     name: "year",
                     in: "path",
                     required: true,
                     description: "The identifier of the year",
-                    schema: new OA\Schema(type: "integer"),
+                    schema: new OAS\Schema(type: "integer"),
                     example: "2025",
                 )
             ],
             responses: [
-                new OA\Response(
+                new OAS\Response(
                     response: 201,
                     description: "Success. Created a highlight for a year with the specified identifier.",
-                    content: new OA\JsonContent(ref: "#/components/schemas/Highlight")
+                    content: new OAS\MediaType\Json(ref: "#/components/schemas/Highlight")
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 400,
                     description: "Bad Request. The request had invalid syntax or could not be fulfilled.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Bad Request",
                                 ref: "#/components/examples/BadRequest"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 401,
                     description: "Unauthorized. The request required user authentication.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Unauthorized",
                                 ref: "#/components/examples/Unauthorized"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 403,
                     description: "Forbidden. The user did not have access to the requested resource.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Forbidden",
                                 ref: "#/components/examples/Forbidden"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 404,
                     description: "Not Found. The requested resource did not exist.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Not Found",
                                 ref: "#/components/examples/NotFound"
                             )
@@ -463,85 +452,85 @@
             return $this->highlightService->createYearHighlight($yearId, $photo["id"], $mappedTier);
         }
 
-        #[OA\Post(
+        #[OAS\Operation\Post(
             path: "/years/{year}/highlights/refresh",
             summary: "Refresh highlights for a year with the specified identifier",
             operationId: "refreshYearHighlights",
             tags: ["Years"],
-            security: [ ["bearerAuth" => []] ],
+            security: [ new OAS\Security\Requirement(scheme: "bearerAuth") ],
             parameters: [
-                new OA\Parameter(
+                new OAS\Parameter(
                     name: "year",
                     in: "path",
                     required: true,
                     description: "The identifier of the year",
-                    schema: new OA\Schema(type: "integer"),
+                    schema: new OAS\Schema(type: "integer"),
                     example: "2025",
                 ),
-                new OA\Parameter(
+                new OAS\Parameter(
                     name: "count",
                     in: "query",
                     required: true,
                     description: "The count of highlights to select",
-                    schema: new OA\Schema(type: "integer"),
+                    schema: new OAS\Schema(type: "integer"),
                     example: 15,
                 )
             ],
             responses: [
-                new OA\Response(
+                new OAS\Response(
                     response: 200,
                     description: "Success. Refreshed highlights for a year with the specified identifier.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         type: "array",
-                        items: new OA\Items(ref: "#/components/schemas/Highlight")
+                        items: new OAS\Schema\Items(ref: "#/components/schemas/Highlight")
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 400,
                     description: "Bad Request. The request had invalid syntax or could not be fulfilled.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Bad Request",
                                 ref: "#/components/examples/BadRequest"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 401,
                     description: "Unauthorized. The request required user authentication.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Unauthorized",
                                 ref: "#/components/examples/Unauthorized"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 403,
                     description: "Forbidden. The user did not have access to the requested resource.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Forbidden",
                                 ref: "#/components/examples/Forbidden"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 404,
                     description: "Not Found. The requested resource did not exist.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Not Found",
                                 ref: "#/components/examples/NotFound"
                             )
@@ -561,81 +550,81 @@
             return $this->yearService->getYear($year)?->getHighlights();
         }
 
-        #[OA\Delete(
+        #[OAS\Operation\Delete(
             path: "/years/{year}/highlights/{highlightId}",
             summary: "Remove a highlight for a year with the specified identifier",
             operationId: "removeYearHighlight",
             tags: ["Years"],
-            security: [ ["bearerAuth" => []] ],
+            security: [ new OAS\Security\Requirement(scheme: "bearerAuth") ],
             parameters: [
-                new OA\Parameter(
+                new OAS\Parameter(
                     name: "year",
                     in: "path",
                     required: true,
                     description: "The identifier of the year",
-                    schema: new OA\Schema(type: "integer"),
+                    schema: new OAS\Schema(type: "integer"),
                     example: "2025",
                 ),
-                new OA\Parameter(
+                new OAS\Parameter(
                     name: "highlightId",
                     in: "path",
                     required: true,
                     description: "The identifier of the highlight",
-                    schema: new OA\Schema(type: "string"),
+                    schema: new OAS\Schema(type: "string"),
                     example: "6846808f-b8d8-409c-bc78-97878b3a4446",
                 )
             ],
             responses: [
-                new OA\Response(
+                new OAS\Response(
                     response: 204,
                     description: "Success. Removed a highlight for a year with the specified identifier."
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 400,
                     description: "Bad Request. The request had invalid syntax or could not be fulfilled.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Bad Request",
                                 ref: "#/components/examples/BadRequest"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 401,
                     description: "Unauthorized. The request required user authentication.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Unauthorized",
                                 ref: "#/components/examples/Unauthorized"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 403,
                     description: "Forbidden. The user did not have access to the requested resource.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Forbidden",
                                 ref: "#/components/examples/Forbidden"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 404,
                     description: "Not Found. The requested resource did not exist.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Not Found",
                                 ref: "#/components/examples/NotFound"
                             )

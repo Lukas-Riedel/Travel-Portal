@@ -1,9 +1,9 @@
 <?php
     namespace Core\Service\Category;
     
-    use OpenApi\Attributes as OA;
+    use OpenApi\Spec as OAS;
     
-    #[OA\Schema(
+    #[OAS\Schema(
         schema: "CategoryCategory",
         type: "string",
         description: "The category of the category"

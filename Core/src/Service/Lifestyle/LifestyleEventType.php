@@ -1,9 +1,9 @@
 <?php
     namespace Core\Service\Lifestyle;
 
-    use OpenApi\Attributes as OA;
+    use OpenApi\Spec as OAS;
 
-    #[OA\Schema(
+    #[OAS\Schema(
         schema: "LifestyleEventType",
         type: "string"
     )]

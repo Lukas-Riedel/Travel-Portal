@@ -2,9 +2,9 @@
     namespace Core\Service\Index;
 
     use Common\Service\Authentication\UserRole;
-    use OpenApi\Attributes as OA;
+    use OpenApi\Spec as OAS;
 
-    #[OA\Schema(
+    #[OAS\Schema(
         schema: "IndexableEntityType",
         type: "string",
         description: "The type of the indexable entity"

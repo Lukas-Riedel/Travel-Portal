@@ -1,63 +1,45 @@
 <?php
     namespace Core\Service\Expense;
 
-    use OpenApi\Attributes as OA;
+    use OpenApi\Spec as OAS;
     
-    #[OA\Schema(
+    #[OAS\Schema(
         schema: "Subscription",
         type: "object",
         description: "A class representing a subscription",
         required: ["id", "description", "value", "currency", "exchangeRate", "expiration", "mainCurrencyValue"],
         properties: [
-            new OA\Property(
+            new OAS\Property(
                 property: "id",
-                type: "string",
-                description: "The unique identifier of the subscription",
-                example: "c799fd70-cbc1-4624-992f-a3c740706f8a"
+                schema: new OAS\Schema(type: "string", description: "The unique identifier of the subscription", example: "c799fd70-cbc1-4624-992f-a3c740706f8a")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "description",
-                type: "string",
-                description: "The description of the subscription",
-                example: "Deutschland Ticket"
+                schema: new OAS\Schema(type: "string", description: "The description of the subscription", example: "Deutschland Ticket")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "value",
-                description: "The value of the subscription in the specified currency",
-                type: "number",
-                format: "float",
-                example: 58
+                schema: new OAS\Schema(description: "The value of the subscription in the specified currency", type: "number", format: "float", example: 58)
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "currency",
-                description: "The currency of the subscription",
-                ref: "#/components/schemas/ExpenseCurrency"
+                schema: new OAS\Schema(description: "The currency of the subscription", ref: "#/components/schemas/ExpenseCurrency")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "exchangeRate",
-                description: "The exchange rate of the specified currency to the main currency at the time of subscription creation",
-                type: "number",
-                format: "float",
-                example: 25.21
+                schema: new OAS\Schema(description: "The exchange rate of the specified currency to the main currency at the time of subscription creation", type: "number", format: "float", example: 25.21)
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "expiration",
-                type: "integer",
-                description: "The expiration of the subscription in epoch seconds",
-                example: 1753912800
+                schema: new OAS\Schema(type: "integer", description: "The expiration of the subscription in epoch seconds", example: 1753912800)
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "mainCurrencyValue",
-                description: "The value of the subscription in the main currency",
-                type: "number",
-                format: "float",
-                example: 1462.18
+                schema: new OAS\Schema(description: "The value of the subscription in the main currency", type: "number", format: "float", example: 1462.18)
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "occurrences",
-                type: "integer",
-                description: "The occurrences of the subscription in expenses",
-                example: 4
+                schema: new OAS\Schema(type: "integer", description: "The occurrences of the subscription in expenses", example: 4)
             )
         ]
     )]

@@ -2,34 +2,29 @@
     namespace Core\Service\Highlight;
 
     use Core\Service\Photo\Photo;
-    use OpenApi\Attributes as OA;
+    use OpenApi\Spec as OAS;
 
-    #[OA\Schema(
+    #[OAS\Schema(
         schema: "Highlight",
         type: "object",
         description: "A class representing a highlight",
         required: ["id", "url", "photo", "tier"],
         properties: [
-            new OA\Property(
+            new OAS\Property(
                 property: "id",
-                type: "string",
-                description: "The unique identifier of the highlight",
-                example: "c799fd70-cbc1-4624-992f-a3c740706f8a"
+                schema: new OAS\Schema(type: "string", description: "The unique identifier of the highlight", example: "c799fd70-cbc1-4624-992f-a3c740706f8a")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "url",
-                description: "The URLs of the highlight",
-                ref: "#/components/schemas/HighlightUrl"
+                schema: new OAS\Schema(description: "The URLs of the highlight", ref: "#/components/schemas/HighlightUrl")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "photo",
-                description: "The highlighted photo",
-                ref: "#/components/schemas/Photo"
+                schema: new OAS\Schema(description: "The highlighted photo", ref: "#/components/schemas/Photo")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "tier",
-                description: "The quality tier of the highlight",
-                ref: "#/components/schemas/HighlightTier"
+                schema: new OAS\Schema(description: "The quality tier of the highlight", ref: "#/components/schemas/HighlightTier")
             )
         ]
     )]

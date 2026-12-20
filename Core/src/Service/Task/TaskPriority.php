@@ -1,9 +1,9 @@
 <?php
     namespace Core\Service\Task;
     
-    use OpenApi\Attributes as OA;
+    use OpenApi\Spec as OAS;
     
-    #[OA\Schema(
+    #[OAS\Schema(
         schema: "TaskPriority",
         type: "string",
         description: "The priority of the task"

@@ -1,35 +1,29 @@
 <?php
     namespace Core\Service\Category;
 
-    use OpenApi\Attributes as OA;
+    use OpenApi\Spec as OAS;
 
-    #[OA\Schema(
+    #[OAS\Schema(
         schema: "GeographicalRegion",
         type: "object",
         description: "A class representing a geographical region",
         required: ["category", "radius", "geoJson"],
         properties: [
-            new OA\Property(
+            new OAS\Property(
                 property: "category",
-                description: "The category representing the geographical region",
-                ref: "#/components/schemas/CategoryIdentifier"
+                schema: new OAS\Schema(description: "The category representing the geographical region", ref: "#/components/schemas/CategoryIdentifier")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "countryCategory",
-                description: "The country category related to the region",
-                ref: "#/components/schemas/CategoryIdentifier"
+                schema: new OAS\Schema(description: "The country category related to the region", ref: "#/components/schemas/CategoryIdentifier")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "radius",
-                type: "integer",
-                description: "The radius of the geographical region in kilometers",
-                example: 5
+                schema: new OAS\Schema(type: "integer", description: "The radius of the geographical region in kilometers", example: 5)
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "geoJson",
-                description: "The GeoJSON object defining the shape of the geographical region",
-                type: "object",
-                example: '{"type":"Polygon","coordinates":[[[14.4,50.0],[14.5,50.0],[14.5,50.1],[14.4,50.1],[14.4,50.0]]]}'
+                schema: new OAS\Schema(description: "The GeoJSON object defining the shape of the geographical region", type: "object", example: '{"type":"Polygon","coordinates":[[[14.4,50.0],[14.5,50.0],[14.5,50.1],[14.4,50.1],[14.4,50.0]]]}')
             )
         ]
     )]

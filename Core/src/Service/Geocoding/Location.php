@@ -1,46 +1,33 @@
 <?php
     namespace Core\Service\Geocoding;
     
-    use OpenApi\Attributes as OA;
+    use OpenApi\Spec as OAS;
 
-    #[OA\Schema(
+    #[OAS\Schema(
         schema: "Location",
         type: "object",
         description: "A class representing a geographical location",
         required: ["latitude", "longitude", "timezone"],
         properties: [
-            new OA\Property(
+            new OAS\Property(
                 property: "country",
-                type: "string",
-                description: "The country of the location",
-                example: "Czechia"
+                schema: new OAS\Schema(type: "string", description: "The country of the location", example: "Czechia")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "latitude",
-                type: "number",
-                format: "float",
-                description: "The latitude of the location",
-                example: 50.0755
+                schema: new OAS\Schema(type: "number", format: "float", description: "The latitude of the location", example: 50.0755)
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "longitude",
-                type: "number",
-                format: "float",
-                description: "The longitude of the location",
-                example: 14.4378
+                schema: new OAS\Schema(type: "number", format: "float", description: "The longitude of the location", example: 14.4378)
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "elevation",
-                type: "number",
-                format: "integer",
-                description: "The elevation of the location in meters",
-                example: 140
+                schema: new OAS\Schema(type: "number", format: "integer", description: "The elevation of the location in meters", example: 140)
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "timezone",
-                type: "string",
-                description: "The timezone of the location",
-                example: "Europe/Prague"
+                schema: new OAS\Schema(type: "string", description: "The timezone of the location", example: "Europe/Prague")
             )
         ]
     )]

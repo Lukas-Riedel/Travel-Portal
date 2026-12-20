@@ -2,43 +2,33 @@
 
     namespace Core\Service\Document;
 
-    use OpenApi\Attributes as OA;
+    use OpenApi\Spec as OAS;
 
-    #[OA\Schema(
+    #[OAS\Schema(
         schema: "Document",
         type: "object",
         description: "A class representing a document",
         required: ["id", "name", "code", "issuer"],
         properties: [
-            new OA\Property(
+            new OAS\Property(
                 property: "id",
-                type: "string",
-                description: "The unique identifier of the document",
-                example: "c799fd70-cbc1-4624-992f-a3c740706f8a"
+                schema: new OAS\Schema(type: "string", description: "The unique identifier of the document", example: "c799fd70-cbc1-4624-992f-a3c740706f8a")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "name",
-                type: "string",
-                description: "The name of the document",
-                example: "EEA ID Card"
+                schema: new OAS\Schema(type: "string", description: "The name of the document", example: "EEA ID Card")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "code",
-                type: "string",
-                description: "The code of the document",
-                example: "203432977"
+                schema: new OAS\Schema(type: "string", description: "The code of the document", example: "203432977")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "issuer",
-                type: "string",
-                description: "The issuer of the document",
-                example: "Prague 4"
+                schema: new OAS\Schema(type: "string", description: "The issuer of the document", example: "Prague 4")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "expiration",
-                type: "integer",
-                description: "The expiration of the document in epoch seconds",
-                example: 1753912800
+                schema: new OAS\Schema(type: "integer", description: "The expiration of the document in epoch seconds", example: 1753912800)
             )
         ]
     )]

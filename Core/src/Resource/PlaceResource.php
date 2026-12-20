@@ -17,12 +17,12 @@
     use Core\Service\Place\PlaceType;
     use Core\Service\Place\SpecialPlaceType;
     use Monolog\Logger;
-    use OpenApi\Attributes as OA;
+    use OpenApi\Spec as OAS;
     use Slim\App;
     use Slim\Psr7\Request;
     use Slim\Psr7\Response;
 
-    #[OA\Tag(name: "Places")]
+    #[OAS\Tag(name: "Places")]
     class PlaceResource extends AbstractResource {
 
         private readonly PlaceService $placeService;
@@ -66,83 +66,81 @@
             });
         }
         
-        #[OA\Post(
+        #[OAS\Operation\Post(
             path: "/places",
             summary: "Create a place",
             operationId: "createPlace",
             tags: ["Places"],
-            security: [ ["bearerAuth" => []] ],
+            security: [ new OAS\Security\Requirement(scheme: "bearerAuth") ],
             parameters: [
-                new OA\Parameter(
+                new OAS\Parameter(
                     name: "address",
                     in: "query",
                     required: true,
                     description: "The address of the place",
-                    schema: new OA\Schema(type: "string"),
+                    schema: new OAS\Schema(type: "string"),
                     example: "Vodičkova 25, 110 00 Prague 1, Czech Republic",
                 ),
-                new OA\Parameter(
+                new OAS\Parameter(
                     name: "type",
                     in: "query",
                     required: true,
                     description: "The type of the place",
-                    schema: new OA\Schema(ref: "#/components/schemas/SpecialPlaceType")                    
+                    schema: new OAS\Schema(ref: "#/components/schemas/SpecialPlaceType")
                 )
             ],
-            requestBody: new OA\RequestBody(
+            requestBody: new OAS\RequestBody(
                 required: true,
-                content: new OA\JsonContent(
+                content: new OAS\MediaType\Json(
                     type: "object",
                     required: ["name"],
                     properties: [
-                        new OA\Property(
+                        new OAS\Property(
                             property: "name",
-                            description: "The name of the place",
-                            type: "string",
-                            example: "Prague"
+                            schema: new OAS\Schema(description: "The name of the place", type: "string", example: "Prague")
                         )
                     ]
                 )
             ),
             responses: [
-                new OA\Response(
+                new OAS\Response(
                     response: 201,
                     description: "Success. The place was created.",
-                    content: new OA\JsonContent(ref: "#/components/schemas/Place")
+                    content: new OAS\MediaType\Json(ref: "#/components/schemas/Place")
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 400,
                     description: "Bad Request. The request had invalid syntax or could not be fulfilled.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Bad Request",
                                 ref: "#/components/examples/BadRequest"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 401,
                     description: "Unauthorized. The request required user authentication.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Unauthorized",
                                 ref: "#/components/examples/Unauthorized"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 403,
                     description: "Forbidden. The user did not have access to the requested resource.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Forbidden",
                                 ref: "#/components/examples/Forbidden"
                             )
@@ -166,152 +164,152 @@
             };
         }
 
-        #[OA\Get(
+        #[OAS\Operation\Get(
             path: "/places",
             summary: "Retrieve a collection of places",
             operationId: "listPlaces",
             tags: ["Places"],
-            security: [ ["bearerAuth" => []] ],
+            security: [ new OAS\Security\Requirement(scheme: "bearerAuth") ],
             parameters: [
-                new OA\Parameter(
+                new OAS\Parameter(
                     name: "year",
                     in: "query",
                     description: "The year of the places",
-                    schema: new OA\Schema(type: "integer"),
+                    schema: new OAS\Schema(type: "integer"),
                     example: 2025
                 ),
-                new OA\Parameter(
+                new OAS\Parameter(
                     name: "tripId",
                     in: "query",
                     description: "The identifier of the trip of the places",
-                    schema: new OA\Schema(type: "string"),
+                    schema: new OAS\Schema(type: "string"),
                     example: "ed94e7ac-a1f7-41ba-b2bf-6e211504037c"
                 ),
-                new OA\Parameter(
+                new OAS\Parameter(
                     name: "categoryId",
                     in: "query",
                     description: "The identifier of the category of the places",
-                    schema: new OA\Schema(type: "string"),
+                    schema: new OAS\Schema(type: "string"),
                     example: "9ca296dd-55ac-4015-8ed3-5003402f1c74"
                 ),
-                new OA\Parameter(
+                new OAS\Parameter(
                     name: "labelId",
                     in: "query",
                     description: "The identifier of the label of the places",
-                    schema: new OA\Schema(type: "string"),
+                    schema: new OAS\Schema(type: "string"),
                     example: "ceb8f307-b2e5-4b1b-810c-eaf270e547a0"
                 ),
-                new OA\Parameter(
+                new OAS\Parameter(
                     name: "albumId",
                     in: "query",
                     description: "The identifier of the album of the places",
-                    schema: new OA\Schema(type: "string"),
+                    schema: new OAS\Schema(type: "string"),
                     example: "5d7bae2e-6530-403a-a668-bdbcbe5d8a81"
                 ),
-                new OA\Parameter(
+                new OAS\Parameter(
                     name: "photoId",
                     in: "query",
                     description: "The identifier of the photo of the places",
-                    schema: new OA\Schema(type: "string"),
+                    schema: new OAS\Schema(type: "string"),
                     example: "3f3afd99-f667-4cb4-aef1-b9d26d318a54"
                 ),
-                new OA\Parameter(
+                new OAS\Parameter(
                     name: "minStart",
                     in: "query",
                     description: "The minimum start date of the places in epoch seconds",
-                    schema: new OA\Schema(type: "integer", format: "int64"),
+                    schema: new OAS\Schema(type: "integer", format: "int64"),
                     example: 1689786000
                 ),
-                new OA\Parameter(
+                new OAS\Parameter(
                     name: "maxEnd",
                     in: "query",
                     description: "The maximum end date of the places in epoch seconds",
-                    schema: new OA\Schema(type: "integer", format: "int64"),
+                    schema: new OAS\Schema(type: "integer", format: "int64"),
                     example: 1689786000
                 ),
-                new OA\Parameter(
+                new OAS\Parameter(
                     name: "maxQuality",
                     in: "query",
                     description: "The maximum quality of the places",
-                    schema: new OA\Schema(type: "number", format: "float"),
+                    schema: new OAS\Schema(type: "number", format: "float"),
                     example: 80
                 ),
-                new OA\Parameter(
+                new OAS\Parameter(
                     name: "type",
                     in: "query",
                     description: "The type of the place",
-                    schema: new OA\Schema(ref: "#/components/schemas/PlaceType")                    
+                    schema: new OAS\Schema(ref: "#/components/schemas/PlaceType")
                 ),
-                new OA\Parameter(
+                new OAS\Parameter(
                     name: "nearbyPlaces",
                     in: "query",
                     description: "The count of nearby places for each returned place",
-                    schema: new OA\Schema(type: "integer"),
+                    schema: new OAS\Schema(type: "integer"),
                     example: 3
                 ),
-                new OA\Parameter(
+                new OAS\Parameter(
                     name: "limit",
                     in: "query",
                     description: "The limit of returned places",
-                    schema: new OA\Schema(type: "integer"),
+                    schema: new OAS\Schema(type: "integer"),
                     example: 50
                 ),
-                new OA\Parameter(
+                new OAS\Parameter(
                     name: "include",
                     in: "query",
                     description: "The comma-separated list of included entities",
-                    schema: new OA\Schema(type: "string"),
+                    schema: new OAS\Schema(type: "string"),
                     example: "highlights,dates"
                 ),
-                new OA\Parameter(
+                new OAS\Parameter(
                     name: "sort",
                     in: "query",
                     description: "The sorting strategy of the places",
-                    schema: new OA\Schema(ref: "#/components/schemas/PlaceSortingStrategy"),                    
+                    schema: new OAS\Schema(ref: "#/components/schemas/PlaceSortingStrategy"),
                 )
             ],
             responses: [
-                new OA\Response(
+                new OAS\Response(
                     response: 200,
                     description: "Success. Retrieved a collection of places.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         type: "array",
-                        items: new OA\Items(ref: "#/components/schemas/Place")
+                        items: new OAS\Schema\Items(ref: "#/components/schemas/Place")
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 400,
                     description: "Bad Request. The request had invalid syntax or could not be fulfilled.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Bad Request",
                                 ref: "#/components/examples/BadRequest"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 401,
                     description: "Unauthorized. The request required user authentication.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Unauthorized",
                                 ref: "#/components/examples/Unauthorized"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 403,
                     description: "Forbidden. The user did not have access to the requested resource.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Forbidden",
                                 ref: "#/components/examples/Forbidden"
                             )
@@ -371,81 +369,81 @@
             return $places;
         }
 
-        #[OA\Get(
+        #[OAS\Operation\Get(
             path: "/places/{placeId}",
             summary: "Retrieve a place with the specified identifier",
             operationId: "getPlace",
             tags: ["Places"],
-            security: [ ["bearerAuth" => []] ],
+            security: [ new OAS\Security\Requirement(scheme: "bearerAuth") ],
             parameters: [
-                new OA\Parameter(
+                new OAS\Parameter(
                     name: "placeId",
                     in: "path",
                     required: true,
                     description: "The identifier of the place",
-                    schema: new OA\Schema(type: "string"),
+                    schema: new OAS\Schema(type: "string"),
                     example: "80e193aa-8d74-4ff6-af1a-91cc2d6cef8a",
                 ),
-                new OA\Parameter(
+                new OAS\Parameter(
                     name: "nearbyPlaces",
                     in: "query",
                     description: "The count of nearby places for the returned place",
-                    schema: new OA\Schema(type: "integer"),
+                    schema: new OAS\Schema(type: "integer"),
                     example: 3
                 ),
             ],
             responses: [
-                new OA\Response(
+                new OAS\Response(
                     response: 200,
                     description: "Success. Retrieved a place with the specified identifier.",
-                    content: new OA\JsonContent(ref: "#/components/schemas/Place")
+                    content: new OAS\MediaType\Json(ref: "#/components/schemas/Place")
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 400,
                     description: "Bad Request. The request had invalid syntax or could not be fulfilled.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Bad Request",
                                 ref: "#/components/examples/BadRequest"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 401,
                     description: "Unauthorized. The request required user authentication.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Unauthorized",
                                 ref: "#/components/examples/Unauthorized"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 403,
                     description: "Forbidden. The user did not have access to the requested resource.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Forbidden",
                                 ref: "#/components/examples/Forbidden"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 404,
                     description: "Not Found. The requested resource did not exist.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Not Found",
                                 ref: "#/components/examples/NotFound"
                             )
@@ -463,128 +461,111 @@
             return $this->filterPlacePermissions($this->doGetPlace($placeId, $nearbyPlaces), $request);
         }
         
-        #[OA\Patch(
+        #[OAS\Operation\Patch(
             path: "/places/{placeId}",
             summary: "Update a place with the specified identifier",
             operationId: "updatePlace",
             tags: ["Places"],
-            security: [ ["bearerAuth" => []] ],
-            requestBody: new OA\RequestBody(
+            security: [ new OAS\Security\Requirement(scheme: "bearerAuth") ],
+            requestBody: new OAS\RequestBody(
                 required: true,
-                content: new OA\JsonContent(
+                content: new OAS\MediaType\Json(
                     type: "object",
                     properties: [
-                        new OA\Property(
+                        new OAS\Property(
                             property: "name",
-                            description: "The name of the place",
-                            type: "string",
-                            example: "Prague"
+                            schema: new OAS\Schema(description: "The name of the place", type: "string", example: "Prague")
                         ),
-                        new OA\Property(
+                        new OAS\Property(
                             property: "country",
-                            description: "The country of the place",
-                            type: "string",
-                            example: "Czechia"
+                            schema: new OAS\Schema(description: "The country of the place", type: "string", example: "Czechia")
                         ),
-                        new OA\Property(
+                        new OAS\Property(
                             property: "latitude",
-                            type: "number",
-                            format: "float",
-                            description: "The latitude of the place",
-                            example: 50.0755
+                            schema: new OAS\Schema(type: "number", format: "float", description: "The latitude of the place", example: 50.0755)
                         ),
-                        new OA\Property(
+                        new OAS\Property(
                             property: "longitude",
-                            type: "number",
-                            format: "float",
-                            description: "The longitude of the place",
-                            example: 14.4378
+                            schema: new OAS\Schema(type: "number", format: "float", description: "The longitude of the place", example: 14.4378)
                         ),
-                        new OA\Property(
+                        new OAS\Property(
                             property: "excerpt",
-                            type: "string",
-                            description: "The excerpt of the place",
-                            example: "Prague, the capital of the Czech Republic, is a city where medieval charm meets vibrant modern life. Known as the \"City of a Hundred Spires,\" it dazzles with its Gothic cathedrals, baroque palaces, and the fairytale-like Prague Castle towering above the Vltava River. Strolling across the historic Charles Bridge or wandering the cobblestone lanes of the Old Town, visitors find a mix of history, art, and lively cafés. With its rich culture and timeless beauty, Prague feels both grand and intimate, a city that leaves a lasting impression."
+                            schema: new OAS\Schema(type: "string", description: "The excerpt of the place", example: "Prague, the capital of the Czech Republic, is a city where medieval charm meets vibrant modern life. Known as the \"City of a Hundred Spires,\" it dazzles with its Gothic cathedrals, baroque palaces, and the fairytale-like Prague Castle towering above the Vltava River. Strolling across the historic Charles Bridge or wandering the cobblestone lanes of the Old Town, visitors find a mix of history, art, and lively cafés. With its rich culture and timeless beauty, Prague feels both grand and intimate, a city that leaves a lasting impression.")
                         ),
-                        new OA\Property(
+                        new OAS\Property(
                             property: "mainHighlight",
-                            description: "The main highlight of the place",
-                            type: "object",
-                            required: ["id"],
-                            properties: [
-                                new OA\Property(
+                            schema: new OAS\Schema(description: "The main highlight of the place", type: "object", required: ["id"], properties: [
+                                new OAS\Property(
                                     property: "id",
-                                    description: "The identifier of the main highlight of the place",
-                                    type: "string",
-                                    example: "f93c6a37-9151-4747-af7f-30eac920216e"
+                                    schema: new OAS\Schema(description: "The identifier of the main highlight of the place", type: "string", example: "f93c6a37-9151-4747-af7f-30eac920216e")
                                 )
-                            ]
+                            ])
                         )
                     ]
                 )
             ),
             parameters: [
-                new OA\Parameter(
+                new OAS\Parameter(
                     name: "placeId",
                     in: "path",
                     required: true,
                     description: "The identifier of the place",
-                    schema: new OA\Schema(type: "string"),
+                    schema: new OAS\Schema(type: "string"),
                     example: "80e193aa-8d74-4ff6-af1a-91cc2d6cef8a",
                 )
             ],
             responses: [
-                new OA\Response(
+                new OAS\Response(
                     response: 200,
                     description: "Success. Updated a place with the specified identifier.",
-                    content: new OA\JsonContent(ref: "#/components/schemas/Place")
+                    content: new OAS\MediaType\Json(ref: "#/components/schemas/Place")
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 400,
                     description: "Bad Request. The request had invalid syntax or could not be fulfilled.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Bad Request",
                                 ref: "#/components/examples/BadRequest"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 401,
                     description: "Unauthorized. The request required user authentication.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Unauthorized",
                                 ref: "#/components/examples/Unauthorized"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 403,
                     description: "Forbidden. The user did not have access to the requested resource.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Forbidden",
                                 ref: "#/components/examples/Forbidden"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 404,
                     description: "Not Found. The requested resource did not exist.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Not Found",
                                 ref: "#/components/examples/NotFound"
                             )
@@ -633,80 +614,80 @@
             return $this->filterPlacePermissions($this->doGetPlace($placeId), $request);
         }
 
-        #[OA\Delete(
+        #[OAS\Operation\Delete(
             path: "/places/{placeId}",
             summary: "Remove a place with the specified identifier",
             operationId: "removePlace",
             tags: ["Places"],
-            security: [ ["bearerAuth" => []] ],
+            security: [ new OAS\Security\Requirement(scheme: "bearerAuth") ],
             parameters: [
-                new OA\Parameter(
+                new OAS\Parameter(
                     name: "placeId",
                     in: "path",
                     required: true,
                     description: "The identifier of the place",
-                    schema: new OA\Schema(type: "string"),
+                    schema: new OAS\Schema(type: "string"),
                     example: "80e193aa-8d74-4ff6-af1a-91cc2d6cef8a",
                 ),
-                new OA\Parameter(
+                new OAS\Parameter(
                     name: "type",
                     in: "query",
                     required: false,
                     description: "The type of the place. When omitted, the regular place is removed.",
-                    schema: new OA\Schema(ref: "#/components/schemas/SpecialPlaceType")
+                    schema: new OAS\Schema(ref: "#/components/schemas/SpecialPlaceType")
                 )
             ],
             responses: [
-                new OA\Response(
+                new OAS\Response(
                     response: 204,
                     description: "Success. Removed a place with the specified identifier."
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 400,
                     description: "Bad Request. The request had invalid syntax or could not be fulfilled.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Bad Request",
                                 ref: "#/components/examples/BadRequest"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 401,
                     description: "Unauthorized. The request required user authentication.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Unauthorized",
                                 ref: "#/components/examples/Unauthorized"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 403,
                     description: "Forbidden. The user did not have access to the requested resource.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Forbidden",
                                 ref: "#/components/examples/Forbidden"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 404,
                     description: "Not Found. The requested resource did not exist.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Not Found",
                                 ref: "#/components/examples/NotFound"
                             )
@@ -740,89 +721,87 @@
             return null;
         }  
 
-        #[OA\Post(
+        #[OAS\Operation\Post(
             path: "/places/{placeId}/notes",
             summary: "Create a note for a place with the specified identifier",
             operationId: "createPlaceNote",
             tags: ["Places"],
-            security: [ ["bearerAuth" => []] ],
-            requestBody: new OA\RequestBody(
+            security: [ new OAS\Security\Requirement(scheme: "bearerAuth") ],
+            requestBody: new OAS\RequestBody(
                 required: true,
-                content: new OA\JsonContent(
+                content: new OAS\MediaType\Json(
                     type: "object",
                     required: ["content"],
                     properties: [
-                        new OA\Property(
+                        new OAS\Property(
                             property: "content",
-                            description: "The MD content of the note",
-                            type: "string",
-                            example: "**Lorem ipsum** dolor sit amet, consectetur adipiscing elit. Morbi fringilla sem sed nulla luctus iaculis. Cras rutrum turpis massa. Suspendisse."
+                            schema: new OAS\Schema(description: "The MD content of the note", type: "string", example: "**Lorem ipsum** dolor sit amet, consectetur adipiscing elit. Morbi fringilla sem sed nulla luctus iaculis. Cras rutrum turpis massa. Suspendisse.")
                         )
                     ]
                 )
             ),
             parameters: [
-                new OA\Parameter(
+                new OAS\Parameter(
                     name: "placeId",
                     in: "path",
                     required: true,
                     description: "The identifier of the place",
-                    schema: new OA\Schema(type: "string"),
+                    schema: new OAS\Schema(type: "string"),
                     example: "80e193aa-8d74-4ff6-af1a-91cc2d6cef8a",
                 )
             ],
             responses: [
-                new OA\Response(
+                new OAS\Response(
                     response: 201,
                     description: "Success. Created a note for a place with the specified identifier.",
-                    content: new OA\JsonContent(ref: "#/components/schemas/Note")
+                    content: new OAS\MediaType\Json(ref: "#/components/schemas/Note")
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 400,
                     description: "Bad Request. The request had invalid syntax or could not be fulfilled.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Bad Request",
                                 ref: "#/components/examples/BadRequest"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 401,
                     description: "Unauthorized. The request required user authentication.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Unauthorized",
                                 ref: "#/components/examples/Unauthorized"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 403,
                     description: "Forbidden. The user did not have access to the requested resource.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Forbidden",
                                 ref: "#/components/examples/Forbidden"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 404,
                     description: "Not Found. The requested resource did not exist.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Not Found",
                                 ref: "#/components/examples/NotFound"
                             )
@@ -840,96 +819,94 @@
             return $this->noteService->createPlaceNote($placeId, $content);
         }
 
-        #[OA\Patch(
+        #[OAS\Operation\Patch(
             path: "/places/{placeId}/notes/{noteId}",
             summary: "Update a note for a place with the specified identifier",
             operationId: "updatePlaceNote",
             tags: ["Places"],
-            security: [ ["bearerAuth" => []] ],
-            requestBody: new OA\RequestBody(
+            security: [ new OAS\Security\Requirement(scheme: "bearerAuth") ],
+            requestBody: new OAS\RequestBody(
                 required: true,
-                content: new OA\JsonContent(
+                content: new OAS\MediaType\Json(
                     type: "object",
                     properties: [
-                        new OA\Property(
+                        new OAS\Property(
                             property: "content",
-                            description: "The MD content of the note",
-                            type: "string",
-                            example: "**Lorem ipsum** dolor sit amet, consectetur adipiscing elit. Morbi fringilla sem sed nulla luctus iaculis. Cras rutrum turpis massa. Suspendisse."
+                            schema: new OAS\Schema(description: "The MD content of the note", type: "string", example: "**Lorem ipsum** dolor sit amet, consectetur adipiscing elit. Morbi fringilla sem sed nulla luctus iaculis. Cras rutrum turpis massa. Suspendisse.")
                         )
                     ]
                 )
             ),
             parameters: [
-                new OA\Parameter(
+                new OAS\Parameter(
                     name: "placeId",
                     in: "path",
                     required: true,
                     description: "The identifier of the place",
-                    schema: new OA\Schema(type: "string"),
+                    schema: new OAS\Schema(type: "string"),
                     example: "80e193aa-8d74-4ff6-af1a-91cc2d6cef8a",
                 ),
-                new OA\Parameter(
+                new OAS\Parameter(
                     name: "noteId",
                     in: "path",
                     required: true,
                     description: "The identifier of the note",
-                    schema: new OA\Schema(type: "string"),
+                    schema: new OAS\Schema(type: "string"),
                     example: "6846808f-b8d8-409c-bc78-97878b3a4446",
                 )
             ],
             responses: [
-                new OA\Response(
+                new OAS\Response(
                     response: 200,
                     description: "Success. Updated a note for a place with the specified identifier.",
-                    content: new OA\JsonContent(ref: "#/components/schemas/Place")
+                    content: new OAS\MediaType\Json(ref: "#/components/schemas/Place")
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 400,
                     description: "Bad Request. The request had invalid syntax or could not be fulfilled.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Bad Request",
                                 ref: "#/components/examples/BadRequest"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 401,
                     description: "Unauthorized. The request required user authentication.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Unauthorized",
                                 ref: "#/components/examples/Unauthorized"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 403,
                     description: "Forbidden. The user did not have access to the requested resource.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Forbidden",
                                 ref: "#/components/examples/Forbidden"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 404,
                     description: "Not Found. The requested resource did not exist.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Not Found",
                                 ref: "#/components/examples/NotFound"
                             )
@@ -958,81 +935,81 @@
             return $this->noteService->getPlaceNote($placeId, $noteId);
         }
 
-        #[OA\Delete(
+        #[OAS\Operation\Delete(
             path: "/places/{placeId}/notes/{noteId}",
             summary: "Remove a note for a place with the specified identifier",
             operationId: "removePlaceNote",
             tags: ["Places"],
-            security: [ ["bearerAuth" => []] ],
+            security: [ new OAS\Security\Requirement(scheme: "bearerAuth") ],
             parameters: [
-                new OA\Parameter(
+                new OAS\Parameter(
                     name: "placeId",
                     in: "path",
                     required: true,
                     description: "The identifier of the place",
-                    schema: new OA\Schema(type: "string"),
+                    schema: new OAS\Schema(type: "string"),
                     example: "80e193aa-8d74-4ff6-af1a-91cc2d6cef8a",
                 ),
-                new OA\Parameter(
+                new OAS\Parameter(
                     name: "noteId",
                     in: "path",
                     required: true,
                     description: "The identifier of the note",
-                    schema: new OA\Schema(type: "string"),
+                    schema: new OAS\Schema(type: "string"),
                     example: "6846808f-b8d8-409c-bc78-97878b3a4446",
                 )
             ],
             responses: [
-                new OA\Response(
+                new OAS\Response(
                     response: 204,
                     description: "Success. Removed a note for a place with the specified identifier."
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 400,
                     description: "Bad Request. The request had invalid syntax or could not be fulfilled.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Bad Request",
                                 ref: "#/components/examples/BadRequest"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 401,
                     description: "Unauthorized. The request required user authentication.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Unauthorized",
                                 ref: "#/components/examples/Unauthorized"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 403,
                     description: "Forbidden. The user did not have access to the requested resource.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Forbidden",
                                 ref: "#/components/examples/Forbidden"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 404,
                     description: "Not Found. The requested resource did not exist.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Not Found",
                                 ref: "#/components/examples/NotFound"
                             )
@@ -1055,102 +1032,96 @@
             return null;
         }
 
-        #[OA\Post(
+        #[OAS\Operation\Post(
             path: "/places/{placeId}/highlights",
             summary: "Create a highlight for a place with the specified identifier",
             operationId: "createPlaceHighlight",
             tags: ["Places"],
-            security: [ ["bearerAuth" => []] ],
-            requestBody: new OA\RequestBody(
+            security: [ new OAS\Security\Requirement(scheme: "bearerAuth") ],
+            requestBody: new OAS\RequestBody(
                 required: true,
-                content: new OA\JsonContent(
+                content: new OAS\MediaType\Json(
                     type: "object",
                     required: ["photo"],
                     properties: [
-                        new OA\Property(
+                        new OAS\Property(
                             property: "photo",
-                            description: "The photo representing the highlight",
-                            type: "object",
-                            required: ["id"],
-                            properties: [
-                                new OA\Property(
+                            schema: new OAS\Schema(description: "The photo representing the highlight", type: "object", required: ["id"], properties: [
+                                new OAS\Property(
                                     property: "id",
-                                    description: "The identifier of the photo representing the highlight",
-                                    type: "string",
-                                    example: "f93c6a37-9151-4747-af7f-30eac920216e"
+                                    schema: new OAS\Schema(description: "The identifier of the photo representing the highlight", type: "string", example: "f93c6a37-9151-4747-af7f-30eac920216e")
                                 )
-                            ]
+                            ])
                         ),
-                        new OA\Property(
+                        new OAS\Property(
                             property: "tier",
-                            description: "The highlight quality tier. Required when no highlight exists for the photo yet, ignored otherwise.",
-                            ref: "#/components/schemas/HighlightTier"
+                            schema: new OAS\Schema(description: "The highlight quality tier. Required when no highlight exists for the photo yet, ignored otherwise.", ref: "#/components/schemas/HighlightTier")
                         )
                     ]
                 )
             ),
             parameters: [
-                new OA\Parameter(
+                new OAS\Parameter(
                     name: "placeId",
                     in: "path",
                     required: true,
                     description: "The identifier of the place",
-                    schema: new OA\Schema(type: "string"),
+                    schema: new OAS\Schema(type: "string"),
                     example: "80e193aa-8d74-4ff6-af1a-91cc2d6cef8a",
                 )
             ],
             responses: [
-                new OA\Response(
+                new OAS\Response(
                     response: 201,
                     description: "Success. Created a highlight for a place with the specified identifier.",
-                    content: new OA\JsonContent(ref: "#/components/schemas/Highlight")
+                    content: new OAS\MediaType\Json(ref: "#/components/schemas/Highlight")
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 400,
                     description: "Bad Request. The request had invalid syntax or could not be fulfilled.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Bad Request",
                                 ref: "#/components/examples/BadRequest"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 401,
                     description: "Unauthorized. The request required user authentication.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Unauthorized",
                                 ref: "#/components/examples/Unauthorized"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 403,
                     description: "Forbidden. The user did not have access to the requested resource.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Forbidden",
                                 ref: "#/components/examples/Forbidden"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 404,
                     description: "Not Found. The requested resource did not exist.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Not Found",
                                 ref: "#/components/examples/NotFound"
                             )
@@ -1178,85 +1149,85 @@
             return $this->highlightService->createPlaceHighlight($placeId, $photo["id"], $mappedTier);
         }
 
-        #[OA\Post(
+        #[OAS\Operation\Post(
             path: "/places/{placeId}/highlights/refresh",
             summary: "Refresh highlights for a place with the specified identifier",
             operationId: "refreshPlaceHighlights",
             tags: ["Places"],
-            security: [ ["bearerAuth" => []] ],
+            security: [ new OAS\Security\Requirement(scheme: "bearerAuth") ],
             parameters: [
-                new OA\Parameter(
+                new OAS\Parameter(
                     name: "placeId",
                     in: "path",
                     required: true,
                     description: "The identifier of the place",
-                    schema: new OA\Schema(type: "string"),
+                    schema: new OAS\Schema(type: "string"),
                     example: "80e193aa-8d74-4ff6-af1a-91cc2d6cef8a",
                 ),
-                new OA\Parameter(
+                new OAS\Parameter(
                     name: "count",
                     in: "query",
                     required: true,
                     description: "The count of highlights to select",
-                    schema: new OA\Schema(type: "integer"),
+                    schema: new OAS\Schema(type: "integer"),
                     example: 15,
                 )
             ],
             responses: [
-                new OA\Response(
+                new OAS\Response(
                     response: 200,
                     description: "Success. Refreshed highlights for a place with the specified identifier.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         type: "array",
-                        items: new OA\Items(ref: "#/components/schemas/Highlight")
+                        items: new OAS\Schema\Items(ref: "#/components/schemas/Highlight")
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 400,
                     description: "Bad Request. The request had invalid syntax or could not be fulfilled.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Bad Request",
                                 ref: "#/components/examples/BadRequest"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 401,
                     description: "Unauthorized. The request required user authentication.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Unauthorized",
                                 ref: "#/components/examples/Unauthorized"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 403,
                     description: "Forbidden. The user did not have access to the requested resource.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Forbidden",
                                 ref: "#/components/examples/Forbidden"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 404,
                     description: "Not Found. The requested resource did not exist.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Not Found",
                                 ref: "#/components/examples/NotFound"
                             )
@@ -1276,81 +1247,81 @@
             return $this->doGetPlace($placeId)?->getHighlights();
         }
 
-        #[OA\Delete(
+        #[OAS\Operation\Delete(
             path: "/places/{placeId}/highlights/{highlightId}",
             summary: "Remove a highlight for a place with the specified identifier",
             operationId: "removePlaceHighlight",
             tags: ["Places"],
-            security: [ ["bearerAuth" => []] ],
+            security: [ new OAS\Security\Requirement(scheme: "bearerAuth") ],
             parameters: [
-                new OA\Parameter(
+                new OAS\Parameter(
                     name: "placeId",
                     in: "path",
                     required: true,
                     description: "The identifier of the place",
-                    schema: new OA\Schema(type: "string"),
+                    schema: new OAS\Schema(type: "string"),
                     example: "80e193aa-8d74-4ff6-af1a-91cc2d6cef8a",
                 ),
-                new OA\Parameter(
+                new OAS\Parameter(
                     name: "highlightId",
                     in: "path",
                     required: true,
                     description: "The identifier of the highlight",
-                    schema: new OA\Schema(type: "string"),
+                    schema: new OAS\Schema(type: "string"),
                     example: "6846808f-b8d8-409c-bc78-97878b3a4446",
                 )
             ],
             responses: [
-                new OA\Response(
+                new OAS\Response(
                     response: 204,
                     description: "Success. Removed a highlight for a place with the specified identifier."
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 400,
                     description: "Bad Request. The request had invalid syntax or could not be fulfilled.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Bad Request",
                                 ref: "#/components/examples/BadRequest"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 401,
                     description: "Unauthorized. The request required user authentication.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Unauthorized",
                                 ref: "#/components/examples/Unauthorized"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 403,
                     description: "Forbidden. The user did not have access to the requested resource.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Forbidden",
                                 ref: "#/components/examples/Forbidden"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 404,
                     description: "Not Found. The requested resource did not exist.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Not Found",
                                 ref: "#/components/examples/NotFound"
                             )
@@ -1373,89 +1344,87 @@
             return null;
         }
 
-        #[OA\Post(
+        #[OAS\Operation\Post(
             path: "/places/{placeId}/labels",
             summary: "Create a label for a place with the specified identifier",
             operationId: "createPlaceLabel",
             tags: ["Places"],
-            security: [ ["bearerAuth" => []] ],
-            requestBody: new OA\RequestBody(
+            security: [ new OAS\Security\Requirement(scheme: "bearerAuth") ],
+            requestBody: new OAS\RequestBody(
                 required: true,
-                content: new OA\JsonContent(
+                content: new OAS\MediaType\Json(
                     type: "object",
                     required: ["name"],
                     properties: [
-                        new OA\Property(
+                        new OAS\Property(
                             property: "name",
-                            description: "The name of the label",
-                            type: "string",
-                            example: "City"
+                            schema: new OAS\Schema(description: "The name of the label", type: "string", example: "City")
                         )
                     ]
                 )
             ),
             parameters: [
-                new OA\Parameter(
+                new OAS\Parameter(
                     name: "placeId",
                     in: "path",
                     required: true,
                     description: "The identifier of the place",
-                    schema: new OA\Schema(type: "string"),
+                    schema: new OAS\Schema(type: "string"),
                     example: "80e193aa-8d74-4ff6-af1a-91cc2d6cef8a",
                 )
             ],
             responses: [
-                new OA\Response(
+                new OAS\Response(
                     response: 201,
                     description: "Success. Created a label for a place with the specified identifier.",
-                    content: new OA\JsonContent(ref: "#/components/schemas/Label")
+                    content: new OAS\MediaType\Json(ref: "#/components/schemas/Label")
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 400,
                     description: "Bad Request. The request had invalid syntax or could not be fulfilled.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Bad Request",
                                 ref: "#/components/examples/BadRequest"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 401,
                     description: "Unauthorized. The request required user authentication.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Unauthorized",
                                 ref: "#/components/examples/Unauthorized"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 403,
                     description: "Forbidden. The user did not have access to the requested resource.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Forbidden",
                                 ref: "#/components/examples/Forbidden"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 404,
                     description: "Not Found. The requested resource did not exist.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Not Found",
                                 ref: "#/components/examples/NotFound"
                             )
@@ -1473,81 +1442,81 @@
             return $this->labelService->createLabel($placeId, $name);
         }
 
-        #[OA\Delete(
+        #[OAS\Operation\Delete(
             path: "/places/{placeId}/labels/{labelId}",
             summary: "Remove a label for a place with the specified identifier",
             operationId: "removePlaceLabel",
             tags: ["Places"],
-            security: [ ["bearerAuth" => []] ],
+            security: [ new OAS\Security\Requirement(scheme: "bearerAuth") ],
             parameters: [
-                new OA\Parameter(
+                new OAS\Parameter(
                     name: "placeId",
                     in: "path",
                     required: true,
                     description: "The identifier of the place",
-                    schema: new OA\Schema(type: "string"),
+                    schema: new OAS\Schema(type: "string"),
                     example: "80e193aa-8d74-4ff6-af1a-91cc2d6cef8a",
                 ),
-                new OA\Parameter(
+                new OAS\Parameter(
                     name: "labelId",
                     in: "path",
                     required: true,
                     description: "The identifier of the label",
-                    schema: new OA\Schema(type: "string"),
+                    schema: new OAS\Schema(type: "string"),
                     example: "6846808f-b8d8-409c-bc78-97878b3a4446",
                 )
             ],
             responses: [
-                new OA\Response(
+                new OAS\Response(
                     response: 204,
                     description: "Success. Removed a label for a place with the specified identifier."
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 400,
                     description: "Bad Request. The request had invalid syntax or could not be fulfilled.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Bad Request",
                                 ref: "#/components/examples/BadRequest"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 401,
                     description: "Unauthorized. The request required user authentication.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Unauthorized",
                                 ref: "#/components/examples/Unauthorized"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 403,
                     description: "Forbidden. The user did not have access to the requested resource.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Forbidden",
                                 ref: "#/components/examples/Forbidden"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 404,
                     description: "Not Found. The requested resource did not exist.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Not Found",
                                 ref: "#/components/examples/NotFound"
                             )
@@ -1570,82 +1539,82 @@
             return null;
         }
 
-        #[OA\Post(
+        #[OAS\Operation\Post(
             path: "/places/{placeId}/albums",
             summary: "Create an album for a place with the specified identifier",
             operationId: "createPlaceAlbum",
             tags: ["Places"],
-            security: [ ["bearerAuth" => []] ],
+            security: [ new OAS\Security\Requirement(scheme: "bearerAuth") ],
             parameters: [
-                new OA\Parameter(
+                new OAS\Parameter(
                     name: "placeId",
                     in: "path",
                     required: true,
                     description: "The identifier of the place",
-                    schema: new OA\Schema(type: "string"),
+                    schema: new OAS\Schema(type: "string"),
                     example: "80e193aa-8d74-4ff6-af1a-91cc2d6cef8a",
                 ),
-                new OA\Parameter(
+                new OAS\Parameter(
                     name: "timestamp",
                     in: "query",
                     required: true,
                     description: "The timestamp of the album in epoch seconds",
-                    schema: new OA\Schema(type: "integer"),
+                    schema: new OAS\Schema(type: "integer"),
                     example: 1755714600
                 )
             ],
             responses: [
-                new OA\Response(
+                new OAS\Response(
                     response: 201,
                     description: "Success. Created an album for a place with the specified identifier.",
-                    content: new OA\JsonContent(ref: "#/components/schemas/Album")
+                    content: new OAS\MediaType\Json(ref: "#/components/schemas/Album")
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 400,
                     description: "Bad Request. The request had invalid syntax or could not be fulfilled.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Bad Request",
                                 ref: "#/components/examples/BadRequest"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 401,
                     description: "Unauthorized. The request required user authentication.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Unauthorized",
                                 ref: "#/components/examples/Unauthorized"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 403,
                     description: "Forbidden. The user did not have access to the requested resource.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Forbidden",
                                 ref: "#/components/examples/Forbidden"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 404,
                     description: "Not Found. The requested resource did not exist.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Not Found",
                                 ref: "#/components/examples/NotFound"
                             )
@@ -1665,96 +1634,94 @@
             return $this->photoService->createAlbum($place->getPlaceIdentifier(), $timestamp);
         }
 
-        #[OA\Patch(
+        #[OAS\Operation\Patch(
             path: "/places/{placeId}/albums/{albumId}",
             summary: "Update an album for a place with the specified identifier",
             operationId: "updatePlaceAlbum",
             tags: ["Places"],
-            security: [ ["bearerAuth" => []] ],
-            requestBody: new OA\RequestBody(
+            security: [ new OAS\Security\Requirement(scheme: "bearerAuth") ],
+            requestBody: new OAS\RequestBody(
                 required: true,
-                content: new OA\JsonContent(
+                content: new OAS\MediaType\Json(
                     type: "object",
                     properties: [
-                        new OA\Property(
+                        new OAS\Property(
                             property: "reviewed",
-                            type: "boolean",
-                            description: "Whether the album has been reviewed or not",
-                            example: true
+                            schema: new OAS\Schema(type: "boolean", description: "Whether the album has been reviewed or not", example: true)
                         )
                     ]
                 )
             ),
             parameters: [
-                new OA\Parameter(
+                new OAS\Parameter(
                     name: "placeId",
                     in: "path",
                     required: true,
                     description: "The identifier of the place",
-                    schema: new OA\Schema(type: "string"),
+                    schema: new OAS\Schema(type: "string"),
                     example: "80e193aa-8d74-4ff6-af1a-91cc2d6cef8a",
                 ),
-                new OA\Parameter(
+                new OAS\Parameter(
                     name: "albumId",
                     in: "path",
                     required: true,
                     description: "The identifier of the album",
-                    schema: new OA\Schema(type: "string"),
+                    schema: new OAS\Schema(type: "string"),
                     example: "95d623f3-5891-4de6-ba8b-fe3d8ba45e8d",
                 )
             ],
             responses: [
-                new OA\Response(
+                new OAS\Response(
                     response: 200,
                     description: "Success. Updated an album for a place with the specified identifier.",
-                    content: new OA\JsonContent(ref: "#/components/schemas/Album")
+                    content: new OAS\MediaType\Json(ref: "#/components/schemas/Album")
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 400,
                     description: "Bad Request. The request had invalid syntax or could not be fulfilled.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Bad Request",
                                 ref: "#/components/examples/BadRequest"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 401,
                     description: "Unauthorized. The request required user authentication.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Unauthorized",
                                 ref: "#/components/examples/Unauthorized"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 403,
                     description: "Forbidden. The user did not have access to the requested resource.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Forbidden",
                                 ref: "#/components/examples/Forbidden"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 404,
                     description: "Not Found. The requested resource did not exist.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Not Found",
                                 ref: "#/components/examples/NotFound"
                             )
@@ -1797,96 +1764,96 @@
             return $place->findAlbum($albumId);
         }
 
-        #[OA\Post(
+        #[OAS\Operation\Post(
             path: "/places/{placeId}/albums/{albumId}/refresh",
             summary: "Refresh an album for a place with the specified identifier",
             operationId: "refreshPlaceAlbum",
             tags: ["Places"],
-            security: [ ["bearerAuth" => []] ],
+            security: [ new OAS\Security\Requirement(scheme: "bearerAuth") ],
             parameters: [
-                new OA\Parameter(
+                new OAS\Parameter(
                     name: "placeId",
                     in: "path",
                     required: true,
                     description: "The identifier of the place",
-                    schema: new OA\Schema(type: "string"),
+                    schema: new OAS\Schema(type: "string"),
                     example: "80e193aa-8d74-4ff6-af1a-91cc2d6cef8a",
                 ),
-                new OA\Parameter(
+                new OAS\Parameter(
                     name: "albumId",
                     in: "path",
                     required: true,
                     description: "The identifier of the album",
-                    schema: new OA\Schema(type: "string"),
+                    schema: new OAS\Schema(type: "string"),
                     example: "95d623f3-5891-4de6-ba8b-fe3d8ba45e8d",
                 ),
-                new OA\Parameter(
+                new OAS\Parameter(
                     name: "mainPhotoPosition",
                     in: "query",
                     description: "The position of the main photo of the album",
-                    schema: new OA\Schema(type: "integer"),
+                    schema: new OAS\Schema(type: "integer"),
                     example: 15,
                 ),
-                new OA\Parameter(
+                new OAS\Parameter(
                     name: "batchId",
                     in: "query",
                     description: "The identifier of the batch to create photos for",
-                    schema: new OA\Schema(type: "string"),
+                    schema: new OAS\Schema(type: "string"),
                     example: "d451237a-b280-4902-8578-f12ef1a29499",
                 ),
             ],
             responses: [
-                new OA\Response(
+                new OAS\Response(
                     response: 200,
                     description: "Success. Refreshed an album for a place with the specified identifier.",
-                    content: new OA\JsonContent(ref: "#/components/schemas/Album")
+                    content: new OAS\MediaType\Json(ref: "#/components/schemas/Album")
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 400,
                     description: "Bad Request. The request had invalid syntax or could not be fulfilled.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Bad Request",
                                 ref: "#/components/examples/BadRequest"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 401,
                     description: "Unauthorized. The request required user authentication.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Unauthorized",
                                 ref: "#/components/examples/Unauthorized"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 403,
                     description: "Forbidden. The user did not have access to the requested resource.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Forbidden",
                                 ref: "#/components/examples/Forbidden"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 404,
                     description: "Not Found. The requested resource did not exist.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Not Found",
                                 ref: "#/components/examples/NotFound"
                             )
@@ -1917,127 +1884,115 @@
             return $place->findAlbum($albumId);
         }
 
-        #[OA\Post(
+        #[OAS\Operation\Post(
             path: "/places/{placeId}/albums/{albumId}/photos",
             summary: "Create a photo for an album for a place with the specified identifier",
             operationId: "createPlaceAlbumPhoto",
             tags: ["Places"],
-            security: [ ["bearerAuth" => []] ],
+            security: [ new OAS\Security\Requirement(scheme: "bearerAuth") ],
             parameters: [
-                new OA\Parameter(
+                new OAS\Parameter(
                     name: "placeId",
                     in: "path",
                     required: true,
                     description: "The identifier of the place",
-                    schema: new OA\Schema(type: "string"),
+                    schema: new OAS\Schema(type: "string"),
                     example: "80e193aa-8d74-4ff6-af1a-91cc2d6cef8a",
                 ),
-                new OA\Parameter(
+                new OAS\Parameter(
                     name: "albumId",
                     in: "path",
                     required: true,
                     description: "The identifier of the album",
-                    schema: new OA\Schema(type: "string"),
+                    schema: new OAS\Schema(type: "string"),
                     example: "95d623f3-5891-4de6-ba8b-fe3d8ba45e8d",
                 )
             ],
-            requestBody: new OA\RequestBody(
+            requestBody: new OAS\RequestBody(
                 required: true,
-                content: new OA\JsonContent(
+                content: new OAS\MediaType\Json(
                     type: "object",
                     required: ["fileName", "data"],
                     properties: [
-                        new OA\Property(
+                        new OAS\Property(
                             property: "fileName",
-                            type: "string",
-                            description: "The original name of the uploaded file",
-                            example: "DSC_0001.jpg"
+                            schema: new OAS\Schema(type: "string", description: "The original name of the uploaded file", example: "DSC_0001.jpg")
                         ),
-                        new OA\Property(
+                        new OAS\Property(
                             property: "batchId",
-                            type: "string",
-                            description: "The identifier for the current upload batch",
-                            example: "39e5816f-8d47-4545-ac1b-c42bcf6a3f13"
+                            schema: new OAS\Schema(type: "string", description: "The identifier for the current upload batch", example: "39e5816f-8d47-4545-ac1b-c42bcf6a3f13")
                         ),
-                        new OA\Property(
+                        new OAS\Property(
                             property: "expectedBatchSize",
-                            type: "integer",
-                            description: "The total number of photos expected in the batch",
-                            example: 10
+                            schema: new OAS\Schema(type: "integer", description: "The total number of photos expected in the batch", example: 10)
                         ),
-                        new OA\Property(
+                        new OAS\Property(
                             property: "batchPosition",
-                            type: "integer",
-                            description: "The zero-based index of the photo within the batch",
-                            example: 3
+                            schema: new OAS\Schema(type: "integer", description: "The zero-based index of the photo within the batch", example: 3)
                         ),
-                        new OA\Property(
+                        new OAS\Property(
                             property: "replacedPhotoId",
-                            type: "string",
-                            description: "The ID of the photo being replaced",
-                            example: "87122d18-1ab1-4d2a-8340-858b94dbb76e"
+                            schema: new OAS\Schema(type: "string", description: "The ID of the photo being replaced", example: "87122d18-1ab1-4d2a-8340-858b94dbb76e")
                         ),
-                        new OA\Property(
+                        new OAS\Property(
                             property: "data",
-                            type: "string",
-                            description: "The Base64-encoded data representing the photo",
-                            example: "kMuvQKDPessd0F9iA92L4zYs9kXWD16RArp3IbMxTaTdW8avf6ajPwTeUvpRSibB"
+                            schema: new OAS\Schema(type: "string", description: "The Base64-encoded data representing the photo", example: "kMuvQKDPessd0F9iA92L4zYs9kXWD16RArp3IbMxTaTdW8avf6ajPwTeUvpRSibB")
                         )
                     ]
                 )
             ),
             responses: [
-                new OA\Response(
+                new OAS\Response(
                     response: 201,
                     description: "Success. Create a photo for an album for a place with the specified identifier.",
-                    content: new OA\JsonContent(ref: "#/components/schemas/PendingPhoto")
+                    content: new OAS\MediaType\Json(ref: "#/components/schemas/PendingPhoto")
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 400,
                     description: "Bad Request. The request had invalid syntax or could not be fulfilled.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Bad Request",
                                 ref: "#/components/examples/BadRequest"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 401,
                     description: "Unauthorized. The request required user authentication.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Unauthorized",
                                 ref: "#/components/examples/Unauthorized"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 403,
                     description: "Forbidden. The user did not have access to the requested resource.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Forbidden",
                                 ref: "#/components/examples/Forbidden"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 404,
                     description: "Not Found. The requested resource did not exist.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Not Found",
                                 ref: "#/components/examples/NotFound"
                             )
@@ -2076,82 +2031,82 @@
             throw new \InvalidArgumentException("The request body fields combination is incorrect.");
         }
 
-        #[OA\Get(
+        #[OAS\Operation\Get(
             path: "/places/{placeId}/albums/{albumId}/photos",
             summary: "Retrieve a collection of photos for an album for a place with the specified identifier",
             operationId: "listPlaceAlbumPhotos",
             tags: ["Places"],
-            security: [ ["bearerAuth" => []] ],
+            security: [ new OAS\Security\Requirement(scheme: "bearerAuth") ],
             parameters: [
-                new OA\Parameter(
+                new OAS\Parameter(
                     name: "placeId",
                     in: "path",
                     required: true,
                     description: "The identifier of the place",
-                    schema: new OA\Schema(type: "string"),
+                    schema: new OAS\Schema(type: "string"),
                     example: "80e193aa-8d74-4ff6-af1a-91cc2d6cef8a",
                 ),
-                new OA\Parameter(
+                new OAS\Parameter(
                     name: "albumId",
                     in: "path",
                     required: true,
                     description: "The identifier of the album",
-                    schema: new OA\Schema(type: "string"),
+                    schema: new OAS\Schema(type: "string"),
                     example: "95d623f3-5891-4de6-ba8b-fe3d8ba45e8d",
                 )
             ],
             responses: [
-                new OA\Response(
+                new OAS\Response(
                     response: 200,
                     description: "Success. Retrieved a collection of photos for an album for a place with the specified identifier.",
-                    content: new OA\JsonContent(ref: "#/components/schemas/Photo")
+                    content: new OAS\MediaType\Json(ref: "#/components/schemas/Photo")
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 400,
                     description: "Bad Request. The request had invalid syntax or could not be fulfilled.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Bad Request",
                                 ref: "#/components/examples/BadRequest"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 401,
                     description: "Unauthorized. The request required user authentication.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Unauthorized",
                                 ref: "#/components/examples/Unauthorized"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 403,
                     description: "Forbidden. The user did not have access to the requested resource.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Forbidden",
                                 ref: "#/components/examples/Forbidden"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 404,
                     description: "Not Found. The requested resource did not exist.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Not Found",
                                 ref: "#/components/examples/NotFound"
                             )

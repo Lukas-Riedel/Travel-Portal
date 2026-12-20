@@ -1,31 +1,25 @@
 <?php
     namespace Core\Service\Index;
 
-    use OpenApi\Attributes as OA;
+    use OpenApi\Spec as OAS;
 
-    #[OA\Schema(
+    #[OAS\Schema(
         schema: "NearestNeighbour",
         type: "object",
         description: "A class representing a nearest neighbour",
         required: ["entityId", "score"],
         properties: [
-            new OA\Property(
+            new OAS\Property(
                 property: "entityId",
-                type: "string",
-                description: "The identifier of the neighbour",
-                example: "c799fd70-cbc1-4624-992f-a3c740706f8a"
+                schema: new OAS\Schema(type: "string", description: "The identifier of the neighbour", example: "c799fd70-cbc1-4624-992f-a3c740706f8a")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "parentEntityId",
-                description: "The identifier of the parent of the neighbour",
-                example: "ffc88058-e796-48bd-81b8-3ba819826bf2"
+                schema: new OAS\Schema(description: "The identifier of the parent of the neighbour", example: "ffc88058-e796-48bd-81b8-3ba819826bf2")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "score",
-                type: "number",
-                format: "float",
-                description: "The similarity to the neighbour",
-                example: 0.75431
+                schema: new OAS\Schema(type: "number", format: "float", description: "The similarity to the neighbour", example: 0.75431)
             )
         ]
     )]

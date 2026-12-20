@@ -2,32 +2,25 @@
 
     namespace Core\Service\Fitness;
 
-    use OpenApi\Attributes as OA;
+    use OpenApi\Spec as OAS;
 
-    #[OA\Schema(
+    #[OAS\Schema(
         schema: "Fitness",
         type: "object",
         description: "A class representing a fitness record",
         required: ["steps", "seconds", "distance"],
         properties: [
-            new OA\Property(
+            new OAS\Property(
                 property: "steps",
-                type: "integer",
-                description: "The number of steps taken within the record",
-                example: 8742
+                schema: new OAS\Schema(type: "integer", description: "The number of steps taken within the record", example: 8742)
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "seconds",
-                type: "integer",
-                description: "The duration of the activity in seconds within the record",
-                example: 3721
+                schema: new OAS\Schema(type: "integer", description: "The duration of the activity in seconds within the record", example: 3721)
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "distance",
-                type: "number",
-                format: "float",
-                description: "The distance covered in kilometers within the record",
-                example: 6.4
+                schema: new OAS\Schema(type: "number", format: "float", description: "The distance covered in kilometers within the record", example: 6.4)
             )
         ]
     )]

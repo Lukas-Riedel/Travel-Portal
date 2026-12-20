@@ -1,50 +1,37 @@
 <?php
     namespace Core\Service\TimeTracking;
 
-    use OpenApi\Attributes as OA;
+    use OpenApi\Spec as OAS;
     
-    #[OA\Schema(
+    #[OAS\Schema(
         schema: "TimeTrackingEvent",
         type: "object",
         description: "A class representing a time tracking event",
         required: ["id", "description", "hours", "timestamp", "type", "balance"],
         properties: [
-            new OA\Property(
+            new OAS\Property(
                 property: "id",
-                type: "string",
-                description: "The unique identifier of the time tracking event",
-                example: "c799fd70-cbc1-4624-992f-a3c740706f8a"
+                schema: new OAS\Schema(type: "string", description: "The unique identifier of the time tracking event", example: "c799fd70-cbc1-4624-992f-a3c740706f8a")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "description",
-                type: "string",
-                description: "The description of the time tracking event",
-                example: "Integrating Redis to Scanner Worker"
+                schema: new OAS\Schema(type: "string", description: "The description of the time tracking event", example: "Integrating Redis to Scanner Worker")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "hours",
-                description: "The hours of the time tracking event",
-                type: "number",
-                format: "float",
-                example: 1.6
+                schema: new OAS\Schema(description: "The hours of the time tracking event", type: "number", format: "float", example: 1.6)
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "timestamp",
-                type: "integer",
-                description: "The time of the time tracking event in epoch seconds",
-                example: 1753912800
+                schema: new OAS\Schema(type: "integer", description: "The time of the time tracking event in epoch seconds", example: 1753912800)
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "type",
-                description: "The type of the time tracking event",
-                ref: "#/components/schemas/TimeTrackingEventType"
+                schema: new OAS\Schema(description: "The type of the time tracking event", ref: "#/components/schemas/TimeTrackingEventType")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "balance",
-                description: "The current balance of the current type with the time tracking event",
-                type: "number",
-                format: "float",
-                example: 6.4
+                schema: new OAS\Schema(description: "The current balance of the current type with the time tracking event", type: "number", format: "float", example: 6.4)
             )
         ]
     )]

@@ -2,41 +2,33 @@
     namespace Core\Service\Label;
 
     use Core\Service\Highlight\Highlight;
-    use OpenApi\Attributes as OA;
+    use OpenApi\Spec as OAS;
 
-    #[OA\Schema(
+    #[OAS\Schema(
         schema: "Label",
         type: "object",
         description: "A class representing a label",
         required: ["id", "name"],
         properties: [
-            new OA\Property(
+            new OAS\Property(
                 property: "id",
-                type: "string",
-                description: "The unique identifier of the label",
-                example: "c799fd70-cbc1-4624-992f-a3c740706f8a"
+                schema: new OAS\Schema(type: "string", description: "The unique identifier of the label", example: "c799fd70-cbc1-4624-992f-a3c740706f8a")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "name",
-                type: "string",
-                description: "The name of the label",
-                example: "City"
+                schema: new OAS\Schema(type: "string", description: "The name of the label", example: "City")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "metadata",
-                description: "The metadata of the label",
-                ref: "#/components/schemas/LabelMetadata"
+                schema: new OAS\Schema(description: "The metadata of the label", ref: "#/components/schemas/LabelMetadata")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "mainHighlight",
-                description: "The main highlight of the label",
-                ref: "#/components/schemas/Highlight"
+                schema: new OAS\Schema(description: "The main highlight of the label", ref: "#/components/schemas/Highlight")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "highlights",
-                description: "The highlights of the label",
-                type: "array",
-                items: new OA\Items(ref: "#/components/schemas/Highlight")
+                schema: new OAS\Schema(description: "The highlights of the label", type: "array", items: new OAS\Schema\Items(ref: "#/components/schemas/Highlight"))
             )
         ]
     )]

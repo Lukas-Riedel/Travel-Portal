@@ -1,9 +1,9 @@
 <?php
     namespace Core\Service\Label;
     
-    use OpenApi\Attributes as OA;
+    use OpenApi\Spec as OAS;
     
-    #[OA\Schema(
+    #[OAS\Schema(
         schema: "LabelIncludedEntity",
         type: "string",
         description: "The entity of the label"

@@ -1,13 +1,13 @@
 <?php
     namespace Core\OpenAPI;
 
-    use OpenApi\Attributes as OA;
+    use OpenApi\Spec as OAS;
 
-    #[OA\Info(
+    #[OAS\Info(
         title: "Core API",
         version: "1.0.0"
     )]
-    #[OA\SecurityScheme(
+    #[OAS\Security\Scheme(
         securityScheme: "bearerAuth",
         type: "http",
         scheme: "bearer",

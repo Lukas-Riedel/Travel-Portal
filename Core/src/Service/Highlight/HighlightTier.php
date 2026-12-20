@@ -1,9 +1,9 @@
 <?php
     namespace Core\Service\Highlight;
 
-    use OpenApi\Attributes as OA;
+    use OpenApi\Spec as OAS;
 
-    #[OA\Schema(
+    #[OAS\Schema(
         schema: "HighlightTier",
         type: "string",
         description: "An enum representing a highlight quality tier"

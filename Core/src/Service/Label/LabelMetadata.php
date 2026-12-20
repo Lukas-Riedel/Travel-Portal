@@ -1,18 +1,16 @@
 <?php
     namespace Core\Service\Label;
 
-    use OpenApi\Attributes as OA;
+    use OpenApi\Spec as OAS;
 
-    #[OA\Schema(
+    #[OAS\Schema(
         schema: "LabelMetadata",
         type: "object",
         description: "A class representing metadata of a label",
         properties: [
-            new OA\Property(
+            new OAS\Property(
                 property: "unicode",
-                type: "string",
-                description: "The unicode of the label",
-                example: "1f3d9"
+                schema: new OAS\Schema(type: "string", description: "The unicode of the label", example: "1f3d9")
             )
         ]
     )]

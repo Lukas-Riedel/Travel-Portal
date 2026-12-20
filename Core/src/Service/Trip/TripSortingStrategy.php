@@ -1,9 +1,9 @@
 <?php
     namespace Core\Service\Trip;
 
-    use OpenApi\Attributes as OA;
+    use OpenApi\Spec as OAS;
     
-    #[OA\Schema(
+    #[OAS\Schema(
         schema: "TripSortingStrategy",
         type: "string",
         description: "The sorting strategy of the trips"
