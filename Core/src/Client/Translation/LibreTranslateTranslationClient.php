@@ -1,38 +1,25 @@
 <?php
     namespace Core\Client\Translation;
 
-    use Common\Client\Cache\CacheClient;
     use Common\Client\Http\HttpClient;
     use Common\Client\Http\HttpMethod;
-    use Core\Common\CommonConstants;
 
     class LibreTranslateTranslationClient implements TranslationClient {
 
         private const TRANSLATION_API_ENDPOINT_PATH = "/translate";
-        
-        private const TRANSLATED_TEXT_CACHE_KEY_FORMAT = "LibreTranslateTranslationClient:TranslatedText:%s:%s:%s";
-        private const TRANSLATED_TEXT_CACHE_TTL = CommonConstants::ONE_YEAR_SECONDS;
 
         private readonly HttpClient $httpClient;
-        private readonly CacheClient $distributedCacheClient;
         
         private readonly string $libreTranslateHost;
         private readonly int $libreTranslatePort;
 
-        public function __construct(HttpClient $httpClient, CacheClient $distributedCacheClient, string $libreTranslateHost, int $libreTranslatePort) {
+        public function __construct(HttpClient $httpClient, string $libreTranslateHost, int $libreTranslatePort) {
             $this->httpClient = $httpClient;
-            $this->distributedCacheClient = $distributedCacheClient;
             $this->libreTranslateHost = $libreTranslateHost;
             $this->libreTranslatePort = $libreTranslatePort;
         }
         
-        public function translate(string $text, string $sourceLanguage, string $targetLanguage) : string {
-            $cacheKey = sprintf(self::TRANSLATED_TEXT_CACHE_KEY_FORMAT, $sourceLanguage, $targetLanguage, hash("sha256", $text));
-            $cachedTranslation = $this->distributedCacheClient->get($cacheKey, self::TRANSLATED_TEXT_CACHE_TTL);
-            if ($cachedTranslation !== null) {
-                return $cachedTranslation;
-            }
-
+        public function translate(string $text, string $sourceLanguage, string $targetLanguage) : ?string {
             $payload = array(
                 "q" => $text,
                 "source" => $sourceLanguage,
@@ -45,10 +32,9 @@
                 array("Content-Type: application/json"), json_encode($payload));
                 
             if ($response === false) {
-                return $text;
+                return null;
             }
 
-            $this->distributedCacheClient->set($cacheKey, $response["translatedText"], self::TRANSLATED_TEXT_CACHE_TTL);
             return $response["translatedText"];
         }
 

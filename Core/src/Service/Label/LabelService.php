@@ -124,7 +124,7 @@
             $places = $this->placeService->getRegularPlaces(null, $labelId, null, null, null, null, null,
                 null, time(), null, null, array(), PlaceSortingStrategy::ScoreDescending);
             // TODO: Do not harcode the language here. The value depends on language that the label name is written in.
-            $translatedLabelName = $this->translationClient->translate($label->getName(), "cs", self::KEYWORD_LANGUAGE);
+            $translatedLabelName = $this->translationClient->translate($label->getName(), "cs", self::KEYWORD_LANGUAGE) ?? $label->getName();
             $selectedPhotoIds = $this->indexService->getSelectedPhotoIdsForLabel(array_map(fn($place) => $place->getId(), $places), $translatedLabelName, $count,
                 $label->getMainHighlight()?->getPhoto()?->getId(), array_filter(array_map(fn($place) => $place->getMainHighlight()?->getPhoto()?->getId(), $places)));
 

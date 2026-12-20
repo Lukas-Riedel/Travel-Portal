@@ -135,7 +135,7 @@
                 foreach ($this->getPublicHolidayEvents($categoryIdentifier) as &$event) {
                     if ($event->getStart() > time()) {
                         $date = getdate($event->getStart());
-                        $fetchedHolidays[] = new PublicHoliday($this->translationClient->translate($event->getSummary(), self::PUBLIC_HOLIDAY_NAME_SOURCE_LANGUAGE, self::PUBLIC_HOLIDAY_NAME_TARGET_LANGUAGE),
+                        $fetchedHolidays[] = new PublicHoliday($this->translationClient->translate($event->getSummary(), self::PUBLIC_HOLIDAY_NAME_SOURCE_LANGUAGE, self::PUBLIC_HOLIDAY_NAME_TARGET_LANGUAGE) ?? $event->getSummary(),
                             $categoryIdentifier->getName(), $date["mday"] . "." . $date["mon"] . "." . $date["year"]);                    
                     }
                 }

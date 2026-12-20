@@ -24,7 +24,10 @@
     use Core\Client\Http\FlareSolverrHttpClient;
     use Core\Client\Messaging\RabbitMQMessagingClient;
     use Core\Client\Search\OpenSearchClient;
+    use Core\Client\Translation\CachingTranslationClient;
+    use Core\Client\Translation\CompositeTranslationClient;
     use Core\Client\Translation\LibreTranslateTranslationClient;
+    use Core\Client\Translation\MicrosoftAzureTranslationClient;
     use Core\Event\EventPublisher;
     use Core\Event\RabbitMQEventListener;
     use Core\Event\Scheduler;
@@ -129,7 +132,10 @@
     $httpClient = new StandardHttpClient(getenv("APP_NAME"), $loggingContext, $logger, array(getenv("EXCHANGE_RATE_API_KEY"), getenv("BACKEND_GOOGLE_MAPS_API_KEY")));
     $extendedHttpClient = new ExtendedHttpClient($httpClient);
     $flareSolverrHttpClient = new FlareSolverrHttpClient($extendedHttpClient, getenv("FLARESOLVERR_HOST"), getenv("FLARESOLVERR_PORT"), $logger);
-    $translationClient = new LibreTranslateTranslationClient($extendedHttpClient, $distributedCacheClient, getenv("LIBRE_TRANSLATE_HOST"), getenv("LIBRE_TRANSLATE_PORT"));
+    $microsoftAzureTranslationClient = new MicrosoftAzureTranslationClient($extendedHttpClient, $logger, getenv("MICROSOFT_AZURE_TRANSLATOR_API_KEY"), getenv("MICROSOFT_AZURE_TRANSLATOR_REGION"));
+    $cachingMicrosoftAzureTranslationClient = new CachingTranslationClient($microsoftAzureTranslationClient, $distributedCacheClient);
+    $libreTranslateTranslationClient = new LibreTranslateTranslationClient($extendedHttpClient, getenv("LIBRE_TRANSLATE_HOST"), getenv("LIBRE_TRANSLATE_PORT"));
+    $translationClient = new CompositeTranslationClient(array($cachingMicrosoftAzureTranslationClient, $libreTranslateTranslationClient), $logger);
     $exchangeRateClient = new ExchangeRateApiExchangeRateClient($extendedHttpClient, $logger, getenv("EXCHANGE_RATE_API_KEY"));
     $flightClient = new FlightRadar24FlightClient($flareSolverrHttpClient);
     $actualForecastClient = new OpenMeteoActualForecastClient($extendedHttpClient, $distributedCacheClient, explode(",", getenv("ACTUAL_WEATHER_FORECAST_MODELS")), explode(",", getenv("ACTUAL_WEATHER_FORECAST_REFRESH_HOURS")), getenv("ACTUAL_WEATHER_FORECAST_CLOUD_COVER_CONFIDENCE_COEFFICIENT"));

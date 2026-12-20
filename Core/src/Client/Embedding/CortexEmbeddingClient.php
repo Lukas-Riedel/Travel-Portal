@@ -52,7 +52,7 @@
                 return $cachedEmbedding;
             }
 
-            $embeddingText = $language === self::TEXT_EMBEDDING_TARGET_LANGUAGE ? $text : $this->translationClient->translate($text, $language, self::TEXT_EMBEDDING_TARGET_LANGUAGE);
+            $embeddingText = $language === self::TEXT_EMBEDDING_TARGET_LANGUAGE ? $text : ($this->translationClient->translate($text, $language, self::TEXT_EMBEDDING_TARGET_LANGUAGE) ?? $text);
             $payload = array("data" => $embeddingText);
 
             $response = $this->httpClient->executeRequest(HttpMethod::POST, $this->getCortexBaseUrl() . self::TEXT_EMBEDDING_API_ENDPOINT_PATH,
