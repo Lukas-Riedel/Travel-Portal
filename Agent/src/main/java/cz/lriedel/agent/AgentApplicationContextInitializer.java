@@ -4,7 +4,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import cz.lriedel.agent.client.CoreClient;
 import cz.lriedel.agent.client.HttpEntityProvider;
 import cz.lriedel.agent.client.IamClient;
-import org.springframework.boot.restclient.RestTemplateBuilder;
 import org.springframework.context.ApplicationContextInitializer;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.core.env.ConfigurableEnvironment;
@@ -14,7 +13,7 @@ import org.springframework.core.env.PropertySource;
 import org.springframework.core.env.StandardEnvironment;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.RestClient;
 import org.springframework.web.util.DefaultUriBuilderFactory;
 import org.springframework.web.util.UriBuilderFactory;
 
@@ -55,9 +54,9 @@ public class AgentApplicationContextInitializer implements ApplicationContextIni
         String agentClientSecret = Objects.requireNonNull(environment.getProperty(AGENT_CLIENT_SECRET_PROPERTY_PLACEHOLDER),
                 "The Agent Client Secret cannot be null.");
 
-        RestTemplate iamRestTemplate = new RestTemplateBuilder().rootUri(iamUrl)
+        RestClient iamRestClient = RestClient.builder().baseUrl(iamUrl)
                 .defaultHeader(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE).build();
-        IamClient iamClient = new IamClient(iamRestTemplate, objectMapper);
+        IamClient iamClient = new IamClient(iamRestClient, objectMapper);
 
         MutablePropertySources sources = environment.getPropertySources();
         sources.addAfter(StandardEnvironment.SYSTEM_ENVIRONMENT_PROPERTY_SOURCE_NAME,
@@ -71,9 +70,9 @@ public class AgentApplicationContextInitializer implements ApplicationContextIni
 
     private PropertySource<?> createPropertySource(String name, String coreBaseUrl, Supplier<String> tokenSupplier,
             UnaryOperator<Map<String, Object>> propertiesExtractor) {
-        RestTemplate coreRestTemplate = new RestTemplateBuilder().rootUri(coreBaseUrl)
+        RestClient coreRestClient = RestClient.builder().baseUrl(coreBaseUrl)
                 .defaultHeader(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE).build();
-        CoreClient coreClient = new CoreClient(coreRestTemplate, new HttpEntityProvider(objectMapper, loggingContext, tokenSupplier),
+        CoreClient coreClient = new CoreClient(coreRestClient, new HttpEntityProvider(objectMapper, loggingContext, tokenSupplier),
                 uriBuilderFactory);
 
         return new MapPropertySource(name, propertiesExtractor.apply(coreClient.getConfiguration()));

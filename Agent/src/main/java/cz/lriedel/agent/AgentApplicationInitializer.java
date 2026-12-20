@@ -1,6 +1,5 @@
 package cz.lriedel.agent;
 
-import com.google.common.collect.Iterables;
 import cz.lriedel.agent.client.CoreClient;
 import cz.lriedel.agent.client.UserTokenSupplier;
 import cz.lriedel.agent.persistance.Configuration;
@@ -87,8 +86,8 @@ class AgentApplicationInitializer implements ApplicationRunner {
             log.info("Logging in with the provided credentials...");
 
             userTokenSupplier.login(
-                    Iterables.getOnlyElement(args.getOptionValues(USERNAME_ARGUMENT_NAME)),
-                    Iterables.getOnlyElement(args.getOptionValues(PASSWORD_ARGUMENT_NAME))
+                    getOnlyOptionValue(args, USERNAME_ARGUMENT_NAME),
+                    getOnlyOptionValue(args, PASSWORD_ARGUMENT_NAME)
             );
 
             log.info("Successfully logged in!");
@@ -109,5 +108,14 @@ class AgentApplicationInitializer implements ApplicationRunner {
         }
 
         return true;
+    }
+
+    private static String getOnlyOptionValue(ApplicationArguments args, String optionName) {
+        List<String> values = args.getOptionValues(optionName);
+        if (values == null || values.size() != 1) {
+            throw new IllegalArgumentException("Expected exactly one value for option '" + optionName + "'.");
+        }
+
+        return values.getFirst();
     }
 }

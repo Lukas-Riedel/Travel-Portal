@@ -10,9 +10,9 @@ import cz.lriedel.agent.model.request.PhotoPrototype;
 import lombok.SneakyThrows;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.core.ParameterizedTypeReference;
-import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpEntity;
 import org.springframework.stereotype.Component;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.RestClient;
 import org.springframework.web.util.UriBuilder;
 import org.springframework.web.util.UriBuilderFactory;
 
@@ -22,7 +22,6 @@ import java.time.Instant;
 import java.util.Base64;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 
 import static cz.lriedel.agent.AgentApplicationConfiguration.CORE_SERVICE_QUALIFIER;
 
@@ -42,13 +41,13 @@ public class CoreClient {
     private static final ParameterizedTypeReference<List<Photo>> PHOTOS_LIST_TYPE_REFERENCE = new ParameterizedTypeReference<>() {};
     private static final ParameterizedTypeReference<Map<String, Object>> CONFIGURATION_MAP_TYPE_REFERENCE = new ParameterizedTypeReference<>() {};
 
-    private final RestTemplate restTemplate;
+    private final RestClient restClient;
     private final HttpEntityProvider httpEntityProvider;
     private final UriBuilderFactory uriBuilderFactory;
 
-    public CoreClient(@Qualifier(CORE_SERVICE_QUALIFIER) RestTemplate restTemplate, HttpEntityProvider httpEntityProvider,
+    public CoreClient(@Qualifier(CORE_SERVICE_QUALIFIER) RestClient restClient, HttpEntityProvider httpEntityProvider,
             @Qualifier(CORE_SERVICE_QUALIFIER) UriBuilderFactory uriBuilderFactory) {
-        this.restTemplate = restTemplate;
+        this.restClient = restClient;
         this.httpEntityProvider = httpEntityProvider;
         this.uriBuilderFactory = uriBuilderFactory;
     }
@@ -56,29 +55,32 @@ public class CoreClient {
     public List<Place> getPlaces() {
         URI uri = uriBuilderFactory.builder().path(GET_PLACES_ENDPOINT_PATH).queryParam("include", "dates").build();
 
-        return Objects.requireNonNull(
-                restTemplate.exchange(uri, HttpMethod.GET, httpEntityProvider.getEmptyHttpEntity(), PLACES_LIST_TYPE_REFERENCE).getBody());
+        return restClient.get().uri(uri).headers(headers -> headers(httpEntityProvider.getEmptyHttpEntity(), headers))
+                .retrieve().requiredBody(PLACES_LIST_TYPE_REFERENCE);
     }
 
     public List<Place> getPlacesByPhotoId(String photoId) {
         URI uri = uriBuilderFactory.builder().path(GET_PLACES_ENDPOINT_PATH).queryParam("include", "dates").queryParam("photoId", photoId).build();
 
-        return Objects.requireNonNull(
-                restTemplate.exchange(uri, HttpMethod.GET, httpEntityProvider.getEmptyHttpEntity(), PLACES_LIST_TYPE_REFERENCE).getBody());
+        return restClient.get().uri(uri).headers(headers -> headers(httpEntityProvider.getEmptyHttpEntity(), headers))
+                .retrieve().requiredBody(PLACES_LIST_TYPE_REFERENCE);
     }
 
     @SneakyThrows
     public void registerDevice(String id, Map<String, Object> data) {
         DevicePrototype devicePrototype = DevicePrototype.builder().id(id).data(data).build();
 
-        restTemplate.postForObject(CREATE_DEVICE_ENDPOINT_PATH, httpEntityProvider.getHttpEntity(devicePrototype), Void.class);
+        HttpEntity<String> request = httpEntityProvider.getHttpEntity(devicePrototype);
+        restClient.post().uri(CREATE_DEVICE_ENDPOINT_PATH).headers(headers -> headers(request, headers))
+                .body(request.getBody()).retrieve().toBodilessEntity();
     }
 
     public Album createAlbum(String placeId, Instant timestamp) {
         URI uri = uriBuilderFactory.builder().path(CREATE_PLACE_ALBUM_ENDPOINT_PATH).queryParam("timestamp", timestamp.getEpochSecond())
                 .build(placeId);
 
-        return Objects.requireNonNull(restTemplate.postForObject(uri, httpEntityProvider.getEmptyHttpEntity(), Album.class));
+        return restClient.post().uri(uri).headers(headers -> headers(httpEntityProvider.getEmptyHttpEntity(), headers))
+                .retrieve().requiredBody(Album.class);
     }
 
     public PendingPhoto uploadPhoto(String placeId, String albumId, String fileName, String replacedPhotoId, byte[] data) {
@@ -87,7 +89,9 @@ public class CoreClient {
 
         URI uri = uriBuilderFactory.builder().path(CREATE_PLACE_ALBUM_PHOTO_ENDPOINT_PATH).build(placeId, albumId);
 
-        return Objects.requireNonNull(restTemplate.postForObject(uri, httpEntityProvider.getHttpEntity(photoPrototype), PendingPhoto.class));
+        HttpEntity<String> request = httpEntityProvider.getHttpEntity(photoPrototype);
+        return restClient.post().uri(uri).headers(headers -> headers(request, headers)).body(request.getBody())
+                .retrieve().requiredBody(PendingPhoto.class);
     }
 
     public PendingPhoto uploadPhoto(String placeId, String albumId, String fileName, String batchId, int expectedBatchSize, int batchPosition, byte[] data) {
@@ -96,14 +100,16 @@ public class CoreClient {
 
         URI uri = uriBuilderFactory.builder().path(CREATE_PLACE_ALBUM_PHOTO_ENDPOINT_PATH).build(placeId, albumId);
 
-        return Objects.requireNonNull(restTemplate.postForObject(uri, httpEntityProvider.getHttpEntity(photoPrototype), PendingPhoto.class));
+        HttpEntity<String> request = httpEntityProvider.getHttpEntity(photoPrototype);
+        return restClient.post().uri(uri).headers(headers -> headers(request, headers)).body(request.getBody())
+                .retrieve().requiredBody(PendingPhoto.class);
     }
 
     public List<Photo> getPhotos(String placeId, String albumId) {
         URI uri = uriBuilderFactory.builder().path(GET_PLACE_ALBUM_PHOTOS_ENDPOINT_PATH).build(placeId, albumId);
 
-        return Objects.requireNonNull(
-                restTemplate.exchange(uri, HttpMethod.GET, httpEntityProvider.getEmptyHttpEntity(), PHOTOS_LIST_TYPE_REFERENCE).getBody());
+        return restClient.get().uri(uri).headers(headers -> headers(httpEntityProvider.getEmptyHttpEntity(), headers))
+                .retrieve().requiredBody(PHOTOS_LIST_TYPE_REFERENCE);
     }
 
     public Album refreshAlbum(String placeId, String albumId, @Nullable Integer mainPhotoPosition, @Nullable String batchId) {
@@ -119,17 +125,25 @@ public class CoreClient {
 
         URI uri = uriBuilder.build(placeId, albumId);
 
-        return Objects.requireNonNull(restTemplate.postForObject(uri, httpEntityProvider.getEmptyHttpEntity(), Album.class));
+        return restClient.post().uri(uri).headers(headers -> headers(httpEntityProvider.getEmptyHttpEntity(), headers))
+                .retrieve().requiredBody(Album.class);
     }
 
     public void createEvent(String name, Map<String, Object> args) {
         EventPrototype eventPrototype = EventPrototype.builder().name(name).args(args).build();
 
-        restTemplate.postForObject(CREATE_EVENT_ENDPOINT_PATH, httpEntityProvider.getHttpEntity(eventPrototype), Void.class);
+        HttpEntity<String> request = httpEntityProvider.getHttpEntity(eventPrototype);
+        restClient.post().uri(CREATE_EVENT_ENDPOINT_PATH).headers(headers -> headers(request, headers))
+                .body(request.getBody()).retrieve().toBodilessEntity();
     }
 
     public Map<String, Object> getConfiguration() {
-        return Objects.requireNonNull(restTemplate.exchange(GET_CONFIGURATION_ENDPOINT_PATH, HttpMethod.GET, httpEntityProvider.getEmptyHttpEntity(),
-                CONFIGURATION_MAP_TYPE_REFERENCE).getBody());
+        return restClient.get().uri(GET_CONFIGURATION_ENDPOINT_PATH)
+                .headers(headers -> headers(httpEntityProvider.getEmptyHttpEntity(), headers))
+                .retrieve().requiredBody(CONFIGURATION_MAP_TYPE_REFERENCE);
+    }
+
+    private static void headers(HttpEntity<?> entity, org.springframework.http.HttpHeaders headers) {
+        headers.putAll(entity.getHeaders());
     }
 }

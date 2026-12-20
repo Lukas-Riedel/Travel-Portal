@@ -14,11 +14,13 @@ import org.springframework.amqp.core.Queue;
 import org.springframework.amqp.core.QueueBuilder;
 import org.springframework.amqp.rabbit.annotation.EnableRabbit;
 import org.springframework.amqp.rabbit.config.AbstractRabbitListenerContainerFactory;
+import org.springframework.amqp.rabbit.config.SimpleRabbitListenerContainerFactory;
+import org.springframework.amqp.rabbit.connection.CachingConnectionFactory;
+import org.springframework.amqp.rabbit.core.RabbitAdmin;
 import org.springframework.beans.BeansException;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.beans.factory.config.BeanPostProcessor;
-import org.springframework.boot.restclient.RestTemplateBuilder;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.EnableAspectJAutoProxy;
@@ -30,11 +32,15 @@ import org.springframework.retry.policy.SimpleRetryPolicy;
 import org.springframework.retry.support.RetryTemplate;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.http.client.JdkClientHttpRequestFactory;
+import org.springframework.web.client.RestClient;
 import org.springframework.web.util.DefaultUriBuilderFactory;
 import org.springframework.web.util.UriBuilderFactory;
 
 import java.time.Duration;
+import java.net.http.HttpClient;
+import java.security.KeyManagementException;
+import java.security.NoSuchAlgorithmException;
 import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -71,26 +77,52 @@ public class AgentApplicationConfiguration {
 
     @Bean
     @Qualifier(CORE_SERVICE_QUALIFIER)
-    public static RestTemplate coreRestTemplate(@Value("${service.core.url}") String serviceUrl) {
-        return new RestTemplateBuilder()
-            .rootUri(serviceUrl)
-            .defaultHeader(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
-            .defaultHeader(LoggingContext.REQUEST_ORIGIN_HEADER, DeviceType.AGENT.getValue())
-            .connectTimeout(Duration.ofSeconds(5))
-            .readTimeout(Duration.ofSeconds(30))
-            .build();
+    public static RestClient coreRestClient(@Value("${service.core.url}") String serviceUrl) {
+        return restClient(serviceUrl, Duration.ofSeconds(5), Duration.ofSeconds(30));
     }
 
     @Bean
     @Qualifier(IAM_SERVICE_QUALIFIER)
-    public static RestTemplate iamRestTemplate(@Value("${service.iam.url}") String serviceUrl) {
-        return new RestTemplateBuilder()
-            .rootUri(serviceUrl)
-            .defaultHeader(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
-            .defaultHeader(LoggingContext.REQUEST_ORIGIN_HEADER, DeviceType.AGENT.getValue())
-            .connectTimeout(Duration.ofSeconds(5))
-            .readTimeout(Duration.ofSeconds(10))
-            .build();
+    public static RestClient iamRestClient(@Value("${service.iam.url}") String serviceUrl) {
+        return restClient(serviceUrl, Duration.ofSeconds(5), Duration.ofSeconds(10));
+    }
+
+    @Bean
+    public static CachingConnectionFactory rabbitConnectionFactory(
+            @Value("${spring.rabbitmq.host}") String host,
+            @Value("${spring.rabbitmq.port}") String port,
+            @Value("${spring.rabbitmq.username}") String username,
+            @Value("${spring.rabbitmq.password}") String password,
+            @Value("${spring.rabbitmq.virtual-host}") String virtualHost) {
+        com.rabbitmq.client.ConnectionFactory rabbitConnectionFactory = new com.rabbitmq.client.ConnectionFactory();
+        rabbitConnectionFactory.setHost(host);
+        rabbitConnectionFactory.setPort(Integer.parseInt(port));
+        rabbitConnectionFactory.setUsername(username);
+        rabbitConnectionFactory.setPassword(password);
+        rabbitConnectionFactory.setVirtualHost(virtualHost);
+        try {
+            rabbitConnectionFactory.useSslProtocol();
+        }
+        catch (NoSuchAlgorithmException | KeyManagementException e) {
+            throw new IllegalStateException("Unable to initialize RabbitMQ TLS.", e);
+        }
+
+        CachingConnectionFactory connectionFactory = new CachingConnectionFactory(rabbitConnectionFactory);
+        return connectionFactory;
+    }
+
+    @Bean(name = "rabbitListenerContainerFactory")
+    public static SimpleRabbitListenerContainerFactory rabbitListenerContainerFactory(
+            CachingConnectionFactory connectionFactory, EventMessageConverter messageConverter) {
+        SimpleRabbitListenerContainerFactory factory = new SimpleRabbitListenerContainerFactory();
+        factory.setConnectionFactory(connectionFactory);
+        factory.setMessageConverter(messageConverter);
+        return factory;
+    }
+
+    @Bean
+    public static RabbitAdmin rabbitAdmin(CachingConnectionFactory connectionFactory) {
+        return new RabbitAdmin(connectionFactory);
     }
 
     @Bean
@@ -163,5 +195,18 @@ public class AgentApplicationConfiguration {
     @Bean
     public static ExifRewriter exifRewriter() {
         return new ExifRewriter();
+    }
+
+    private static RestClient restClient(String serviceUrl, Duration connectTimeout, Duration readTimeout) {
+        HttpClient httpClient = HttpClient.newBuilder().connectTimeout(connectTimeout).build();
+        JdkClientHttpRequestFactory requestFactory = new JdkClientHttpRequestFactory(httpClient);
+        requestFactory.setReadTimeout(readTimeout);
+
+        return RestClient.builder()
+                .baseUrl(serviceUrl)
+                .requestFactory(requestFactory)
+                .defaultHeader(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
+                .defaultHeader(LoggingContext.REQUEST_ORIGIN_HEADER, DeviceType.AGENT.getValue())
+                .build();
     }
 }
