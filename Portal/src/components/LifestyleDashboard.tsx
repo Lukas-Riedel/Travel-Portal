@@ -303,7 +303,7 @@ export default function LifestyleDashboard({ events, monitoredPeriodDays, recent
                             <XAxis dataKey="day" tick={{ fontSize: 10 }} />
                             <YAxis tick={{ fontSize: 10 }} width={44} />
                             <Tooltip
-                                formatter={(v: number | undefined, name: string | undefined) => [formatCalories(v ?? 0), name ? t(`lifestyle.label.${name}`) : ""]}
+                                formatter={(v, name) => [formatCalories(Number(v ?? 0)), name ? t(`lifestyle.label.${name}`) : ""]}
                                 content={({ active, payload, label }) => {
                                     if (!active || !payload?.length) return null
                                     const d = payload[0]?.payload

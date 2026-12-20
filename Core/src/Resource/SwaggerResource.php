@@ -25,6 +25,9 @@
                 );
                 $result = (new Builder())
                     ->addSource($sources)
+                    ->withAugmenters(function($augmenters) {
+                        $augmenters->configure(array("cleanup" => array("enabled" => false)));
+                    })
                     ->withSpecification(function($specification) use($coreBaseUrl) {
                         $specification->servers = array(new Server(url: $coreBaseUrl));
                     })

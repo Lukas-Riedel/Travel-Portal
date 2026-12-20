@@ -1,5 +1,4 @@
-import { useTranslation } from "react-i18next"
-import ReactJson from "react-json-view"
+import ReactJson from "@microlink/react-json-view"
 
 import { usePredefinedUserInput } from "../hooks/usePredefinedUserInput.ts"
 import type { AppConfiguration } from "../types/CoreSwaggerTypes.ts"
@@ -13,7 +12,6 @@ interface ConfigurationEditorProps {
 }
 
 export default function ConfigurationEditor({ configuration, onConfigurationUpdated, selectedKey, onKeySelected }: ConfigurationEditorProps) {
-    const { t } = useTranslation()
     const { showUpdateConfigurationEntryToast } = usePredefinedUserInput()
 
     const formatConfigurationKeyName = (key: string) => key.replace(/([A-Z])/g, " $1").replace(/^./, s => s.toUpperCase()).trim()

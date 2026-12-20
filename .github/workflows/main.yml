@@ -280,11 +280,11 @@ jobs:
     - name: Set Up Node.js
       uses: actions/setup-node@v3
       with:
-          node-version: '20'
+          node-version: '26'
     - name: Install NPM Dependencies
       run: |
         cd Portal
-        npm install --legacy-peer-deps
+        npm ci --ignore-scripts
     - name: Generate Core Swagger types
       env:
         CORE_BASE_URL: ${{ vars.CORE_BASE_URL }}
