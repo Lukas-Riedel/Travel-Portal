@@ -14,12 +14,12 @@
     use Core\Service\Place\PlaceService;
     use Core\Service\Trip\TripService;
     use Core\Service\Year\YearService;
-    use OpenApi\Attributes as OA;
+    use OpenApi\Spec as OAS;
     use Slim\App;
     use Slim\Psr7\Request;
     use Slim\Psr7\Response;
 
-    #[OA\Tag(name: "Search")]
+    #[OAS\Tag(name: "Search")]
     class SearchResource extends AbstractResource {
 
         private const DEFAULT_SEARCH_RESULTS_COUNT = 10;
@@ -59,65 +59,65 @@
             });
         }
 
-        #[OA\Get(
+        #[OAS\Operation\Get(
             path: "/search",
             summary: "Retrieve a collection of search results",
             operationId: "listSearchResults",
             tags: ["Search"],
-            security: [ ["bearerAuth" => []] ],
+            security: [ new OAS\Security\Requirement(scheme: "bearerAuth") ],
             parameters: [
-                new OA\Parameter(
+                new OAS\Parameter(
                     name: "query",
                     in: "query",
                     required: true,
                     description: "The search query",
-                    schema: new OA\Schema(type: "string"),
+                    schema: new OAS\Schema(type: "string"),
                     example: "Prague"
                 ),            
-                new OA\Parameter(
+                new OAS\Parameter(
                     name: "include",
                     in: "query",
                     description: "The comma-separated list of included entities",
-                    schema: new OA\Schema(type: "string"),
+                    schema: new OAS\Schema(type: "string"),
                     example: "place,category"
                 ),
-                new OA\Parameter(
+                new OAS\Parameter(
                     name: "limit",
                     in: "query",
                     description: "The count of search results",
-                    schema: new OA\Schema(type: "integer"),
+                    schema: new OAS\Schema(type: "integer"),
                     example: 10
                 ),
             ],
             responses: [
-                new OA\Response(
+                new OAS\Response(
                     response: 200,
                     description: "Success. Retrieved a collection of search results.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         type: "array",
-                        items: new OA\Items(ref: "#/components/schemas/SearchResult")
+                        items: new OAS\Schema\Items(ref: "#/components/schemas/SearchResult")
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 400,
                     description: "Bad Request. The request had invalid syntax or could not be fulfilled.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Bad Request",
                                 ref: "#/components/examples/BadRequest"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 401,
                     description: "Unauthorized. The request required user authentication.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Unauthorized",
                                 ref: "#/components/examples/Unauthorized"
                             )

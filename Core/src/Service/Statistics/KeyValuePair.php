@@ -1,31 +1,27 @@
 <?php
     namespace Core\Service\Statistics;
 
-    use OpenApi\Attributes as OA;
+    use OpenApi\Spec as OAS;
 
-    #[OA\Schema(
-        schema: "KeyValuePair",
+    #[OAS\Schema(
+        component: "KeyValuePair",
         type: "object",
         description: "A class representing a key-value pair",
         required: ["key", "value"],
         properties: [
-            new OA\Property(
+            new OAS\Property(
                 property: "key",
-                description: "The key of the key-value pair",
-                type: "string",
-                example: "Prague"
+                schema: new OAS\Schema(description: "The key of the key-value pair", type: "string", example: "Prague")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "value",
-                description: "The value of the key-value pair",
-                oneOf: [
-                    new OA\Schema(type: "string"),
-                    new OA\Schema(type: "number"),
-                    new OA\Schema(type: "boolean"),
-                    new OA\Schema(type: "object"),
-                    new OA\Schema(type: "array", items: new OA\Items())
-                ],
-                example: 13573
+                schema: new OAS\Schema(description: "The value of the key-value pair", oneOf: [
+                    new OAS\Schema(type: "string"),
+                    new OAS\Schema(type: "number"),
+                    new OAS\Schema(type: "boolean"),
+                    new OAS\Schema(type: "object"),
+                    new OAS\Schema(type: "array", items: new OAS\Schema\Items(type: "string"))
+                ], example: 13573)
             )
         ]
     )]

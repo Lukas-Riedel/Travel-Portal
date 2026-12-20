@@ -1,26 +1,21 @@
 <?php
     namespace Core\Service\Statistics;
 
-    use OpenApi\Attributes as OA;
+    use OpenApi\Spec as OAS;
 
-    #[OA\Schema(
-        schema: "StatisticsCollection",
+    #[OAS\Schema(
+        component: "StatisticsCollection",
         type: "object",
         description: "A class representing a collection of statistics records",
         required: ["statistics", "timestamp"],
         properties: [
-            new OA\Property(
+            new OAS\Property(
                 property: "statistics",
-                description: "The statistics records",
-                type: "array",
-                items: new OA\Items(ref: "#/components/schemas/Statistics")
+                schema: new OAS\Schema(description: "The statistics records", type: "array", items: new OAS\Schema\Items(ref: "#/components/schemas/Statistics"))
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "start",
-                description: "The timestamp when the statistics records were created in epoch seconds",
-                type: "integer",
-                format: "int64",
-                example: 1688563200
+                schema: new OAS\Schema(description: "The timestamp when the statistics records were created in epoch seconds", type: "integer", format: "int64", example: 1688563200)
             ),
         ]
     )]

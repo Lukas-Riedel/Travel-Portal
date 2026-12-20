@@ -2,10 +2,10 @@
     namespace Core\Service\Flight;
 
     use Core\Client\Calendar\Calendar;
-    use OpenApi\Attributes as OA;
+    use OpenApi\Spec as OAS;
     
-    #[OA\Schema(
-        schema: "FlightType",
+    #[OAS\Schema(
+        component: "FlightType",
         type: "string",
         description: "An enum representing a flight type"
     )]

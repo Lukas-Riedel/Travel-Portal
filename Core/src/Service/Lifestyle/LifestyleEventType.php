@@ -1,10 +1,10 @@
 <?php
     namespace Core\Service\Lifestyle;
 
-    use OpenApi\Attributes as OA;
+    use OpenApi\Spec as OAS;
 
-    #[OA\Schema(
-        schema: "LifestyleEventType",
+    #[OAS\Schema(
+        component: "LifestyleEventType",
         type: "string"
     )]
     enum LifestyleEventType : string {

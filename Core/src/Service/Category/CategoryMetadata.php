@@ -1,30 +1,24 @@
 <?php
     namespace Core\Service\Category;
 
-    use OpenApi\Attributes as OA;
+    use OpenApi\Spec as OAS;
 
-    #[OA\Schema(
-        schema: "CategoryMetadata",
+    #[OAS\Schema(
+        component: "CategoryMetadata",
         type: "object",
         description: "A class representing metadata of a category",
         properties: [
-            new OA\Property(
+            new OAS\Property(
                 property: "color",
-                type: "string",
-                description: "The color of the category",
-                example: "#FF5733"
+                schema: new OAS\Schema(type: "string", description: "The color of the category", example: "#FF5733")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "unicode",
-                type: "string",
-                description: "The unicode of the category",
-                example: "1f1ea-1f1f8"
+                schema: new OAS\Schema(type: "string", description: "The unicode of the category", example: "1f1ea-1f1f8")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "publicHolidaysCalendar",
-                type: "string",
-                description: "The URL to the public holidays calendar of the category",
-                example: "https://calendar.google.com/calendar/ical/en.french%23holiday%40group.v.calendar.google.com/public/basic.ics"
+                schema: new OAS\Schema(type: "string", description: "The URL to the public holidays calendar of the category", example: "https://calendar.google.com/calendar/ical/en.french%23holiday%40group.v.calendar.google.com/public/basic.ics")
             )
         ]
     )]

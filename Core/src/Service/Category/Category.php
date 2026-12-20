@@ -2,52 +2,41 @@
     namespace Core\Service\Category;
 
     use Core\Service\Highlight\Highlight;
-    use OpenApi\Attributes as OA;
+    use OpenApi\Spec as OAS;
 
-    #[OA\Schema(
-        schema: "Category",
+    #[OAS\Schema(
+        component: "Category",
         type: "object",
         description: "A class representing a category",
         required: ["id", "name", "category"],
         properties: [
-            new OA\Property(
+            new OAS\Property(
                 property: "id",
-                description: "The identifier of the category",
-                type: "string",
-                example: "26135e57-fe89-4a38-82d4-5e0ad0485e28"
+                schema: new OAS\Schema(description: "The identifier of the category", type: "string", example: "26135e57-fe89-4a38-82d4-5e0ad0485e28")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "name",
-                description: "The name of the category",
-                type: "string",
-                example: "Europe"
+                schema: new OAS\Schema(description: "The name of the category", type: "string", example: "Europe")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "category",
-                description: "The category of the category",
-                ref: "#/components/schemas/CategoryCategory"
+                schema: new OAS\Schema(description: "The category of the category", ref: "#/components/schemas/CategoryCategory")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "metadata",
-                description: "The metadata of the category",
-                ref: "#/components/schemas/CategoryMetadata"
+                schema: new OAS\Schema(description: "The metadata of the category", ref: "#/components/schemas/CategoryMetadata")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "mainHighlight",
-                description: "The main highlight of the category",
-                ref: "#/components/schemas/Highlight"
+                schema: new OAS\Schema(description: "The main highlight of the category", ref: "#/components/schemas/Highlight")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "highlights",
-                description: "The highlights of the category",
-                type: "array",
-                items: new OA\Items(ref: "#/components/schemas/Highlight")
+                schema: new OAS\Schema(description: "The highlights of the category", type: "array", items: new OAS\Schema\Items(ref: "#/components/schemas/Highlight"))
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "statistics",
-                description: "The statistics of the category",
-                type: "array",
-                items: new OA\Items(ref: "#/components/schemas/Statistics")
+                schema: new OAS\Schema(description: "The statistics of the category", type: "array", items: new OAS\Schema\Items(ref: "#/components/schemas/Statistics"))
             )
         ]
     )]

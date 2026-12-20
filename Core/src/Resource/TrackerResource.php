@@ -6,12 +6,12 @@
     use Common\Service\Authentication\UserRole;
     use Core\Service\TimeTracking\TimeTrackingEventType;
     use Core\Service\TimeTracking\TimeTrackingService;
-    use OpenApi\Attributes as OA;
+    use OpenApi\Spec as OAS;
     use Slim\App;
     use Slim\Psr7\Request;
     use Slim\Psr7\Response;
 
-    #[OA\Tag(name: "Tracker")]
+    #[OAS\Tag(name: "Tracker")]
     class TrackerResource extends AbstractResource {
         
         private readonly TimeTrackingService $timeTrackingService;
@@ -30,84 +30,76 @@
             });
         }
 
-        #[OA\Post(
+        #[OAS\Operation\Post(
             path: "/tracker",
             summary: "Create a time tracking event",
             operationId: "createTimeTrackingEvent",
             tags: ["Tracker"],
-            security: [ ["bearerAuth" => []] ],
-            requestBody: new OA\RequestBody(
+            security: [ new OAS\Security\Requirement(scheme: "bearerAuth") ],
+            requestBody: new OAS\RequestBody(
                 required: true,
-                content: new OA\JsonContent(
+                content: new OAS\MediaType\Json(
                     type: "object",
                     required: [ "type", "hours", "description", "timestamp" ],
                     properties: [
-                        new OA\Property(
+                        new OAS\Property(
                             property: "type",
-                            description: "The type of the time tracking event",
-                            ref: "#/components/schemas/TimeTrackingEventType"
+                            schema: new OAS\Schema(description: "The type of the time tracking event", ref: "#/components/schemas/TimeTrackingEventType")
                         ),
-                        new OA\Property(
+                        new OAS\Property(
                             property: "hours",
-                            description: "The hours of the time tracking event",
-                            type: "number",
-                            format: "float",
-                            example: 1.6
+                            schema: new OAS\Schema(description: "The hours of the time tracking event", type: "number", format: "float", example: 1.6)
                         ),
-                        new OA\Property(
+                        new OAS\Property(
                             property: "description",
-                            type: "string",
-                            description: "The description of the time tracking event",
-                            example: "Integrating Redis to Scanner Worker"
+                            schema: new OAS\Schema(type: "string", description: "The description of the time tracking event", example: "Integrating Redis to Scanner Worker")
                         ),
-                        new OA\Property(
+                        new OAS\Property(
                             property: "timestamp",
-                            type: "integer",
-                            description: "The time of the time tracking event in epoch seconds",
-                            example: 1753912800
+                            schema: new OAS\Schema(type: "integer", description: "The time of the time tracking event in epoch seconds", example: 1753912800)
                         )
                     ]
                 )
             ),
             responses: [
-                new OA\Response(
+                new OAS\Response(
                     response: 201,
                     description: "Success. The time tracking event was created.",
-                    content: new OA\JsonContent(ref: "#/components/schemas/TimeTrackingEvent")
+                    content: new OAS\MediaType\Json(ref: "#/components/schemas/TimeTrackingEvent")
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 400,
                     description: "Bad Request. The request had invalid syntax or could not be fulfilled.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Bad Request",
                                 ref: "#/components/examples/BadRequest"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 401,
                     description: "Unauthorized. The request required user authentication.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Unauthorized",
                                 ref: "#/components/examples/Unauthorized"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 403,
                     description: "Forbidden. The user did not have access to the requested resource.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Forbidden",
                                 ref: "#/components/examples/Forbidden"
                             )
@@ -129,62 +121,62 @@
             return $this->timeTrackingService->createTimeTrackingEvent($mappedType, $hours, $description, $timestamp);
         }
 
-        #[OA\Get(
+        #[OAS\Operation\Get(
             path: "/tracker",
             summary: "Retrieve a collection of time tracking events",
             operationId: "listTimeTrackingEvents",
             tags: ["Tracker"],
-            security: [ ["bearerAuth" => []] ],
+            security: [ new OAS\Security\Requirement(scheme: "bearerAuth") ],
             parameters: [
-                new OA\Parameter(
+                new OAS\Parameter(
                     name: "type",
                     in: "query",
                     description: "The type of the time tracking event",
-                    schema: new OA\Schema(ref: "#/components/schemas/TimeTrackingEventType")
+                    schema: new OAS\Schema(ref: "#/components/schemas/TimeTrackingEventType")
                 )
             ],
             responses: [
-                new OA\Response(
+                new OAS\Response(
                     response: 200,
                     description: "Success. Retrieved a collection of time tracking events.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         type: "array",
-                        items: new OA\Items(ref: "#/components/schemas/TimeTrackingEvent")
+                        items: new OAS\Schema\Items(ref: "#/components/schemas/TimeTrackingEvent")
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 400,
                     description: "Bad Request. The request had invalid syntax or could not be fulfilled.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Bad Request",
                                 ref: "#/components/examples/BadRequest"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 401,
                     description: "Unauthorized. The request required user authentication.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Unauthorized",
                                 ref: "#/components/examples/Unauthorized"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 403,
                     description: "Forbidden. The user did not have access to the requested resource.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Forbidden",
                                 ref: "#/components/examples/Forbidden"
                             )
@@ -202,73 +194,73 @@
             return $this->timeTrackingService->getTimeTrackingEvents($mappedType);
         }
 
-        #[OA\Delete(
+        #[OAS\Operation\Delete(
             path: "/tracker/{timeTrackingEventId}",
             summary: "Remove a time tracking event with the specified identifier",
             operationId: "removeTimeTrackingEvent",
             tags: ["Tracker"],
-            security: [ ["bearerAuth" => []] ],
+            security: [ new OAS\Security\Requirement(scheme: "bearerAuth") ],
             parameters: [
-                new OA\Parameter(
+                new OAS\Parameter(
                     name: "timeTrackingEventId",
                     in: "path",
                     required: true,
                     description: "The identifier of the time tracking event",
-                    schema: new OA\Schema(type: "string"),
+                    schema: new OAS\Schema(type: "string"),
                     example: "80e193aa-8d74-4ff6-af1a-91cc2d6cef8a",
                 )
             ],
             responses: [
-                new OA\Response(
+                new OAS\Response(
                     response: 204,
                     description: "Success. Removed a time tracking event with the specified identifier."
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 400,
                     description: "Bad Request. The request had invalid syntax or could not be fulfilled.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Bad Request",
                                 ref: "#/components/examples/BadRequest"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 401,
                     description: "Unauthorized. The request required user authentication.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Unauthorized",
                                 ref: "#/components/examples/Unauthorized"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 403,
                     description: "Forbidden. The user did not have access to the requested resource.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Forbidden",
                                 ref: "#/components/examples/Forbidden"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 404,
                     description: "Not Found. The requested resource did not exist.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Not Found",
                                 ref: "#/components/examples/NotFound"
                             )

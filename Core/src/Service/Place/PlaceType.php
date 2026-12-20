@@ -1,10 +1,10 @@
 <?php
     namespace Core\Service\Place;
 
-    use OpenApi\Attributes as OA;
+    use OpenApi\Spec as OAS;
     
-    #[OA\Schema(
-        schema: "PlaceType",
+    #[OAS\Schema(
+        component: "PlaceType",
         type: "string",
         description: "The type of the place"
     )]

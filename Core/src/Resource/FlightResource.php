@@ -6,12 +6,12 @@
     use Core\Service\Flight\Flight;
     use Core\Service\Flight\FlightService;
     use Core\Service\Flight\FlightType;
-    use OpenApi\Attributes as OA;
+    use OpenApi\Spec as OAS;
     use Slim\App;
     use Slim\Psr7\Request;
     use Slim\Psr7\Response;
 
-    #[OA\Tag(name: "Flights")]
+    #[OAS\Tag(name: "Flights")]
     class FlightResource extends AbstractResource {
 
         private readonly FlightService $flightService;
@@ -28,126 +28,106 @@
             });
         }
         
-        #[OA\Post(
+        #[OAS\Operation\Post(
             path: "/flights",
             summary: "Create a flight",
             operationId: "createFlight",
             tags: ["Flights"],
-            security: [ ["bearerAuth" => []] ],
+            security: [ new OAS\Security\Requirement(scheme: "bearerAuth") ],
             parameters: [
-                new OA\Parameter(
+                new OAS\Parameter(
                     name: "type",
                     in: "query",
                     required: true,
                     description: "The type of the flight",
-                    schema: new OA\Schema(ref: "#/components/schemas/FlightType"),
+                    schema: new OAS\Schema(ref: "#/components/schemas/FlightType"),
                     example: "logged",
                 )
             ],
-            requestBody: new OA\RequestBody(
+            requestBody: new OAS\RequestBody(
                 required: true,
-                content: new OA\JsonContent(
+                content: new OAS\MediaType\Json(
                     type: "object",
                     required: ["flight", "from", "to", "scheduledDeparture"],
                     properties: [
-                        new OA\Property(
+                        new OAS\Property(
                             property: "flight",
-                            description: "The number of the flight",
-                            type: "string",
-                            example: "EK139"
+                            schema: new OAS\Schema(description: "The number of the flight", type: "string", example: "EK139")
                         ),
-                        new OA\Property(
+                        new OAS\Property(
                             property: "registration",
-                            description: "The registration of the aircraft (required for manually logged flights)",
-                            type: "string",
-                            example: "A6-EOQ"
+                            schema: new OAS\Schema(description: "The registration of the aircraft (required for manually logged flights)", type: "string", example: "A6-EOQ")
                         ),
-                        new OA\Property(
+                        new OAS\Property(
                             property: "aircraft",
-                            description: "The type of the aircraft (required for manually logged flights)",
-                            type: "string",
-                            example: "A388"
+                            schema: new OAS\Schema(description: "The type of the aircraft (required for manually logged flights)", type: "string", example: "A388")
                         ),
-                        new OA\Property(
+                        new OAS\Property(
                             property: "from",
-                            description: "The departure airport of the flight (name required for all flights, code required for manually logged flights)",
-                            ref: "#/components/schemas/Airport"
+                            schema: new OAS\Schema(description: "The departure airport of the flight (name required for all flights, code required for manually logged flights)", ref: "#/components/schemas/Airport")
                         ),
-                        new OA\Property(
+                        new OAS\Property(
                             property: "to",
-                            description: "The arrival airport of the flight (name required for all flights, code required for manually logged flights)",
-                            ref: "#/components/schemas/Airport"
+                            schema: new OAS\Schema(description: "The arrival airport of the flight (name required for all flights, code required for manually logged flights)", ref: "#/components/schemas/Airport")
                         ),
-                        new OA\Property(
+                        new OAS\Property(
                             property: "scheduledDeparture",
-                            description: "The scheduled departure time of the flight in epoch seconds",
-                            type: "integer",
-                            format: "int64",
-                            example: 1688563200
+                            schema: new OAS\Schema(description: "The scheduled departure time of the flight in epoch seconds", type: "integer", format: "int64", example: 1688563200)
                         ),
-                        new OA\Property(
+                        new OAS\Property(
                             property: "scheduledArrival",
-                            description: "The scheduled arrival time of the flight in epoch seconds (required for scheduled, watched and manually logged flights)",
-                            type: "integer",
-                            format: "int64",
-                            example: 1688570400
+                            schema: new OAS\Schema(description: "The scheduled arrival time of the flight in epoch seconds (required for scheduled, watched and manually logged flights)", type: "integer", format: "int64", example: 1688570400)
                         ),
-                        new OA\Property(
+                        new OAS\Property(
                             property: "actualDeparture",
-                            description: "The actual departure time of the flight in epoch seconds (required for manually logged flights)",
-                            type: "integer",
-                            format: "int64",
-                            example: 1688563200
+                            schema: new OAS\Schema(description: "The actual departure time of the flight in epoch seconds (required for manually logged flights)", type: "integer", format: "int64", example: 1688563200)
                         ),
-                        new OA\Property(
+                        new OAS\Property(
                             property: "actualArrival",
-                            description: "The actual arrival time of the flight in epoch seconds (required for manually logged flights)",
-                            type: "integer",
-                            format: "int64",
-                            example: 1688570400
+                            schema: new OAS\Schema(description: "The actual arrival time of the flight in epoch seconds (required for manually logged flights)", type: "integer", format: "int64", example: 1688570400)
                         )
                     ]
                 )
             ),
             responses: [
-                new OA\Response(
+                new OAS\Response(
                     response: 201,
                     description: "Success. The flight was created.",
-                    content: new OA\JsonContent(ref: "#/components/schemas/Flight")
+                    content: new OAS\MediaType\Json(ref: "#/components/schemas/Flight")
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 400,
                     description: "Bad Request. The request had invalid syntax or could not be fulfilled.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Bad Request",
                                 ref: "#/components/examples/BadRequest"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 401,
                     description: "Unauthorized. The request required user authentication.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Unauthorized",
                                 ref: "#/components/examples/Unauthorized"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 403,
                     description: "Forbidden. The user did not have access to the requested resource.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Forbidden",
                                 ref: "#/components/examples/Forbidden"
                             )

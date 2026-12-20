@@ -2,10 +2,10 @@
     namespace Core\Service\Statistics;
 
     use Common\Service\Authentication\UserRole;
-    use OpenApi\Attributes as OA;
+    use OpenApi\Spec as OAS;
 
-    #[OA\Schema(
-        schema: "StatisticsName",
+    #[OAS\Schema(
+        component: "StatisticsName",
         type: "string",
         description: "The name of the statistics record"
     )]

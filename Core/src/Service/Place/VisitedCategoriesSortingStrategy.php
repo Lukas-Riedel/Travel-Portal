@@ -1,10 +1,10 @@
 <?php
     namespace Core\Service\Place;
 
-    use OpenApi\Attributes as OA;
+    use OpenApi\Spec as OAS;
     
-    #[OA\Schema(
-        schema: "VisitedCategoriesSortingStrategy",
+    #[OAS\Schema(
+        component: "VisitedCategoriesSortingStrategy",
         type: "string",
         description: "The sorting strategy of the visited categories"
     )]

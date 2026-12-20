@@ -6,12 +6,12 @@
     use Common\Service\Authentication\UserRole;
     use Core\Service\Expense\ExpenseCurrency;
     use Core\Service\Expense\ExpenseService;
-    use OpenApi\Attributes as OA;
+    use OpenApi\Spec as OAS;
     use Slim\App;
     use Slim\Psr7\Request;
     use Slim\Psr7\Response;
 
-    #[OA\Tag(name: "Vouchers")]
+    #[OAS\Tag(name: "Vouchers")]
     class VoucherResource extends AbstractResource {
         
         private readonly ExpenseService $expenseService;
@@ -32,91 +32,80 @@
             });
         }
         
-        #[OA\Post(
+        #[OAS\Operation\Post(
             path: "/vouchers",
             summary: "Create a voucher",
             operationId: "createVoucher",
             tags: ["Vouchers"],
-            security: [ ["bearerAuth" => []] ],
-            requestBody: new OA\RequestBody(
+            security: [ new OAS\Security\Requirement(scheme: "bearerAuth") ],
+            requestBody: new OAS\RequestBody(
                 required: true,
-                content: new OA\JsonContent(
+                content: new OAS\MediaType\Json(
                     type: "object",
                     required: [ "code", "issuer", "value", "currency" ],
                     properties: [
-                        new OA\Property(
+                        new OAS\Property(
                             property: "code",
-                            type: "string",
-                            description: "The code of the voucher",
-                            example: "REB39M43HAMA"
+                            schema: new OAS\Schema(type: "string", description: "The code of the voucher", example: "REB39M43HAMA")
                         ),
-                        new OA\Property(
+                        new OAS\Property(
                             property: "issuer",
-                            type: "string",
-                            description: "The issuer of the voucher",
-                            example: "FLIXBUS"
+                            schema: new OAS\Schema(type: "string", description: "The issuer of the voucher", example: "FLIXBUS")
                         ),
-                        new OA\Property(
+                        new OAS\Property(
                             property: "value",
-                            description: "The value of the voucher in the specified currency",
-                            type: "number",
-                            format: "float",
-                            example: 58
+                            schema: new OAS\Schema(description: "The value of the voucher in the specified currency", type: "number", format: "float", example: 58)
                         ),
-                        new OA\Property(
+                        new OAS\Property(
                             property: "currency",
-                            type: "string",
-                            description: "The currency of the voucher",
-                            example: "EUR"
+                            schema: new OAS\Schema(type: "string", description: "The currency of the voucher", example: "EUR")
                         ),
-                        new OA\Property(
+                        new OAS\Property(
                             property: "expiration",
-                            type: "integer",
-                            description: "The expiration of the voucher in epoch seconds",
-                            example: 1753912800
+                            schema: new OAS\Schema(type: "integer", description: "The expiration of the voucher in epoch seconds", example: 1753912800)
                         )
                     ]
                 )
             ),
             responses: [
-                new OA\Response(
+                new OAS\Response(
                     response: 201,
                     description: "Success. The voucher was created.",
-                    content: new OA\JsonContent(ref: "#/components/schemas/Voucher")
+                    content: new OAS\MediaType\Json(ref: "#/components/schemas/Voucher")
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 400,
                     description: "Bad Request. The request had invalid syntax or could not be fulfilled.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Bad Request",
                                 ref: "#/components/examples/BadRequest"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 401,
                     description: "Unauthorized. The request required user authentication.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Unauthorized",
                                 ref: "#/components/examples/Unauthorized"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 403,
                     description: "Forbidden. The user did not have access to the requested resource.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Forbidden",
                                 ref: "#/components/examples/Forbidden"
                             )
@@ -139,54 +128,54 @@
             return $this->expenseService->createVoucher($code, $issuer, $value, $mappedCurrency, $expiration);
         }
 
-        #[OA\Get(
+        #[OAS\Operation\Get(
             path: "/vouchers",
             summary: "Retrieve a collection of vouchers",
             operationId: "listVouchers",
             tags: ["Vouchers"],
-            security: [ ["bearerAuth" => []] ],
+            security: [ new OAS\Security\Requirement(scheme: "bearerAuth") ],
             responses: [
-                new OA\Response(
+                new OAS\Response(
                     response: 200,
                     description: "Success. Retrieved a collection of vouchers.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         type: "array",
-                        items: new OA\Items(ref: "#/components/schemas/Voucher")
+                        items: new OAS\Schema\Items(ref: "#/components/schemas/Voucher")
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 400,
                     description: "Bad Request. The request had invalid syntax or could not be fulfilled.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Bad Request",
                                 ref: "#/components/examples/BadRequest"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 401,
                     description: "Unauthorized. The request required user authentication.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Unauthorized",
                                 ref: "#/components/examples/Unauthorized"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 403,
                     description: "Forbidden. The user did not have access to the requested resource.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Forbidden",
                                 ref: "#/components/examples/Forbidden"
                             )
@@ -201,74 +190,74 @@
             return $this->expenseService->getAllVouchers();
         }  
 
-        #[OA\Get(
+        #[OAS\Operation\Get(
             path: "/vouchers/{voucherId}",
             summary: "Retrieve a voucher with the specified identifier",
             operationId: "getVoucher",
             tags: ["Vouchers"],
-            security: [ ["bearerAuth" => []] ],
+            security: [ new OAS\Security\Requirement(scheme: "bearerAuth") ],
             parameters: [
-                new OA\Parameter(
+                new OAS\Parameter(
                     name: "voucherId",
                     in: "path",
                     required: true,
                     description: "The identifier of the voucher",
-                    schema: new OA\Schema(type: "string"),
+                    schema: new OAS\Schema(type: "string"),
                     example: "80e193aa-8d74-4ff6-af1a-91cc2d6cef8a",
                 )
             ],
             responses: [
-                new OA\Response(
+                new OAS\Response(
                     response: 200,
                     description: "Success. Retrieved a voucher with the specified identifier.",
-                    content: new OA\JsonContent(ref: "#/components/schemas/Voucher")
+                    content: new OAS\MediaType\Json(ref: "#/components/schemas/Voucher")
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 400,
                     description: "Bad Request. The request had invalid syntax or could not be fulfilled.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Bad Request",
                                 ref: "#/components/examples/BadRequest"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 401,
                     description: "Unauthorized. The request required user authentication.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Unauthorized",
                                 ref: "#/components/examples/Unauthorized"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 403,
                     description: "Forbidden. The user did not have access to the requested resource.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Forbidden",
                                 ref: "#/components/examples/Forbidden"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 404,
                     description: "Not Found. The requested resource did not exist.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Not Found",
                                 ref: "#/components/examples/NotFound"
                             )
@@ -290,89 +279,86 @@
             return $voucher;
         }
 
-        #[OA\Patch(
+        #[OAS\Operation\Patch(
             path: "/vouchers/{voucherId}",
             summary: "Update a voucher the specified identifier",
             operationId: "updateVoucher",
             tags: ["Vouchers"],
-            security: [ ["bearerAuth" => []] ],
-            requestBody: new OA\RequestBody(
+            security: [ new OAS\Security\Requirement(scheme: "bearerAuth") ],
+            requestBody: new OAS\RequestBody(
                 required: true,
-                content: new OA\JsonContent(
+                content: new OAS\MediaType\Json(
                     type: "object",
                     properties: [
-                        new OA\Property(
+                        new OAS\Property(
                             property: "value",
-                            description: "The value of the voucher in the specified currency",
-                            type: "number",
-                            format: "float",
-                            example: 30
+                            schema: new OAS\Schema(description: "The value of the voucher in the specified currency", type: "number", format: "float", example: 30)
                         )
                     ]
                 )
             ),
             parameters: [
-                new OA\Parameter(
+                new OAS\Parameter(
                     name: "voucherId",
                     in: "path",
                     required: true,
                     description: "The identifier of the voucher",
-                    schema: new OA\Schema(type: "string"),
+                    schema: new OAS\Schema(type: "string"),
                     example: "80e193aa-8d74-4ff6-af1a-91cc2d6cef8a",
                 )
             ],
             responses: [
-                new OA\Response(
+                new OAS\Response(
                     response: 201,
                     description: "Success. Updated a voucher with the specified identifier.",
-                    content: new OA\JsonContent(ref: "#/components/schemas/Voucher")
+                    content: new OAS\MediaType\Json(ref: "#/components/schemas/Voucher")
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 400,
                     description: "Bad Request. The request had invalid syntax or could not be fulfilled.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Bad Request",
                                 ref: "#/components/examples/BadRequest"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 401,
                     description: "Unauthorized. The request required user authentication.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Unauthorized",
                                 ref: "#/components/examples/Unauthorized"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 403,
                     description: "Forbidden. The user did not have access to the requested resource.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Forbidden",
                                 ref: "#/components/examples/Forbidden"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 404,
                     description: "Not Found. The requested resource did not exist.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Not Found",
                                 ref: "#/components/examples/NotFound"
                             )
@@ -401,73 +387,73 @@
             return $voucher;
         }
 
-        #[OA\Delete(
+        #[OAS\Operation\Delete(
             path: "/vouchers/{voucherId}",
             summary: "Remove a voucher with the specified identifier",
             operationId: "removeVoucher",
             tags: ["Vouchers"],
-            security: [ ["bearerAuth" => []] ],
+            security: [ new OAS\Security\Requirement(scheme: "bearerAuth") ],
             parameters: [
-                new OA\Parameter(
+                new OAS\Parameter(
                     name: "voucherId",
                     in: "path",
                     required: true,
                     description: "The identifier of the voucher",
-                    schema: new OA\Schema(type: "string"),
+                    schema: new OAS\Schema(type: "string"),
                     example: "80e193aa-8d74-4ff6-af1a-91cc2d6cef8a",
                 )
             ],
             responses: [
-                new OA\Response(
+                new OAS\Response(
                     response: 204,
                     description: "Success. Removed a voucher with the specified identifier."
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 400,
                     description: "Bad Request. The request had invalid syntax or could not be fulfilled.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Bad Request",
                                 ref: "#/components/examples/BadRequest"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 401,
                     description: "Unauthorized. The request required user authentication.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Unauthorized",
                                 ref: "#/components/examples/Unauthorized"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 403,
                     description: "Forbidden. The user did not have access to the requested resource.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Forbidden",
                                 ref: "#/components/examples/Forbidden"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 404,
                     description: "Not Found. The requested resource did not exist.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Not Found",
                                 ref: "#/components/examples/NotFound"
                             )

@@ -1,10 +1,10 @@
 <?php
     namespace Core\Service\Statistics;
 
-    use OpenApi\Attributes as OA;
+    use OpenApi\Spec as OAS;
     
-    #[OA\Schema(
-        schema: "StatisticsUnit",
+    #[OAS\Schema(
+        component: "StatisticsUnit",
         type: "string",
         description: "The unit of the statistics record"
     )]

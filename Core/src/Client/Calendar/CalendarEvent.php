@@ -1,81 +1,57 @@
 <?php
     namespace Core\Client\Calendar;
     
-    use OpenApi\Attributes as OA;
+    use OpenApi\Spec as OAS;
 
-    #[OA\Schema(
-        schema: "CalendarEvent",
+    #[OAS\Schema(
+        component: "CalendarEvent",
         type: "object",
         description: "A class representing a calendar event",
         required: ["id", "summary", "start", "end", "rawStart", "rawEnd", "attributes", "allDay"],
         properties: [
-            new OA\Property(
+            new OAS\Property(
                 property: "id",
-                description: "The identifier of the calendar event",
-                type: "string",
-                example: "b3ec8d68-3c83-4673-922c-962b420f0cfc"
+                schema: new OAS\Schema(description: "The identifier of the calendar event", type: "string", example: "b3ec8d68-3c83-4673-922c-962b420f0cfc")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "summary",
-                description: "The summary of the calendar event",
-                type: "string",
-                example: "Doctor Appointment"
+                schema: new OAS\Schema(description: "The summary of the calendar event", type: "string", example: "Doctor Appointment")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "location",
-                description: "The location of the calendar event",
-                type: "string",
-                example: "Umm Suqeim 3, Dubai, United Arab Emirates"
+                schema: new OAS\Schema(description: "The location of the calendar event", type: "string", example: "Umm Suqeim 3, Dubai, United Arab Emirates")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "start",
-                description: "The start time of the calendar event in epoch seconds",
-                type: "integer",
-                format: "int64",
-                example: 1688563200
+                schema: new OAS\Schema(description: "The start time of the calendar event in epoch seconds", type: "integer", format: "int64", example: 1688563200)
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "end",
-                description: "The end time of the calendar event in epoch seconds",
-                type: "integer",
-                format: "int64",
-                example: 1689786000
+                schema: new OAS\Schema(description: "The end time of the calendar event in epoch seconds", type: "integer", format: "int64", example: 1689786000)
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "rawStart",
-                description: "The raw start time of the calendar event in epoch seconds",
-                type: "string",
-                example: "2025-12-01T07:00:00+01:00"
+                schema: new OAS\Schema(description: "The raw start time of the calendar event in epoch seconds", type: "string", example: "2025-12-01T07:00:00+01:00")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "rawEnd",
-                description: "The raw end time of the calendar event in epoch seconds",
-                type: "string",
-                example: "2025-12-09T20:00:00+01:00"
+                schema: new OAS\Schema(description: "The raw end time of the calendar event in epoch seconds", type: "string", example: "2025-12-09T20:00:00+01:00")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "startTimezone",
-                description: "The start timezone of the calendar event",
-                type: "string",
-                example: "Asia/Dubai"
+                schema: new OAS\Schema(description: "The start timezone of the calendar event", type: "string", example: "Asia/Dubai")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "endTimezone",
-                description: "The end timezone of the calendar event",
-                type: "string",
-                example: "Asia/Bangkok"
+                schema: new OAS\Schema(description: "The end timezone of the calendar event", type: "string", example: "Asia/Bangkok")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "attributes",
-                description: "The attributes of the calendar event",
-                type: "array",
-                items: new OA\Items(type: "string")
+                schema: new OAS\Schema(description: "The attributes of the calendar event", type: "array", items: new OAS\Schema\Items(type: "string"))
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "allDay",
-                description: "Whether the calendar event is an all-day event or not",
-                type: "boolean",
-                example: true
+                schema: new OAS\Schema(description: "Whether the calendar event is an all-day event or not", type: "boolean", example: true)
             )
         ]
     )]

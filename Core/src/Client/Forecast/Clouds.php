@@ -1,48 +1,33 @@
 <?php
     namespace Core\Client\Forecast;
 
-    use OpenApi\Attributes as OA;
+    use OpenApi\Spec as OAS;
 
-    #[OA\Schema(
-        schema: "Clouds",
+    #[OAS\Schema(
+        component: "Clouds",
         type: "object",
         description: "A class representing a cloud forecast",
         required: ["total"],
         properties: [
-            new OA\Property(
+            new OAS\Property(
                 property: "total",
-                description: "The total cloud coverage percentage",
-                type: "number",
-                format: "float",
-                example: 25.6
+                schema: new OAS\Schema(description: "The total cloud coverage percentage", type: "number", format: "float", example: 25.6)
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "low",
-                description: "The total low cloud coverage percentage",
-                type: "number",
-                format: "float",
-                example: 13.2
+                schema: new OAS\Schema(description: "The total low cloud coverage percentage", type: "number", format: "float", example: 13.2)
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "medium",
-                description: "The total medium cloud coverage percentage",
-                type: "number",
-                format: "float",
-                example: 11.8
+                schema: new OAS\Schema(description: "The total medium cloud coverage percentage", type: "number", format: "float", example: 11.8)
              ),
-             new OA\Property(
+             new OAS\Property(
                 property: "high",
-                description: "The total high cloud coverage percentage",
-                type: "number",
-                format: "float",
-                example: 0.0
+                schema: new OAS\Schema(description: "The total high cloud coverage percentage", type: "number", format: "float", example: 0.0)
              ),
-             new OA\Property(
+             new OAS\Property(
                 property: "confidence",
-                description: "The confidence of the cloud coverage forecast in percentage",
-                type: "number",
-                format: "float",
-                example: 85
+                schema: new OAS\Schema(description: "The confidence of the cloud coverage forecast in percentage", type: "number", format: "float", example: 85)
              )
         ]
     )]

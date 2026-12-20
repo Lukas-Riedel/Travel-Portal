@@ -1,37 +1,29 @@
 <?php
     namespace Common\Routing;
 
-    use OpenApi\Attributes as OA;
+    use OpenApi\Spec as OAS;
 
-    #[OA\Schema(
-        schema: "RequestError",
+    #[OAS\Schema(
+        component: "RequestError",
         type: "object",
         description: "A class representing a request error",
         required: ["code", "type", "message", "path"],
         properties: [
-            new OA\Property(
+            new OAS\Property(
                 property: "code",
-                type: "integer",
-                description: "The HTTP status code of the request",
-                example: 401
+                schema: new OAS\Schema(type: "integer", description: "The HTTP status code of the request", example: 401)
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "type",
-                type: "string",
-                description: "The type of the error",
-                example: "AuthenticationException"
+                schema: new OAS\Schema(type: "string", description: "The type of the error", example: "AuthenticationException")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "message",
-                type: "string",
-                description: "The human-readable message describing the error",
-                example: "The access token expired at 2025-08-02T18:08:35.269Z."
+                schema: new OAS\Schema(type: "string", description: "The human-readable message describing the error", example: "The access token expired at 2025-08-02T18:08:35.269Z.")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "path",
-                type: "string",
-                description: "The path where the error occurred",
-                example: "/configuration"
+                schema: new OAS\Schema(type: "string", description: "The path where the error occurred", example: "/configuration")
             ),
         ]
     )]

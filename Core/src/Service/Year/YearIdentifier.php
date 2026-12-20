@@ -2,24 +2,21 @@
     namespace Core\Service\Year;
 
     use Core\Service\Highlight\Highlight;
-    use OpenApi\Attributes as OA;
+    use OpenApi\Spec as OAS;
 
-    #[OA\Schema(
-        schema: "YearIdentifier",
+    #[OAS\Schema(
+        component: "YearIdentifier",
         type: "object",
         description: "A class representing a year identifier",
         required: ["id"],
         properties: [
-            new OA\Property(
+            new OAS\Property(
                 property: "id",
-                description: "The identifier of the year",
-                type: "integer",
-                example: "2025"
+                schema: new OAS\Schema(description: "The identifier of the year", type: "integer", example: "2025")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "mainHighlight",
-                description: "The main highlight of the year",
-                ref: "#/components/schemas/Highlight"
+                schema: new OAS\Schema(description: "The main highlight of the year", ref: "#/components/schemas/Highlight")
             )
         ]
     )]

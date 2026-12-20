@@ -6,12 +6,12 @@
     use Common\Service\Authentication\UserRole;
     use Core\Service\Lifestyle\LifestyleEventType;
     use Core\Service\Lifestyle\LifestyleService;
-    use OpenApi\Attributes as OA;
+    use OpenApi\Spec as OAS;
     use Slim\App;
     use Slim\Psr7\Request;
     use Slim\Psr7\Response;
 
-    #[OA\Tag(name: "Lifestyle")]
+    #[OAS\Tag(name: "Lifestyle")]
     class LifestyleResource extends AbstractResource {
 
         private readonly LifestyleService $lifestyleService;
@@ -31,84 +31,76 @@
             });
         }
 
-        #[OA\Post(
+        #[OAS\Operation\Post(
             path: "/lifestyle",
             summary: "Create a lifestyle event",
             operationId: "createLifestyleEvent",
             tags: ["Lifestyle"],
-            security: [["bearerAuth" => []]],
-            requestBody: new OA\RequestBody(
+            security: [new OAS\Security\Requirement(scheme: "bearerAuth")],
+            requestBody: new OAS\RequestBody(
                 required: true,
-                content: new OA\JsonContent(
+                content: new OAS\MediaType\Json(
                     type: "object",
                     required: ["timestamp", "type"],
                     properties: [
-                        new OA\Property(
+                        new OAS\Property(
                             property: "type",
-                            description: "The type of the lifestyle event",
-                            ref: "#/components/schemas/LifestyleEventType"
+                            schema: new OAS\Schema(description: "The type of the lifestyle event", ref: "#/components/schemas/LifestyleEventType")
                         ),
-                        new OA\Property(
+                        new OAS\Property(
                             property: "timestamp",
-                            type: "integer",
-                            description: "The time of the lifestyle event in epoch seconds",
-                            example: 1753912800
+                            schema: new OAS\Schema(type: "integer", description: "The time of the lifestyle event in epoch seconds", example: 1753912800)
                         ),
-                        new OA\Property(
+                        new OAS\Property(
                             property: "content",
-                            type: "string",
-                            description: "The content of the lifestyle event",
-                            example: "Big Mac Meal"
+                            schema: new OAS\Schema(type: "string", description: "The content of the lifestyle event", example: "Big Mac Meal")
                         ),
-                        new OA\Property(
+                        new OAS\Property(
                             property: "calories",
-                            type: "number",
-                            format: "float",
-                            description: "The calories of the lifestyle event",
-                            example: 1250.8
+                            schema: new OAS\Schema(type: "number", format: "float", description: "The calories of the lifestyle event", example: 1250.8)
                         )
                     ]
                 )
             ),
             responses: [
-                new OA\Response(
+                new OAS\Response(
                     response: 201,
                     description: "Success. The lifestyle event was created.",
-                    content: new OA\JsonContent(ref: "#/components/schemas/LifestyleEvent")
+                    content: new OAS\MediaType\Json(ref: "#/components/schemas/LifestyleEvent")
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 400,
                     description: "Bad Request. The request had invalid syntax or could not be fulfilled.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Bad Request",
                                 ref: "#/components/examples/BadRequest"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 401,
                     description: "Unauthorized. The request required user authentication.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Unauthorized",
                                 ref: "#/components/examples/Unauthorized"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 403,
                     description: "Forbidden. The user did not have access to the requested resource.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Forbidden",
                                 ref: "#/components/examples/Forbidden"
                             )
@@ -130,73 +122,73 @@
             return $this->lifestyleService->createLifestyleEvent($mappedType, $timestamp, $content, $calories);
         }
 
-        #[OA\Get(
+        #[OAS\Operation\Get(
             path: "/lifestyle",
             operationId: "listLifestyleEvents",
             summary: "List lifestyle events for an interval",
             tags: ["Lifestyle"],
-            security: [["bearerAuth" => []]],
+            security: [new OAS\Security\Requirement(scheme: "bearerAuth")],
             parameters: [
-                new OA\Parameter(
+                new OAS\Parameter(
                     name: "from",
                     in: "query",
                     description: "The minimum timestamp of the lifestyle events in epoch seconds",
-                    schema: new OA\Schema(type: "integer", format: "int64"),
+                    schema: new OAS\Schema(type: "integer", format: "int64"),
                     example: 1689786000
                 ),
-                new OA\Parameter(
+                new OAS\Parameter(
                     name: "to",
                     in: "query",
                     description: "The maximum timestamp of the lifestyle events in epoch seconds",
-                    schema: new OA\Schema(type: "integer", format: "int64"),
+                    schema: new OAS\Schema(type: "integer", format: "int64"),
                     example: 1689786000
                 ),
-                new OA\Parameter(
+                new OAS\Parameter(
                     name: "type",
                     in: "query",
                     description: "The type of the time tracking event",
-                    schema: new OA\Schema(ref: "#/components/schemas/LifestyleEventType")
+                    schema: new OAS\Schema(ref: "#/components/schemas/LifestyleEventType")
                 )
             ],
             responses: [
-                new OA\Response(
+                new OAS\Response(
                     response: 200,
                     description: "Success. Retrieved a collection of lifestyle events.",
-                    content: new OA\JsonContent(type: "array", items: new OA\Items(ref: "#/components/schemas/LifestyleEvent"))
+                    content: new OAS\MediaType\Json(type: "array", items: new OAS\Schema\Items(ref: "#/components/schemas/LifestyleEvent"))
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 400,
                     description: "Bad Request. The request had invalid syntax or could not be fulfilled.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Bad Request",
                                 ref: "#/components/examples/BadRequest"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 401,
                     description: "Unauthorized. The request required user authentication.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Unauthorized",
                                 ref: "#/components/examples/Unauthorized"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 403,
                     description: "Forbidden. The user did not have access to the requested resource.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Forbidden",
                                 ref: "#/components/examples/Forbidden"
                             )
@@ -217,74 +209,74 @@
             return $this->lifestyleService->getLifestyleEvents($mappedType, $from, $to);
         }
 
-        #[OA\Get(
+        #[OAS\Operation\Get(
             path: "/lifestyle/{lifestyleEventId}",
             summary: "Retrieve a lifestyle event with the specified identifier",
             operationId: "getLifestyleEvent",
             tags: ["Lifestyle"],
-            security: [ ["bearerAuth" => []] ],
+            security: [ new OAS\Security\Requirement(scheme: "bearerAuth") ],
             parameters: [
-                new OA\Parameter(
+                new OAS\Parameter(
                     name: "lifestyleEventId",
                     in: "path",
                     required: true,
                     description: "The identifier of the lifestyle event",
-                    schema: new OA\Schema(type: "string"),
+                    schema: new OAS\Schema(type: "string"),
                     example: "80e193aa-8d74-4ff6-af1a-91cc2d6cef8a",
                 )
             ],
             responses: [
-                new OA\Response(
+                new OAS\Response(
                     response: 200,
                     description: "Success. Retrieved a lifestyle event with the specified identifier.",
-                    content: new OA\JsonContent(ref: "#/components/schemas/LifestyleEvent")
+                    content: new OAS\MediaType\Json(ref: "#/components/schemas/LifestyleEvent")
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 400,
                     description: "Bad Request. The request had invalid syntax or could not be fulfilled.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Bad Request",
                                 ref: "#/components/examples/BadRequest"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 401,
                     description: "Unauthorized. The request required user authentication.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Unauthorized",
                                 ref: "#/components/examples/Unauthorized"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 403,
                     description: "Forbidden. The user did not have access to the requested resource.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Forbidden",
                                 ref: "#/components/examples/Forbidden"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 404,
                     description: "Not Found. The requested resource did not exist.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Not Found",
                                 ref: "#/components/examples/NotFound"
                             )
@@ -306,89 +298,87 @@
             return $lifestyleEvent;
         }
 
-        #[OA\Patch(
+        #[OAS\Operation\Patch(
             path: "/lifestyle/{lifestyleEventId}",
             summary: "Update a lifestyle event with the specified identifier",
             operationId: "updateLifestyleEvent",
             tags: ["Lifestyle"],
-            security: [["bearerAuth" => []]],
+            security: [new OAS\Security\Requirement(scheme: "bearerAuth")],
             parameters: [
-                new OA\Parameter(
+                new OAS\Parameter(
                     name: "lifestyleEventId",
                     in: "path",
                     required: true,
                     description: "The identifier of the lifestyle event",
-                    schema: new OA\Schema(type: "string"),
+                    schema: new OAS\Schema(type: "string"),
                     example: "80e193aa-8d74-4ff6-af1a-91cc2d6cef8a"
                 )
             ],
-            requestBody: new OA\RequestBody(
+            requestBody: new OAS\RequestBody(
                 required: true,
-                content: new OA\JsonContent(
+                content: new OAS\MediaType\Json(
                     type: "object",
                     required: ["content"],
                     properties: [
-                        new OA\Property(
+                        new OAS\Property(
                             property: "content",
-                            type: "string",
-                            description: "The content of the lifestyle event",
-                            example: "Big Mac Meal"
+                            schema: new OAS\Schema(type: "string", description: "The content of the lifestyle event", example: "Big Mac Meal")
                         )
                     ]
                 )
             ),
             responses: [
-                new OA\Response(
+                new OAS\Response(
                     response: 200,
                     description: "Success. Updated a lifestyle event with the specified identifier.",
-                    content: new OA\JsonContent(ref: "#/components/schemas/LifestyleEvent")
+                    content: new OAS\MediaType\Json(ref: "#/components/schemas/LifestyleEvent")
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 400,
                     description: "Bad Request. The request had invalid syntax or could not be fulfilled.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Bad Request",
                                 ref: "#/components/examples/BadRequest"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 401,
                     description: "Unauthorized. The request required user authentication.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Unauthorized",
                                 ref: "#/components/examples/Unauthorized"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 403,
                     description: "Forbidden. The user did not have access to the requested resource.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Forbidden",
                                 ref: "#/components/examples/Forbidden"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 404,
                     description: "Not Found. The requested resource did not exist.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Not Found",
                                 ref: "#/components/examples/NotFound"
                             )
@@ -417,73 +407,73 @@
             return $lifestyleEvent;
         }
 
-        #[OA\Delete(
+        #[OAS\Operation\Delete(
             path: "/lifestyle/{lifestyleEventId}",
             summary: "Remove a lifestyle event with the specified identifier",
             operationId: "removeLifestyleEvent",
             tags: ["Lifestyle"],
-            security: [ ["bearerAuth" => []] ],
+            security: [ new OAS\Security\Requirement(scheme: "bearerAuth") ],
             parameters: [
-                new OA\Parameter(
+                new OAS\Parameter(
                     name: "lifestyleEventId",
                     in: "path",
                     required: true,
                     description: "The identifier of the lifestyle event",
-                    schema: new OA\Schema(type: "string"),
+                    schema: new OAS\Schema(type: "string"),
                     example: "80e193aa-8d74-4ff6-af1a-91cc2d6cef8a",
                 )
             ],
             responses: [
-                new OA\Response(
+                new OAS\Response(
                     response: 204,
                     description: "Success. Removed a lifestyle event with the specified identifier."
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 400,
                     description: "Bad Request. The request had invalid syntax or could not be fulfilled.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Bad Request",
                                 ref: "#/components/examples/BadRequest"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 401,
                     description: "Unauthorized. The request required user authentication.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Unauthorized",
                                 ref: "#/components/examples/Unauthorized"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 403,
                     description: "Forbidden. The user did not have access to the requested resource.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Forbidden",
                                 ref: "#/components/examples/Forbidden"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 404,
                     description: "Not Found. The requested resource did not exist.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Not Found",
                                 ref: "#/components/examples/NotFound"
                             )

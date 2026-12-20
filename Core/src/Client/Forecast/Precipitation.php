@@ -1,27 +1,21 @@
 <?php
     namespace Core\Client\Forecast;
 
-    use OpenApi\Attributes as OA;
+    use OpenApi\Spec as OAS;
 
-    #[OA\Schema(
-        schema: "Precipitation",
+    #[OAS\Schema(
+        component: "Precipitation",
         type: "object",
         description: "A class representing a precipitation forecast",
         required: ["total"],
         properties: [
-            new OA\Property(
+            new OAS\Property(
                 property: "total",
-                description: "The total precipitation in millimeters",
-                type: "number",
-                format: "float",
-                example: 0.3
+                schema: new OAS\Schema(description: "The total precipitation in millimeters", type: "number", format: "float", example: 0.3)
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "probability",
-                description: "The probability of precipitation",
-                type: "number",
-                format: "float",
-                example: 95
+                schema: new OAS\Schema(description: "The probability of precipitation", type: "number", format: "float", example: 95)
             ),
         ]
     )]

@@ -8,12 +8,12 @@
     use Core\Service\Category\CompositeRegion;
     use Core\Service\Category\GeographicalRegion;
     use Core\Service\Category\RegionType;
-    use OpenApi\Attributes as OA;
+    use OpenApi\Spec as OAS;
     use Slim\App;
     use Slim\Psr7\Request;
     use Slim\Psr7\Response;
 
-    #[OA\Tag(name: "Regions")]
+    #[OAS\Tag(name: "Regions")]
     class RegionResource extends AbstractResource {
 
         private readonly CategoryService $categoryService;
@@ -31,147 +31,129 @@
             });
         }
         
-        #[OA\Post(
+        #[OAS\Operation\Post(
             path: "/regions",
             summary: "Create a region",
             operationId: "createRegion",
             tags: ["Regions"],
-            security: [ ["bearerAuth" => []] ],
+            security: [ new OAS\Security\Requirement(scheme: "bearerAuth") ],
             parameters: [
-                new OA\Parameter(
+                new OAS\Parameter(
                     name: "type",
                     in: "query",
                     required: true,
                     description: "The type of the region",
-                    schema: new OA\Schema(ref: "#/components/schemas/RegionType"),
+                    schema: new OAS\Schema(ref: "#/components/schemas/RegionType"),
                     example: "geographical"
                 ),
-                new OA\Parameter(
+                new OAS\Parameter(
                     name: "overwrite",
                     in: "query",
                     description: "Whether the region should be overwritten (if exists) or not",
-                    schema: new OA\Schema(type: "boolean")
+                    schema: new OAS\Schema(type: "boolean")
                 )
             ],
-            requestBody: new OA\RequestBody(
+            requestBody: new OAS\RequestBody(
                 required: true,
-                content: new OA\JsonContent(
+                content: new OAS\MediaType\Json(
                     type: "object",
                     required: ["category"],
                     properties: [
-                        new OA\Property(
+                        new OAS\Property(
                             property: "category",
-                            description: "The category of the region",
-                            type: "object",
-                            required: ["name", "category"],
-                            properties: [
-                                new OA\Property(
+                            schema: new OAS\Schema(description: "The category of the region", type: "object", required: ["name", "category"], properties: [
+                                new OAS\Property(
                                     property: "name",
-                                    description: "The name of the category",
-                                    type: "string",
-                                    example: "Europe"
+                                    schema: new OAS\Schema(description: "The name of the category", type: "string", example: "Europe")
                                 ),
-                                new OA\Property(
+                                new OAS\Property(
                                     property: "category",
-                                    description: "The category of the category",
-                                    ref: "#/components/schemas/CategoryCategory"
+                                    schema: new OAS\Schema(description: "The category of the category", ref: "#/components/schemas/CategoryCategory")
                                 )
-                            ]
+                            ])
                         ),
-                        new OA\Property(
+                        new OAS\Property(
                             property: "countryCategory",
-                            description: "The country category of the region",
-                            type: "object",
-                            properties: [
-                                new OA\Property(
+                            schema: new OAS\Schema(description: "The country category of the region", type: "object", properties: [
+                                new OAS\Property(
                                     property: "name",
-                                    description: "The name of the country category",
-                                    type: "string",
-                                    example: "Europe"
+                                    schema: new OAS\Schema(description: "The name of the country category", type: "string", example: "Europe")
                                 )
-                            ]
+                            ])
                         ),
-                        new OA\Property(
+                        new OAS\Property(
                             property: "radius",
-                            type: "integer",
-                            description: "The radius of the geographical region in kilometers (required for geographical regions and geographical extension regions)",
-                            example: 5
+                            schema: new OAS\Schema(type: "integer", description: "The radius of the geographical region in kilometers (required for geographical regions and geographical extension regions)", example: 5)
                         ),
-                        new OA\Property(
+                        new OAS\Property(
                             property: "geoJson",
-                            type: "object",
-                            description: "The GeoJSON object defining the shape of the geographical region (required for geographical regions and geographical extension regions)",
-                            example: '{"type":"Polygon","coordinates":[[[14.4,50.0],[14.5,50.0],[14.5,50.1],[14.4,50.1],[14.4,50.0]]]}'
+                            schema: new OAS\Schema(type: "object", description: "The GeoJSON object defining the shape of the geographical region (required for geographical regions and geographical extension regions)", example: '{"type":"Polygon","coordinates":[[[14.4,50.0],[14.5,50.0],[14.5,50.1],[14.4,50.1],[14.4,50.0]]]}')
                         ),
-                        new OA\Property(
+                        new OAS\Property(
                             property: "includedCategories",
-                            type: "array",
-                            items: new OA\Items(
+                            schema: new OAS\Schema(type: "array", items: new OAS\Schema\Items(
                                 type: "object",
                                 properties: [
-                                    new OA\Property(property: "name", type: "string", example: "Eastern Europe")
+                                    new OAS\Property(property: "name", schema: new OAS\Schema(type: "string", example: "Eastern Europe"))
                                 ]
-                            ),
-                            description: "The list of included categories (required for composite regions)",
+                            ), description: "The list of included categories (required for composite regions)"),
                         ),
-                        new OA\Property(
+                        new OAS\Property(
                             property: "excludedCategories",
-                            type: "array",
-                            items: new OA\Items(
+                            schema: new OAS\Schema(type: "array", items: new OAS\Schema\Items(
                                 type: "object",
                                 properties: [
-                                    new OA\Property(property: "name", type: "string", example: "Czech Republic")
+                                    new OAS\Property(property: "name", schema: new OAS\Schema(type: "string", example: "Czech Republic"))
                                 ]
-                            ),
-                            description: "The list of excluded categories (required for composite regions)",
+                            ), description: "The list of excluded categories (required for composite regions)"),
                         )
                     ]
                 )
             ),
             responses: [
-                new OA\Response(
+                new OAS\Response(
                     response: 201,
                     description: "Success. The region was created.",
-                    content: new OA\JsonContent(
-                        oneOf: [
-                            new OA\Schema(ref: "#/components/schemas/GeographicalRegion"),
-                            new OA\Schema(ref: "#/components/schemas/CompositeRegion"),
-                        ]
+                    content: new OAS\MediaType\Json(
+                        schema: new OAS\Schema(oneOf: [
+                            new OAS\Schema(ref: "#/components/schemas/GeographicalRegion"),
+                            new OAS\Schema(ref: "#/components/schemas/CompositeRegion"),
+                        ])
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 400,
                     description: "Bad Request. The request had invalid syntax or could not be fulfilled.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Bad Request",
                                 ref: "#/components/examples/BadRequest"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 401,
                     description: "Unauthorized. The request required user authentication.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Unauthorized",
                                 ref: "#/components/examples/Unauthorized"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 403,
                     description: "Forbidden. The user did not have access to the requested resource.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Forbidden",
                                 ref: "#/components/examples/Forbidden"
                             )
@@ -205,66 +187,66 @@
             };
         }
 
-        #[OA\Get(
+        #[OAS\Operation\Get(
             path: "/regions",
             summary: "Retrieve a collection of regions",
             operationId: "listRegions",
             tags: ["Regions"],
-            security: [ ["bearerAuth" => []] ],
+            security: [ new OAS\Security\Requirement(scheme: "bearerAuth") ],
             parameters: [
-                new OA\Parameter(
+                new OAS\Parameter(
                     name: "name",
                     in: "query",
                     description: "The name of the region",
-                    schema: new OA\Schema(type: "string"),
+                    schema: new OAS\Schema(type: "string"),
                     example: "Czechia"
                 )
             ],
             responses: [
-                new OA\Response(
+                new OAS\Response(
                     response: 200,
                     description: "Success. Retrieved a collection of regions.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         type: "array",
-                        items: new OA\Items(oneOf: [
-                            new OA\Schema(ref: "#/components/schemas/GeographicalRegion"),
-                            new OA\Schema(ref: "#/components/schemas/CompositeRegion"),
+                        items: new OAS\Schema\Items(oneOf: [
+                            new OAS\Schema(ref: "#/components/schemas/GeographicalRegion"),
+                            new OAS\Schema(ref: "#/components/schemas/CompositeRegion"),
                         ])
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 400,
                     description: "Bad Request. The request had invalid syntax or could not be fulfilled.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Bad Request",
                                 ref: "#/components/examples/BadRequest"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 401,
                     description: "Unauthorized. The request required user authentication.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Unauthorized",
                                 ref: "#/components/examples/Unauthorized"
                             )
                         ]
                     )
                 ),
-                new OA\Response(
+                new OAS\Response(
                     response: 403,
                     description: "Forbidden. The user did not have access to the requested resource.",
-                    content: new OA\JsonContent(
+                    content: new OAS\MediaType\Json(
                         ref: "#/components/schemas/RequestError",
                         examples: [
-                            new OA\Examples(
+                            new OAS\Example(
                                 example: "Forbidden",
                                 ref: "#/components/examples/Forbidden"
                             )

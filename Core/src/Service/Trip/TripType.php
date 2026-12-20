@@ -1,10 +1,10 @@
 <?php
     namespace Core\Service\Trip;
 
-    use OpenApi\Attributes as OA;
+    use OpenApi\Spec as OAS;
     
-    #[OA\Schema(
-        schema: "TripType",
+    #[OAS\Schema(
+        component: "TripType",
         type: "string",
         description: "The type of the trip"
     )]

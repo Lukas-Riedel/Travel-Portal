@@ -2,39 +2,29 @@
     namespace Core\Service\Stay;
 
     use Core\Common\CommonConstants;
-    use OpenApi\Attributes as OA;
+    use OpenApi\Spec as OAS;
 
-    #[OA\Schema(
-        schema: "Stay",
+    #[OAS\Schema(
+        component: "Stay",
         type: "object",
         description: "A class representing a stay",
         required: ["name", "start", "end"],
         properties: [
-            new OA\Property(
+            new OAS\Property(
                 property: "name",
-                description: "The name of the stay",
-                type: "string",
-                example: "Jumeirah Burj Al Arab"
+                schema: new OAS\Schema(description: "The name of the stay", type: "string", example: "Jumeirah Burj Al Arab")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "address",
-                description: "The address of the property",
-                type: "string",
-                example: "Umm Suqeim 3, Dubai, United Arab Emirates"
+                schema: new OAS\Schema(description: "The address of the property", type: "string", example: "Umm Suqeim 3, Dubai, United Arab Emirates")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "start",
-                description: "The start time of the stay in epoch seconds",
-                type: "integer",
-                format: "int64",
-                example: 1688563200
+                schema: new OAS\Schema(description: "The start time of the stay in epoch seconds", type: "integer", format: "int64", example: 1688563200)
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "end",
-                description: "The end time of the stay in epoch seconds",
-                type: "integer",
-                format: "int64",
-                example: 1689786000
+                schema: new OAS\Schema(description: "The end time of the stay in epoch seconds", type: "integer", format: "int64", example: 1689786000)
             )
         ]
     )]

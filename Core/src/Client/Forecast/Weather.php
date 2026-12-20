@@ -1,58 +1,41 @@
 <?php
     namespace Core\Client\Forecast;
 
-    use OpenApi\Attributes as OA;
+    use OpenApi\Spec as OAS;
 
-    #[OA\Schema(
-        schema: "Weather",
+    #[OAS\Schema(
+        component: "Weather",
         type: "object",
         description: "A class representing a weather forecast",
         required: ["temperature", "wind", "precipitation", "lastUpdate", "validity"],
         properties: [
-            new OA\Property(
+            new OAS\Property(
                 property: "temperature",
-                description: "The forecasted temperature in degrees Celsius",
-                type: "number",
-                format: "float",
-                example: 25.6
+                schema: new OAS\Schema(description: "The forecasted temperature in degrees Celsius", type: "number", format: "float", example: 25.6)
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "clouds",
-                description: "The forecasted clouds coverage",
-                ref: "#/components/schemas/Clouds"
+                schema: new OAS\Schema(description: "The forecasted clouds coverage", ref: "#/components/schemas/Clouds")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "wind",
-                description: "The forecasted wind speed in meters per second",
-                type: "number",
-                format: "float",
-                example: 13.2
+                schema: new OAS\Schema(description: "The forecasted wind speed in meters per second", type: "number", format: "float", example: 13.2)
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "precipitation",
-                description: "The forecasted precipitation",
-                ref: "#/components/schemas/Precipitation"
+                schema: new OAS\Schema(description: "The forecasted precipitation", ref: "#/components/schemas/Precipitation")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "humidity",
-                description: "The forecasted humidity percentage",
-                type: "number",
-                format: "float",
-                example: 65
+                schema: new OAS\Schema(description: "The forecasted humidity percentage", type: "number", format: "float", example: 65)
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "lastUpdate",
-                description: "The last update time of the weather forecast in epoch seconds",
-                type: "integer",
-                format: "int64",
-                example: 1689786000
+                schema: new OAS\Schema(description: "The last update time of the weather forecast in epoch seconds", type: "integer", format: "int64", example: 1689786000)
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "validity",
-                description: "The validity time of the weather forecast in epoch seconds",
-                type: "integer",
-                format: "int64",
-                example: 1689786000
+                schema: new OAS\Schema(description: "The validity time of the weather forecast in epoch seconds", type: "integer", format: "int64", example: 1689786000)
             )
         ]
     )]

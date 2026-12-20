@@ -3,83 +3,57 @@
 
     use Core\Service\Geocoding\Location;
     use Core\Service\Highlight\Highlight;
-    use OpenApi\Attributes as OA;
+    use OpenApi\Spec as OAS;
 
-    #[OA\Schema(
-        schema: "PlaceIdentifier",
+    #[OAS\Schema(
+        component: "PlaceIdentifier",
         type: "object",
         description: "A class representing a place identifier",
         required: ["id", "name", "latitude", "longitude", "elevation", "timezone", "score"],
         properties: [
-            new OA\Property(
+            new OAS\Property(
                 property: "id",
-                description: "The identifier of the place",
-                type: "string",
-                example: "26135e57-fe89-4a38-82d4-5e0ad0485e28"
+                schema: new OAS\Schema(description: "The identifier of the place", type: "string", example: "26135e57-fe89-4a38-82d4-5e0ad0485e28")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "name",
-                description: "The name of the place",
-                type: "string",
-                example: "Prague"
+                schema: new OAS\Schema(description: "The name of the place", type: "string", example: "Prague")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "country",
-                type: "string",
-                description: "The country of the place",
-                example: "Czechia"
+                schema: new OAS\Schema(type: "string", description: "The country of the place", example: "Czechia")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "latitude",
-                type: "number",
-                format: "float",
-                description: "The latitude of the place",
-                example: 50.0755
+                schema: new OAS\Schema(type: "number", format: "float", description: "The latitude of the place", example: 50.0755)
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "longitude",
-                type: "number",
-                format: "float",
-                description: "The longitude of the place",
-                example: 14.4378
+                schema: new OAS\Schema(type: "number", format: "float", description: "The longitude of the place", example: 14.4378)
             ),            
-            new OA\Property(
+            new OAS\Property(
                 property: "elevation",
-                type: "number",
-                format: "integer",
-                description: "The elevation of the place in meters",
-                example: 140
+                schema: new OAS\Schema(type: "integer", description: "The elevation of the place in meters", example: 140)
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "timezone",
-                type: "string",
-                description: "The timezone of the place",
-                example: "Europe/Prague"
+                schema: new OAS\Schema(type: "string", description: "The timezone of the place", example: "Europe/Prague")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "mainHighlight",
-                description: "The main highlight of the place",
-                ref: "#/components/schemas/Highlight"
+                schema: new OAS\Schema(description: "The main highlight of the place", ref: "#/components/schemas/Highlight")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "score",
-                type: "number",
-                format: "float",
-                description: "The score of the place",
-                example: 74
+                schema: new OAS\Schema(type: "number", format: "float", description: "The score of the place", example: 74)
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "quality",
-                type: "number",
-                format: "float",
-                description: "The quality of the place",
-                example: 88.5
+                schema: new OAS\Schema(type: "number", format: "float", description: "The quality of the place", example: 88.5)
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "excerpt",
-                type: "string",
-                description: "The excerpt of the place",
-                example: "Prague, the capital of the Czech Republic, is a city where medieval charm meets vibrant modern life. Known as the \"City of a Hundred Spires,\" it dazzles with its Gothic cathedrals, baroque palaces, and the fairytale-like Prague Castle towering above the Vltava River. Strolling across the historic Charles Bridge or wandering the cobblestone lanes of the Old Town, visitors find a mix of history, art, and lively cafés. With its rich culture and timeless beauty, Prague feels both grand and intimate, a city that leaves a lasting impression."
+                schema: new OAS\Schema(type: "string", description: "The excerpt of the place", example: "Prague, the capital of the Czech Republic, is a city where medieval charm meets vibrant modern life. Known as the \"City of a Hundred Spires,\" it dazzles with its Gothic cathedrals, baroque palaces, and the fairytale-like Prague Castle towering above the Vltava River. Strolling across the historic Charles Bridge or wandering the cobblestone lanes of the Old Town, visitors find a mix of history, art, and lively cafés. With its rich culture and timeless beauty, Prague feels both grand and intimate, a city that leaves a lasting impression.")
             )
         ]
     )]

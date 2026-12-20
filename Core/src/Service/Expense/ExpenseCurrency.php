@@ -1,10 +1,10 @@
 <?php
     namespace Core\Service\Expense;
 
-    use OpenApi\Attributes as OA;
+    use OpenApi\Spec as OAS;
 
-    #[OA\Schema(
-        schema: "ExpenseCurrency",
+    #[OAS\Schema(
+        component: "ExpenseCurrency",
         type: "string",
         description: "The currency of the expense"
     )]

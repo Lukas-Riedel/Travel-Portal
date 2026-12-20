@@ -1,34 +1,30 @@
 <?php
     namespace Core\Service\Statistics;
     
-    use OpenApi\Attributes as OA;
+    use OpenApi\Spec as OAS;
 
-    #[OA\Schema(
-        schema: "Statistics",
+    #[OAS\Schema(
+        component: "Statistics",
         type: "object",
         description: "A class representing a statistics record",
         required: ["name", "value", "unit"],
         properties: [
-            new OA\Property(
+            new OAS\Property(
                 property: "name",
-                description: "The name of the statistics record",
-                ref: "#/components/schemas/StatisticsName"
+                schema: new OAS\Schema(description: "The name of the statistics record", ref: "#/components/schemas/StatisticsName")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "value",
-                description: "The value of statistics record",
-                oneOf: [
-                    new OA\Schema(type: "string"),
-                    new OA\Schema(type: "number"),
-                    new OA\Schema(type: "boolean"),
-                    new OA\Schema(type: "array", items: new OA\Items(ref: "#/components/schemas/KeyValuePair"))
-                ],
-                example: 13573
+                schema: new OAS\Schema(description: "The value of statistics record", oneOf: [
+                    new OAS\Schema(type: "string"),
+                    new OAS\Schema(type: "number"),
+                    new OAS\Schema(type: "boolean"),
+                    new OAS\Schema(type: "array", items: new OAS\Schema\Items(ref: "#/components/schemas/KeyValuePair"))
+                ], example: 13573)
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "unit",
-                description: "The unit of the statistics record",
-                ref: "#/components/schemas/StatisticsUnit"
+                schema: new OAS\Schema(description: "The unit of the statistics record", ref: "#/components/schemas/StatisticsUnit")
             )
         ]
     )]

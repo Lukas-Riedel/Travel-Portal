@@ -2,25 +2,21 @@
 
     namespace Core\Service\Fitness;
 
-    use OpenApi\Attributes as OA;
+    use OpenApi\Spec as OAS;
 
-    #[OA\Schema(
-        schema: "TimeBasedFitnessCollection",
+    #[OAS\Schema(
+        component: "TimeBasedFitnessCollection",
         type: "object",
         description: "A class representing a collection of fitness records at a specific timestamp",
         required: ["timestamp", "fitness"],
         properties: [
-            new OA\Property(
+            new OAS\Property(
                 property: "timestamp",
-                type: "integer",
-                description: "The timestamp of the fitness records in epoch seconds",
-                example: 1688563200
+                schema: new OAS\Schema(type: "integer", description: "The timestamp of the fitness records in epoch seconds", example: 1688563200)
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "fitness",
-                description: "The fitness records for the given timestamp",
-                type: "array",
-                items: new OA\Items(ref: "#/components/schemas/Fitness")
+                schema: new OAS\Schema(description: "The fitness records for the given timestamp", type: "array", items: new OAS\Schema\Items(ref: "#/components/schemas/Fitness"))
             )
         ]
     )]

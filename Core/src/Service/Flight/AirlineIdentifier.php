@@ -1,25 +1,21 @@
 <?php
     namespace Core\Service\Flight;
 
-    use OpenApi\Attributes as OA;
+    use OpenApi\Spec as OAS;
 
-    #[OA\Schema(
-        schema: "AirlineIdentifier",
+    #[OAS\Schema(
+        component: "AirlineIdentifier",
         type: "object",
         description: "A class representing an airline identifier",
         required: ["id", "name"],
         properties: [
-            new OA\Property(
+            new OAS\Property(
                 property: "id",
-                description: "The system-generated identifier of the airline",
-                type: "string",
-                example: "5da888c6-4a73-4424-bc28-ee78abef5796"
+                schema: new OAS\Schema(description: "The system-generated identifier of the airline", type: "string", example: "5da888c6-4a73-4424-bc28-ee78abef5796")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "name",
-                description: "The name of the airline",
-                type: "string",
-                example: "WizzAir"
+                schema: new OAS\Schema(description: "The name of the airline", type: "string", example: "WizzAir")
             )
         ]
     )]

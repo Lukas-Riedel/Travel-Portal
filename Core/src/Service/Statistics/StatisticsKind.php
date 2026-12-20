@@ -1,10 +1,10 @@
 <?php
     namespace Core\Service\Statistics;
 
-    use OpenApi\Attributes as OA;
+    use OpenApi\Spec as OAS;
     
-    #[OA\Schema(
-        schema: "StatisticsKind",
+    #[OAS\Schema(
+        component: "StatisticsKind",
         type: "string",
         description: "The kind of the statistics record"
     )]

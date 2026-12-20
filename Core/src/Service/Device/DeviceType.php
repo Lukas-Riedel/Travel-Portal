@@ -1,10 +1,10 @@
 <?php
     namespace Core\Service\Device;
     
-    use OpenApi\Attributes as OA;
+    use OpenApi\Spec as OAS;
 
-    #[OA\Schema(
-        schema: "DeviceType",
+    #[OAS\Schema(
+        component: "DeviceType",
         type: "string",
         description: "An enum representing a device type"
     )]

@@ -1,33 +1,25 @@
 <?php
     namespace Core\Service\CarRental;
 
-    use OpenApi\Attributes as OA;
+    use OpenApi\Spec as OAS;
 
-    #[OA\Schema(
-        schema: "CarRental",
+    #[OAS\Schema(
+        component: "CarRental",
         type: "object",
         description: "A class representing a car rental",
         required: ["model", "start", "end"],
         properties: [
-            new OA\Property(
+            new OAS\Property(
                 property: "model",
-                description: "The model of the rented car",
-                type: "string",
-                example: "Škoda Octavia"
+                schema: new OAS\Schema(description: "The model of the rented car", type: "string", example: "Škoda Octavia")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "start",
-                description: "The start time of the car rental in epoch seconds",
-                type: "integer",
-                format: "int64",
-                example: 1688563200
+                schema: new OAS\Schema(description: "The start time of the car rental in epoch seconds", type: "integer", format: "int64", example: 1688563200)
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "end",
-                description: "The end time of the car rental in epoch seconds",
-                type: "integer",
-                format: "int64",
-                example: 1689786000
+                schema: new OAS\Schema(description: "The end time of the car rental in epoch seconds", type: "integer", format: "int64", example: 1689786000)
             )
         ]
     )]

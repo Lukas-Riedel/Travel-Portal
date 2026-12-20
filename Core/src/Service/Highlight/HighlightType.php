@@ -1,10 +1,10 @@
 <?php
     namespace Core\Service\Highlight;
     
-    use OpenApi\Attributes as OA;
+    use OpenApi\Spec as OAS;
 
-    #[OA\Schema(
-        schema: "HighlightType",
+    #[OAS\Schema(
+        component: "HighlightType",
         type: "string",
         description: "An enum representing a highlight type"
     )]

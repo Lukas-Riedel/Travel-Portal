@@ -1,38 +1,29 @@
 <?php
     namespace Core\Service\Flight;
 
-    use OpenApi\Attributes as OA;
+    use OpenApi\Spec as OAS;
 
-    #[OA\Schema(
-        schema: "Airline",
+    #[OAS\Schema(
+        component: "Airline",
         type: "object",
         description: "A class representing an airline",
         required: ["id", "name", "codes"],
         properties: [
-            new OA\Property(
+            new OAS\Property(
                 property: "id",
-                description: "The system-generated identifier of the airline",
-                type: "string",
-                example: "5da888c6-4a73-4424-bc28-ee78abef5796"
+                schema: new OAS\Schema(description: "The system-generated identifier of the airline", type: "string", example: "5da888c6-4a73-4424-bc28-ee78abef5796")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "name",
-                description: "The name of the airline",
-                type: "string",
-                example: "WizzAir"
+                schema: new OAS\Schema(description: "The name of the airline", type: "string", example: "WizzAir")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "codes",
-                description: "The IATA codes of the airline",
-                type: "array",
-                items: new OA\Items(type: "string"),
-                example: ["W4", "W6", "W9"]
+                schema: new OAS\Schema(description: "The IATA codes of the airline", type: "array", items: new OAS\Schema\Items(type: "string"), example: ["W4", "W6", "W9"])
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "logo",
-                description: "The logo of the airline in SVG format",
-                type: "string",
-                example: "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"10\" height=\"10\"><circle cx=\"5\" cy=\"5\" r=\"5\" fill=\"black\"/></svg>"
+                schema: new OAS\Schema(description: "The logo of the airline in SVG format", type: "string", example: "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"10\" height=\"10\"><circle cx=\"5\" cy=\"5\" r=\"5\" fill=\"black\"/></svg>")
             )
         ]
     )]

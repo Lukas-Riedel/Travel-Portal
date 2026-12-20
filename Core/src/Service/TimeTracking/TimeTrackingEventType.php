@@ -1,10 +1,10 @@
 <?php
     namespace Core\Service\TimeTracking;
 
-    use OpenApi\Attributes as OA;
+    use OpenApi\Spec as OAS;
     
-    #[OA\Schema(
-        schema: "TimeTrackingEventType",
+    #[OAS\Schema(
+        component: "TimeTrackingEventType",
         type: "string",
         description: "The type of the time tracking event"
     )]

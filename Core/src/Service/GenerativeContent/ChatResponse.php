@@ -1,31 +1,25 @@
 <?php
     namespace Core\Service\GenerativeContent;
 
-    use OpenApi\Attributes as OA;
+    use OpenApi\Spec as OAS;
 
-    #[OA\Schema(
-        schema: "ChatResponse",
+    #[OAS\Schema(
+        component: "ChatResponse",
         type: "object",
         description: "A class representing the result of a generative content chat request",
         required: ["content", "conversationId", "highlights"],
         properties: [
-            new OA\Property(
+            new OAS\Property(
                 property: "content",
-                description: "The generated content response text in Markdown",
-                type: "string",
-                example: "Here are some tips for your trip..."
+                schema: new OAS\Schema(description: "The generated content response text in Markdown", type: "string", example: "Here are some tips for your trip...")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "conversationId",
-                description: "The identifier of the conversation",
-                type: "string",
-                example: "26135e57-fe89-4a38-82d4-5e0ad0485e28"
+                schema: new OAS\Schema(description: "The identifier of the conversation", type: "string", example: "26135e57-fe89-4a38-82d4-5e0ad0485e28")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "highlights",
-                description: "List of related highlights resolved from image queries",
-                type: "array",
-                items: new OA\Items(ref: "#/components/schemas/Highlight")
+                schema: new OAS\Schema(description: "List of related highlights resolved from image queries", type: "array", items: new OAS\Schema\Items(ref: "#/components/schemas/Highlight"))
             )
         ]
     )]

@@ -1,62 +1,45 @@
 <?php
     namespace Core\Service\Task;
     
-    use OpenApi\Attributes as OA;
+    use OpenApi\Spec as OAS;
 
-    #[OA\Schema(
-        schema: "Task",
+    #[OAS\Schema(
+        component: "Task",
         type: "object",
         description: "A class representing a task",
         required: ["title", "priority", "deadline", "actionable"],
         properties: [
-            new OA\Property(
+            new OAS\Property(
                 property: "id",
-                description: "The identifier of the task",
-                type: "string",
-                example: "26135e57-fe89-4a38-82d4-5e0ad0485e28"
+                schema: new OAS\Schema(description: "The identifier of the task", type: "string", example: "26135e57-fe89-4a38-82d4-5e0ad0485e28")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "title",
-                description: "The title of the task",
-                type: "string",
-                example: "Upcoming flight"
+                schema: new OAS\Schema(description: "The title of the task", type: "string", example: "Upcoming flight")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "description",
-                description: "The optional description of the task",
-                type: "string",
-                example: "Complete the project documentation"
+                schema: new OAS\Schema(description: "The optional description of the task", type: "string", example: "Complete the project documentation")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "priority",
-                description: "The priority of the task",
-                ref: "#/components/schemas/TaskPriority"
+                schema: new OAS\Schema(description: "The priority of the task", ref: "#/components/schemas/TaskPriority")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "deadline",
-                description: "The deadline for the task in epoch seconds",
-                type: "integer",
-                format: "int64",
-                example: 1689786000
+                schema: new OAS\Schema(description: "The deadline for the task in epoch seconds", type: "integer", format: "int64", example: 1689786000)
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "notificationInterval",
-                description: "The interval to repeat deadline notifications in seconds",
-                type: "integer",
-                format: "int64",
-                example: 86400
+                schema: new OAS\Schema(description: "The interval to repeat deadline notifications in seconds", type: "integer", format: "int64", example: 86400)
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "url",
-                description: "An external URL associated with the task",
-                type: "string",
-                example: "https://www.flightradar24.com/data/flights/EK139"
+                schema: new OAS\Schema(description: "An external URL associated with the task", type: "string", example: "https://www.flightradar24.com/data/flights/EK139")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "actionable",
-                description: "Whether the task can be acted upon",
-                type: "boolean",
-                example: true
+                schema: new OAS\Schema(description: "Whether the task can be acted upon", type: "boolean", example: true)
             ),
         ]
     )]

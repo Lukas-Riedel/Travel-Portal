@@ -1,30 +1,25 @@
 <?php
     namespace Core\Service\Category;
     
-    use OpenApi\Attributes as OA;
+    use OpenApi\Spec as OAS;
 
-    #[OA\Schema(
-        schema: "CompositeRegion",
+    #[OAS\Schema(
+        component: "CompositeRegion",
         type: "object",
         description: "A class representing a composite region",
         required: ["category", "includedCategories", "excludedCategories"],
         properties: [
-            new OA\Property(
+            new OAS\Property(
                 property: "category",
-                description: "The category representing the composite region",
-                ref: "#/components/schemas/CategoryIdentifier"
+                schema: new OAS\Schema(description: "The category representing the composite region", ref: "#/components/schemas/CategoryIdentifier")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "includedCategories",
-                type: "array",
-                description: "The list of category identifiers included in the composite region",
-                items: new OA\Items(ref: "#/components/schemas/CategoryIdentifier")
+                schema: new OAS\Schema(type: "array", description: "The list of category identifiers included in the composite region", items: new OAS\Schema\Items(ref: "#/components/schemas/CategoryIdentifier"))
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "excludedCategories",
-                type: "array",
-                description: "The list of category identifiers excluded from the composite region",
-                items: new OA\Items(ref: "#/components/schemas/CategoryIdentifier")
+                schema: new OAS\Schema(type: "array", description: "The list of category identifiers excluded from the composite region", items: new OAS\Schema\Items(ref: "#/components/schemas/CategoryIdentifier"))
             )
         ]
     )]

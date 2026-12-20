@@ -1,40 +1,33 @@
 <?php
     namespace Core\Service\Monitoring;
     
-    use OpenApi\Attributes as OA;
+    use OpenApi\Spec as OAS;
 
-    #[OA\Schema(
-        schema: "DataConsistencyIssue",
+    #[OAS\Schema(
+        component: "DataConsistencyIssue",
         type: "object",
         description: "A class representing a data consistency issue",
         required: ["name", "key", "context", "timestamp"],
         properties: [
-            new OA\Property(
+            new OAS\Property(
                 property: "name",
-                type: "string",
-                description: "The name of the data consistency issue",
-                example: "EMPTY_ALBUM"
+                schema: new OAS\Schema(type: "string", description: "The name of the data consistency issue", example: "EMPTY_ALBUM")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "key",
-                type: "string",
-                description: "The key of the data consistency issue",
-                example: "86e22d7d-5e5c-4cfe-acd0-750d63569bfc"
+                schema: new OAS\Schema(type: "string", description: "The key of the data consistency issue", example: "86e22d7d-5e5c-4cfe-acd0-750d63569bfc")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "context",
-                description: "The context of the data consistency issue",
-                oneOf: [
-                    new OA\Schema(type: "object"),
-                    new OA\Schema(type: "array", items: new OA\Items()),
-                    new OA\Schema(type: "string")
-                ]
+                schema: new OAS\Schema(description: "The context of the data consistency issue", oneOf: [
+                    new OAS\Schema(type: "object"),
+                    new OAS\Schema(type: "array", items: new OAS\Schema\Items(type: "string")),
+                    new OAS\Schema(type: "string")
+                ])
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "timestamp",
-                type: "integer",
-                description: "The timestamp of the data consistency issue",
-                example: 1722819900
+                schema: new OAS\Schema(type: "integer", description: "The timestamp of the data consistency issue", example: 1722819900)
             )
         ]
     )]

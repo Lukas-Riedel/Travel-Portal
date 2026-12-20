@@ -1,61 +1,45 @@
 <?php
     namespace Core\Service\Expense;
 
-    use OpenApi\Attributes as OA;
+    use OpenApi\Spec as OAS;
     
-    #[OA\Schema(
-        schema: "Expense",
+    #[OAS\Schema(
+        component: "Expense",
         type: "object",
         description: "A class representing an expense",
         required: ["id", "description", "value", "currency", "exchangeRate", "type", "mainCurrencyValue"],
         properties: [
-            new OA\Property(
+            new OAS\Property(
                 property: "id",
-                type: "string",
-                description: "The unique identifier of the expense",
-                example: "c799fd70-cbc1-4624-992f-a3c740706f8a"
+                schema: new OAS\Schema(type: "string", description: "The unique identifier of the expense", example: "c799fd70-cbc1-4624-992f-a3c740706f8a")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "description",
-                type: "string",
-                description: "The description of the expense",
-                example: "Hierapolis Archeological Site"
+                schema: new OAS\Schema(type: "string", description: "The description of the expense", example: "Hierapolis Archeological Site")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "value",
-                description: "The value of the expense in the specified currency",
-                type: "number",
-                format: "float",
-                example: 30
+                schema: new OAS\Schema(description: "The value of the expense in the specified currency", type: "number", format: "float", example: 30)
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "currency",
-                description: "The currency of the expense",
-                ref: "#/components/schemas/ExpenseCurrency"
+                schema: new OAS\Schema(description: "The currency of the expense", ref: "#/components/schemas/ExpenseCurrency")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "exchangeRate",
-                description: "The exchange rate of the specified currency to the main currency at the time of expense creation",
-                type: "number",
-                format: "float",
-                example: 25.21
+                schema: new OAS\Schema(description: "The exchange rate of the specified currency to the main currency at the time of expense creation", type: "number", format: "float", example: 25.21)
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "type",
-                description: "The type of the expense",
-                ref: "#/components/schemas/ExpenseType"
+                schema: new OAS\Schema(description: "The type of the expense", ref: "#/components/schemas/ExpenseType")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "mainCurrencyValue",
-                description: "The value of the expense in the main currency",
-                type: "number",
-                format: "float",
-                example: 756.3
+                schema: new OAS\Schema(description: "The value of the expense in the main currency", type: "number", format: "float", example: 756.3)
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "subscription",
-                description: "The subscription of the expense",
-                ref: "#/components/schemas/Subscription"
+                schema: new OAS\Schema(description: "The subscription of the expense", ref: "#/components/schemas/Subscription")
             )
         ]
     )]

@@ -1,10 +1,10 @@
 <?php
     namespace Core\Service\Year;
 
-    use OpenApi\Attributes as OA;
+    use OpenApi\Spec as OAS;
     
-    #[OA\Schema(
-        schema: "YearIncludedEntity",
+    #[OAS\Schema(
+        component: "YearIncludedEntity",
         type: "string",
         description: "The entity of the year"
     )]

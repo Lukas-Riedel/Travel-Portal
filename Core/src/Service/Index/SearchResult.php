@@ -1,38 +1,35 @@
 <?php
     namespace Core\Service\Index;
 
-    use OpenApi\Attributes as OA;
+    use OpenApi\Spec as OAS;
 
-    #[OA\Schema(
-        schema: "SearchResult",
+    #[OAS\Schema(
+        component: "SearchResult",
         type: "object",
         description: "A class representing a search result",
         required: ["type", "entity"],
         properties: [
-            new OA\Property(
+            new OAS\Property(
                 property: "type",
-                description: "The type of the searched entity",
-                ref: "#/components/schemas/IndexableEntityType"
+                schema: new OAS\Schema(description: "The type of the searched entity", ref: "#/components/schemas/IndexableEntityType")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "parent",
-                description: "The parent of the searched entity",
-                ref: "#/components/schemas/SearchResult"
+                schema: new OAS\Schema(description: "The parent of the searched entity", ref: "#/components/schemas/SearchResult")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "entity",
-                description: "The searched entity",
-                oneOf: [
-                    new OA\Schema(ref: "#/components/schemas/CategoryIdentifier"),
-                    new OA\Schema(ref: "#/components/schemas/PlaceIdentifier"),
-                    new OA\Schema(ref: "#/components/schemas/AirportIdentifier"),
-                    new OA\Schema(ref: "#/components/schemas/AirlineIdentifier"),
-                    new OA\Schema(ref: "#/components/schemas/Label"),
-                    new OA\Schema(ref: "#/components/schemas/TripIdentifier"),
-                    new OA\Schema(ref: "#/components/schemas/YearIdentifier"),
-                    new OA\Schema(ref: "#/components/schemas/Photo"),
-                    new OA\Schema(ref: "#/components/schemas/Highlight")
-                ]
+                schema: new OAS\Schema(description: "The searched entity", oneOf: [
+                    new OAS\Schema(ref: "#/components/schemas/CategoryIdentifier"),
+                    new OAS\Schema(ref: "#/components/schemas/PlaceIdentifier"),
+                    new OAS\Schema(ref: "#/components/schemas/AirportIdentifier"),
+                    new OAS\Schema(ref: "#/components/schemas/AirlineIdentifier"),
+                    new OAS\Schema(ref: "#/components/schemas/Label"),
+                    new OAS\Schema(ref: "#/components/schemas/TripIdentifier"),
+                    new OAS\Schema(ref: "#/components/schemas/YearIdentifier"),
+                    new OAS\Schema(ref: "#/components/schemas/Photo"),
+                    new OAS\Schema(ref: "#/components/schemas/Highlight")
+                ])
             )
         ]
     )]

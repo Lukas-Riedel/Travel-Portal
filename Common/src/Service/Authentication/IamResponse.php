@@ -1,37 +1,29 @@
 <?php
     namespace Common\Service\Authentication;
 
-    use OpenApi\Attributes as OA;
+    use OpenApi\Spec as OAS;
 
-    #[OA\Schema(
-        schema: "IamResponse",
+    #[OAS\Schema(
+        component: "IamResponse",
         type: "object",
         description: "A class representing an IAM response",
         required: ["accessToken", "expiresIn"],
         properties: [
-            new OA\Property(
+            new OAS\Property(
                 property: "accessToken",
-                type: "string",
-                description: "The access token",
-                example: "eyJhbGciOiJIUzI1NiJ9.e30.OPg7Wd7b43t_Zc3oX4-6s5KKT-y86K_O3mR3zU_VzX8"
+                schema: new OAS\Schema(type: "string", description: "The access token", example: "eyJhbGciOiJIUzI1NiJ9.e30.OPg7Wd7b43t_Zc3oX4-6s5KKT-y86K_O3mR3zU_VzX8")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "expiresIn",
-                type: "integer",
-                description: "The expiration time of the access token in seconds",
-                example: 3600
+                schema: new OAS\Schema(type: "integer", description: "The expiration time of the access token in seconds", example: 3600)
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "refreshToken",
-                type: "string",
-                description: "The refresh token",
-                example: "eyJhbGciOiJIUzI1NiJ9.e30.OPg7Wd7b43t_Zc3oX4-6s5KKT-y86K_O3mR3zU_VzX8"
+                schema: new OAS\Schema(type: "string", description: "The refresh token", example: "eyJhbGciOiJIUzI1NiJ9.e30.OPg7Wd7b43t_Zc3oX4-6s5KKT-y86K_O3mR3zU_VzX8")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "refreshExpiresIn",
-                type: "integer",
-                description: "The expiration time of the access token in seconds",
-                example: 86400
+                schema: new OAS\Schema(type: "integer", description: "The expiration time of the access token in seconds", example: 86400)
             )
         ]
     )]

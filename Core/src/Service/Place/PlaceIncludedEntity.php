@@ -1,10 +1,10 @@
 <?php
     namespace Core\Service\Place;
 
-    use OpenApi\Attributes as OA;
+    use OpenApi\Spec as OAS;
     
-    #[OA\Schema(
-        schema: "PlaceIncludedEntity",
+    #[OAS\Schema(
+        component: "PlaceIncludedEntity",
         type: "string",
         description: "The entity of the place"
     )]

@@ -1,75 +1,53 @@
 <?php
     namespace Core\Service\Photo;
 
-    use OpenApi\Attributes as OA;
+    use OpenApi\Spec as OAS;
 
-    #[OA\Schema(
-        schema: "Album",
+    #[OAS\Schema(
+        component: "Album",
         type: "object",
         description: "A class representing a photo album",
         required: ["id", "name", "permalink", "imagesCount", "indoorImagesCount"],
         properties: [
-            new OA\Property(
+            new OAS\Property(
                 property: "id",
-                type: "string",
-                description: "The unique identifier of the album",
-                example: "a8350d9e-4da7-4ff8-8ecc-f813bc33a701"
+                schema: new OAS\Schema(type: "string", description: "The unique identifier of the album", example: "a8350d9e-4da7-4ff8-8ecc-f813bc33a701")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "name",
-                type: "string",
-                description: "The name of the album",
-                example: "Prague 25.7.2024"
+                schema: new OAS\Schema(type: "string", description: "The name of the album", example: "Prague 25.7.2024")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "mainPhoto",
-                ref: "#/components/schemas/Photo",
-                description: "The main photo of the album"
+                schema: new OAS\Schema(ref: "#/components/schemas/Photo", description: "The main photo of the album")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "mainImageUrl",
-                type: "string",
-                format: "uri",
-                description: "The URL of the main image of the album",
-                example: "https://example.com/images/album-main.jpg"
+                schema: new OAS\Schema(type: "string", format: "uri", description: "The URL of the main image of the album", example: "https://example.com/images/album-main.jpg")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "permalink",
-                type: "string",
-                format: "uri",
-                description: "The permalink URL of the album",
-                example: "https://photos.example.com/album/album-1234abcd"
+                schema: new OAS\Schema(type: "string", format: "uri", description: "The permalink URL of the album", example: "https://photos.example.com/album/album-1234abcd")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "imagesCount",
-                type: "integer",
-                description: "The total number of images in the album",
-                example: 42
+                schema: new OAS\Schema(type: "integer", description: "The total number of images in the album", example: 42)
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "indoorImagesCount",
-                type: "integer",
-                description: "The number of indoor images in the album",
-                example: 15
+                schema: new OAS\Schema(type: "integer", description: "The number of indoor images in the album", example: 15)
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "reviewed",
-                type: "boolean",
-                description: "Whether the album has been reviewed or not",
-                example: true
+                schema: new OAS\Schema(type: "boolean", description: "Whether the album has been reviewed or not", example: true)
             ),            
-            new OA\Property(
+            new OAS\Property(
                 property: "uploadingStart",
-                type: "integer",
-                description: "The epoch timestamp when the uploading started",
-                example: 1689859200
+                schema: new OAS\Schema(type: "integer", description: "The epoch timestamp when the uploading started", example: 1689859200)
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "uploadingProgress",
-                type: "number",
-                format: "float",
-                description: "The uploading progress in percents",
-                example: 77
+                schema: new OAS\Schema(type: "number", format: "float", description: "The uploading progress in percents", example: 77)
             )
         ]
     )]

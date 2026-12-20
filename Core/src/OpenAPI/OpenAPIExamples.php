@@ -1,12 +1,12 @@
 <?php
     namespace Core\OpenAPI;
 
-    use OpenApi\Attributes as OA;
+    use OpenApi\Spec as OAS;
 
-    #[OA\Components(
+    #[OAS\Components(
         examples: [
-            new OA\Examples(
-                example: "Unauthorized",
+            new OAS\Example(
+                component: "Unauthorized",
                 summary: "Unauthorized",
                 value: [
                     "code" => 401,
@@ -15,8 +15,8 @@
                     "path" => "/configuration"
                 ]
             ),
-            new OA\Examples(
-                example: "Forbidden",
+            new OAS\Example(
+                component: "Forbidden",
                 summary: "Forbidden",
                 value: [
                     "code" => 403,
@@ -25,8 +25,8 @@
                     "path" => "/inconsistencies"
                 ]
             ),
-            new OA\Examples(
-                example: "BadRequest",
+            new OAS\Example(
+                component: "BadRequest",
                 summary: "Bad Request",
                 value: [
                     "code" => 400,
@@ -35,8 +35,8 @@
                     "path" => "/trips/34e5658b-d0c8-47e0-8ec7-846f1e28835b/notes"
                 ]
             ),
-            new OA\Examples(
-                example: "NotFound",
+            new OAS\Example(
+                component: "NotFound",
                 summary: "Not Found",
                 value: [
                     "code" => 400,

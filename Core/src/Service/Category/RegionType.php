@@ -1,10 +1,10 @@
 <?php
     namespace Core\Service\Category;
     
-    use OpenApi\Attributes as OA;
+    use OpenApi\Spec as OAS;
     
-    #[OA\Schema(
-        schema: "RegionType",
+    #[OAS\Schema(
+        component: "RegionType",
         type: "string",
         description: "The type of the region"
     )]

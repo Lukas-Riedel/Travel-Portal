@@ -2,42 +2,33 @@
     namespace Core\Service\Year;
 
     use Core\Service\Highlight\Highlight;
-    use OpenApi\Attributes as OA;
+    use OpenApi\Spec as OAS;
 
-    #[OA\Schema(
-        schema: "Year",
+    #[OAS\Schema(
+        component: "Year",
         type: "object",
         description: "A class representing a year",
         required: ["id"],
         properties: [
-            new OA\Property(
+            new OAS\Property(
                 property: "id",
-                description: "The identifier of the year",
-                type: "integer",
-                example: "2025"
+                schema: new OAS\Schema(description: "The identifier of the year", type: "integer", example: "2025")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "mainHighlight",
-                description: "The main highlight of the year",
-                ref: "#/components/schemas/Highlight"
+                schema: new OAS\Schema(description: "The main highlight of the year", ref: "#/components/schemas/Highlight")
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "fitness",
-                description: "The day fitness records of the year",
-                type: "array",
-                items: new OA\Items(ref: "#/components/schemas/Fitness")
+                schema: new OAS\Schema(description: "The day fitness records of the year", type: "array", items: new OAS\Schema\Items(ref: "#/components/schemas/Fitness"))
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "highlights",
-                description: "The highlights of the year",
-                type: "array",
-                items: new OA\Items(ref: "#/components/schemas/Highlight")
+                schema: new OAS\Schema(description: "The highlights of the year", type: "array", items: new OAS\Schema\Items(ref: "#/components/schemas/Highlight"))
             ),
-            new OA\Property(
+            new OAS\Property(
                 property: "statistics",
-                description: "The statistics of the year",
-                type: "array",
-                items: new OA\Items(ref: "#/components/schemas/Statistics")
+                schema: new OAS\Schema(description: "The statistics of the year", type: "array", items: new OAS\Schema\Items(ref: "#/components/schemas/Statistics"))
             )
         ]
     )]

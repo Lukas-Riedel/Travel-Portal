@@ -1,10 +1,10 @@
 <?php
     namespace Core\Service\Expense;
         
-    use OpenApi\Attributes as OA;
+    use OpenApi\Spec as OAS;
     
-    #[OA\Schema(
-        schema: "ExpenseType",
+    #[OAS\Schema(
+        component: "ExpenseType",
         type: "string",
         description: "The type of the expense"
     )]

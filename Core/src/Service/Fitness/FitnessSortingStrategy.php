@@ -1,10 +1,10 @@
 <?php
     namespace Core\Service\Fitness;
 
-    use OpenApi\Attributes as OA;
+    use OpenApi\Spec as OAS;
     
-    #[OA\Schema(
-        schema: "FitnessSortingStrategy",
+    #[OAS\Schema(
+        component: "FitnessSortingStrategy",
         type: "string",
         description: "The sorting strategy of the fitness records"
     )]

@@ -1,10 +1,10 @@
 <?php    
     namespace Common\Service\Authentication;
     
-    use OpenApi\Attributes as OA;
+    use OpenApi\Spec as OAS;
 
-    #[OA\Schema(
-        schema: "UserRole",
+    #[OAS\Schema(
+        component: "UserRole",
         type: "string",
         description: "An enum representing a user role"
     )]
