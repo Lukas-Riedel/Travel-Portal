@@ -1,13 +1,16 @@
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     id("org.jetbrains.kotlin.plugin.parcelize")
 }
 
 android {
     namespace = "cz.lriedel.bridgex"
-    compileSdk = 36
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
 
     lint {
         disable += "NullSafeMutableLiveData"
@@ -16,7 +19,7 @@ android {
     defaultConfig {
         applicationId = "cz.lriedel.bridgex"
         minSdk = 34
-        targetSdk = 36
+        targetSdk = 37
         versionCode = System.getenv("VERSION_TAG")?.toInt() ?: 1
         versionName = "1.0.${System.getenv("VERSION_TAG") ?: "1"}"
 
@@ -72,8 +75,10 @@ android {
         targetCompatibility = JavaVersion.VERSION_21
     }
 
-    kotlinOptions {
-        jvmTarget = "21"
+    kotlin {
+        compilerOptions {
+            jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_21)
+        }
     }
 
     buildFeatures {
