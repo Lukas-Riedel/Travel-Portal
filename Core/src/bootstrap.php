@@ -26,6 +26,7 @@
     use Core\Client\Search\OpenSearchClient;
     use Core\Client\Translation\CachingTranslationClient;
     use Core\Client\Translation\CompositeTranslationClient;
+    use Core\Client\Translation\GenerativeContentTranslationClient;
     use Core\Client\Translation\LibreTranslateTranslationClient;
     use Core\Client\Translation\MicrosoftAzureTranslationClient;
     use Core\Event\EventPublisher;
@@ -135,7 +136,6 @@
     $microsoftAzureTranslationClient = new MicrosoftAzureTranslationClient($extendedHttpClient, $logger, getenv("MICROSOFT_AZURE_TRANSLATOR_API_KEY"), getenv("MICROSOFT_AZURE_TRANSLATOR_REGION"));
     $cachingMicrosoftAzureTranslationClient = new CachingTranslationClient($microsoftAzureTranslationClient, $distributedCacheClient);
     $libreTranslateTranslationClient = new LibreTranslateTranslationClient($extendedHttpClient, getenv("LIBRE_TRANSLATE_HOST"), getenv("LIBRE_TRANSLATE_PORT"));
-    $translationClient = new CompositeTranslationClient(array($cachingMicrosoftAzureTranslationClient, $libreTranslateTranslationClient), $logger);
     $exchangeRateClient = new ExchangeRateApiExchangeRateClient($extendedHttpClient, $logger, getenv("EXCHANGE_RATE_API_KEY"));
     $flightClient = new FlightRadar24FlightClient($flareSolverrHttpClient);
     $actualForecastClient = new OpenMeteoActualForecastClient($extendedHttpClient, $distributedCacheClient, explode(",", getenv("ACTUAL_WEATHER_FORECAST_MODELS")), explode(",", getenv("ACTUAL_WEATHER_FORECAST_REFRESH_HOURS")), getenv("ACTUAL_WEATHER_FORECAST_CLOUD_COVER_CONFIDENCE_COEFFICIENT"));
@@ -158,7 +158,6 @@
 
     // Authenticated clients.
     $cloudMessagingClient = new FirebaseCloudMessagingClient($authenticationService, getenv("FCM_PROJECT_ID"), $extendedHttpClient, $loggingContext, $logger);
-    $embeddingClient = new CortexEmbeddingClient($authenticationService, $extendedHttpClient, $distributedCacheClient, $translationClient, getenv("CORTEX_HOST"), getenv("CORTEX_PORT"));
     $clusteringClient = new CortexClusteringClient($authenticationService, $extendedHttpClient, getenv("CORTEX_HOST"), getenv("CORTEX_PORT"));
 
     // Event producers.
@@ -173,6 +172,9 @@
     $googleClient = new GoogleClient($authenticationService, $distributedCacheClient, $extendedHttpClient, $logger, getenv("BACKEND_GOOGLE_MAPS_API_KEY"), $configurationService);
     $generativeContentClient = new CortexGenerativeContentClient($authenticationService, $configurationService, $extendedHttpClient, $logger, getenv("CORTEX_HOST"), getenv("CORTEX_PORT"));
     $cachingGenerativeContentClient = new CachingGenerativeContentClient($generativeContentClient, $distributedCacheClient);
+    $generativeContentTranslationClient = new GenerativeContentTranslationClient($generativeContentClient, $configurationService);
+    $translationClient = new CompositeTranslationClient(array($cachingMicrosoftAzureTranslationClient, $generativeContentTranslationClient, $libreTranslateTranslationClient), $logger);
+    $embeddingClient = new CortexEmbeddingClient($authenticationService, $extendedHttpClient, $distributedCacheClient, $translationClient, getenv("CORTEX_HOST"), getenv("CORTEX_PORT"));
     $calendarClient = new CalendarClient($googleClient, $distributedCacheClient, $translationClient, $logger, getenv("CORE_BASE_URL"));
     $calendarClient->setEventPublisher($eventPublisher);
 

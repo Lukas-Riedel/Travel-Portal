@@ -82,7 +82,8 @@
             new OAS\Property(property: "placeKeywords", schema: new OAS\Schema(type: "string", example: "Generate 5 to 10 visual keywords for {name} in {country}.")),
             new OAS\Property(property: "categoryKeywords", schema: new OAS\Schema(type: "string", example: "Generate 5 to 10 visual keywords for the region {name} containing: {places}.")),
             new OAS\Property(property: "labelAutoAssignmentForLabel", schema: new OAS\Schema(type: "string", example: "Evaluate whether each place in {places} is clearly known for the label {label}.")),
-            new OAS\Property(property: "labelAutoAssignmentForPlace", schema: new OAS\Schema(type: "string", example: "Evaluate whether the place {name} ({country}) is clearly known for each of these labels: {labels}."))
+            new OAS\Property(property: "labelAutoAssignmentForPlace", schema: new OAS\Schema(type: "string", example: "Evaluate whether the place {name} ({country}) is clearly known for each of these labels: {labels}.")),
+            new OAS\Property(property: "translation", schema: new OAS\Schema(type: "string", example: "Translate the text \"{text}\" from {sourceLanguage} to {targetLanguage} and output only the translation."))
         ]
     )]
     #[OAS\Schema(
