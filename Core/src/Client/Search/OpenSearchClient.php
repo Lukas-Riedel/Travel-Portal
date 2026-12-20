@@ -5,7 +5,7 @@
     use Core\OpenLineage\OpenLineageEventManager;
     use Monolog\Logger;
     use OpenSearch\Client;
-    use OpenSearch\ClientBuilder;
+    use OpenSearch\GuzzleClientFactory;
 
     class OpenSearchClient implements SearchClient, HealthCheckable {
         
@@ -170,7 +170,7 @@
 
         private function init() : void {
             if ($this->client === null) {
-                $this->client = ClientBuilder::create()->setHosts(array(sprintf("http://%s:%s", $this->host, $this->port)))->build();
+                $this->client = (new GuzzleClientFactory())->create(array("base_uri" => sprintf("http://%s:%s", $this->host, $this->port)));
             }
         }
 
