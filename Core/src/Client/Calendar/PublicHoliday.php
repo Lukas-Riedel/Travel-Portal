@@ -1,6 +1,7 @@
 <?php
     namespace Core\Client\Calendar;
 
+    use Common\Routing\Translatable;
     use OpenApi\Spec as OAS;
 
     #[OAS\Schema(
@@ -23,7 +24,7 @@
             )
         ]
     )]
-    class PublicHoliday implements \JsonSerializable {
+    class PublicHoliday implements \JsonSerializable, Translatable {
         
         private readonly string $name;
         private readonly string $category;
@@ -45,6 +46,10 @@
 
         public function getDate() : string {
             return $this->date;
+        }
+
+        public function getTranslatableFields() : array {
+            return array("name", "category");
         }
 
         #[\ReturnTypeWillChange]

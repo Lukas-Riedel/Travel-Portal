@@ -37,6 +37,7 @@
     use Core\OpenLineage\OpenLineageEventManager;
     use Core\OpenLineage\OpenLineageEventManagerListener;
     use Core\PlatformListener;
+    use Core\Routing\TranslatableResponseTranslator;
     use Core\Service\Authentication\AuthenticationService;
     use Core\Service\CarRental\CarRentalService;
     use Core\Service\CarRental\CarRentalServiceListener;
@@ -169,18 +170,20 @@
     $configurationService = new ConfigurationService($databaseClient, $eventPublisher, getenv("RMQ_EXTERNAL_HOST"), getenv("RMQ_EXTERNAL_PORT"), getenv("RMQ_VHOST"), getenv("RMQ_USER"), getenv("RMQ_PASSWORD"));
 
     // Configured clients.
-    $googleClient = new GoogleClient($authenticationService, $distributedCacheClient, $extendedHttpClient, $logger, getenv("BACKEND_GOOGLE_MAPS_API_KEY"), $configurationService);
+    $googleClient = new GoogleClient($authenticationService, $distributedCacheClient, $extendedHttpClient, $logger, getenv("BACKEND_GOOGLE_MAPS_API_KEY"), $configurationService, getenv("DEFAULT_LANGUAGE"));
     $generativeContentClient = new CortexGenerativeContentClient($authenticationService, $configurationService, $extendedHttpClient, $logger, getenv("CORTEX_HOST"), getenv("CORTEX_PORT"));
     $cachingGenerativeContentClient = new CachingGenerativeContentClient($generativeContentClient, $distributedCacheClient);
-    $generativeContentTranslationClient = new GenerativeContentTranslationClient($generativeContentClient, $configurationService);
-    $translationClient = new CompositeTranslationClient(array($cachingMicrosoftAzureTranslationClient, $generativeContentTranslationClient, $libreTranslateTranslationClient), $logger);
+    $generativeContentTranslationClient = new GenerativeContentTranslationClient($generativeContentClient, $configurationService, $logger);
+    $cachingGenerativeContentTranslationClient = new CachingTranslationClient($generativeContentTranslationClient, $distributedCacheClient);
+    $translationClient = new CompositeTranslationClient(array($cachingMicrosoftAzureTranslationClient, $cachingGenerativeContentTranslationClient, $libreTranslateTranslationClient), $logger);
+    $responseTranslator = new TranslatableResponseTranslator($translationClient, $logger, getenv("DEFAULT_LANGUAGE"));
     $embeddingClient = new CortexEmbeddingClient($authenticationService, $extendedHttpClient, $distributedCacheClient, $translationClient, getenv("CORTEX_HOST"), getenv("CORTEX_PORT"));
-    $calendarClient = new CalendarClient($googleClient, $distributedCacheClient, $translationClient, $logger, getenv("CORE_BASE_URL"));
+    $calendarClient = new CalendarClient($googleClient, $distributedCacheClient, $translationClient, $logger, getenv("CORE_BASE_URL"), getenv("DEFAULT_LANGUAGE"));
     $calendarClient->setEventPublisher($eventPublisher);
 
     // Services.
     $indexService = new IndexService($clusteringClient, $embeddingClient, $searchClient, $logger, getenv("COMPOSITE_INDEX_NAME"), getenv("PHOTO_INDEX_NAME"),
-        getenv("SELECTED_PHOTO_CANDIDATES_LIMIT_COEFFICIENT"), getenv("CLUSTERS_COUNT_COEFFICIENT"));
+        getenv("SELECTED_PHOTO_CANDIDATES_LIMIT_COEFFICIENT"), getenv("CLUSTERS_COUNT_COEFFICIENT"), $translationClient, getenv("DEFAULT_LANGUAGE"));
     $geocodingService = new GeocodingService($configurationService, $distributedCacheClient, $googleClient, $generativeContentClient);
     $deviceService = new DeviceService($databaseClient, $authenticationService, array_filter(explode(",", getenv("SUPPORTED_LANGUAGES"))), getenv("DEFAULT_LANGUAGE"));
     $timeTrackingService = new TimeTrackingService($databaseClient, $configurationService);
@@ -198,7 +201,7 @@
     $lifestyleService = new LifestyleService($databaseClient, $generativeContentClient, $configurationService, getenv("LIFESTYLE_RETENTION_DAYS"));
     $flightService = new FlightService($databaseClient, $geocodingService, $categoryService, $flightClient, $calendarClient, $googleClient, $distributedCacheClient, $eventPublisher);
     $forecastService = new ForecastService($databaseClient, $actualForecastClient, $historicalForecastClient);
-    $labelService = new LabelService($databaseClient, $configurationService, $highlightService, $indexService, $translationClient, $eventPublisher, $generativeContentClient, $logger);
+    $labelService = new LabelService($databaseClient, $configurationService, $highlightService, $indexService, $translationClient, $eventPublisher, $generativeContentClient, $logger, getenv("DEFAULT_LANGUAGE"));
     $placeService = new PlaceService($databaseClient, $generativeContentClient, $cachingGenerativeContentClient, $calendarClient, $googleClient, $memoryCacheClient, $configurationService, $categoryService,
         $labelService, $forecastService, $photoService, $highlightService, $noteService, $geocodingService, $indexService, $eventPublisher);
     $labelService->setPlaceService($placeService);

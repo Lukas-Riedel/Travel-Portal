@@ -38,6 +38,10 @@
             return $response["translatedText"];
         }
 
+        public function translateAll(array $texts, string $sourceLanguage, string $targetLanguage) : array {
+            return array_map(fn($text) => $this->translate($text, $sourceLanguage, $targetLanguage), $texts);
+        }
+
         private function getlibreTranslateBaseUrl() : string {
             return "http://" . $this->libreTranslateHost . ":" . $this->libreTranslatePort;
         }

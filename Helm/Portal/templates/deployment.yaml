@@ -122,6 +122,8 @@ spec:
               value: "{{ .Values.portal.core.port }}"
             - name: DEFAULT_LANGUAGE
               value: "{{ .Values.portal.language.default }}"
+            - name: DATA_LANGUAGE
+              value: "{{ .Values.portal.language.data }}"
             - name: SUPPORTED_LANGUAGES
               value: "{{ join "," .Values.portal.language.supported }}"
           volumeMounts:

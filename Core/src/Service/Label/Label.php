@@ -1,6 +1,7 @@
 <?php
     namespace Core\Service\Label;
 
+    use Common\Routing\Translatable;
     use Core\Service\Highlight\Highlight;
     use OpenApi\Spec as OAS;
 
@@ -32,7 +33,7 @@
             )
         ]
     )]
-    class Label implements \JsonSerializable {
+    class Label implements \JsonSerializable, Translatable {
 
         private readonly string $id;
         private readonly string $name;
@@ -70,6 +71,10 @@
 
         public function resetHighlights() : void {
             $this->highlights = array();
+        }
+
+        public function getTranslatableFields() : array {
+            return array("name");
         }
 
         #[\ReturnTypeWillChange]

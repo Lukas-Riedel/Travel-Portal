@@ -9,6 +9,9 @@
 
         private const TRANSLATION_API_URL_FORMAT = "https://api.cognitive.microsofttranslator.com/translate?api-version=3.0&from=%s&to=%s&textType=plain";
 
+        private const MAX_TEXTS_PER_REQUEST = 100;
+        private const MAX_CHARACTERS_PER_REQUEST = 10000;
+
         private readonly HttpClient $httpClient;
         private readonly Logger $logger;
 
@@ -23,26 +26,39 @@
         }
 
         public function translate(string $text, string $sourceLanguage, string $targetLanguage) : ?string {
-            $payload = array(
-                array("Text" => $text)
-            );
+            return $this->translateAll(array($text), $sourceLanguage, $targetLanguage)[0];
+        }
 
-            $response = $this->httpClient->executeRequest(HttpMethod::POST,
-                sprintf(self::TRANSLATION_API_URL_FORMAT, urlencode($sourceLanguage), urlencode($targetLanguage)),
-                array(
-                    "Content-Type: application/json; charset=UTF-8",
-                    "Ocp-Apim-Subscription-Key: " . $this->apiKey,
-                    "Ocp-Apim-Subscription-Region: " . $this->apiRegion
-                ),
-                json_encode($payload));
+        public function translateAll(array $texts, string $sourceLanguage, string $targetLanguage) : array {
+            $results = array_fill_keys(array_keys($texts), null);
 
-            $translatedText = $response[0]["translations"][0]["text"] ?? null;
-            if (!is_string($translatedText)) {
-                $this->logger->error("The text could not be translated. Response: " . json_encode($response));
-                return null;
+            foreach (TextChunker::chunk($texts, self::MAX_TEXTS_PER_REQUEST, self::MAX_CHARACTERS_PER_REQUEST) as $chunk) {
+                $response = $this->httpClient->executeRequest(HttpMethod::POST,
+                    sprintf(self::TRANSLATION_API_URL_FORMAT, urlencode($sourceLanguage), urlencode($targetLanguage)),
+                    array(
+                        "Content-Type: application/json; charset=UTF-8",
+                        "Ocp-Apim-Subscription-Key: " . $this->apiKey,
+                        "Ocp-Apim-Subscription-Region: " . $this->apiRegion
+                    ),
+                    json_encode(array_map(fn($text) => array("Text" => $text), array_values($chunk))));
+
+                $failed = false;
+                foreach (array_keys($chunk) as $index => $key) {
+                    $translatedText = $response[$index]["translations"][0]["text"] ?? null;
+                    if (is_string($translatedText)) {
+                        $results[$key] = $translatedText;
+                    }
+                    else {
+                        $failed = true;
+                    }
+                }
+
+                if ($failed) {
+                    $this->logger->error("Some texts could not be translated. Response: " . json_encode($response));
+                }
             }
 
-            return $translatedText;
+            return $results;
         }
     }
 ?>

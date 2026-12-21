@@ -23,8 +23,6 @@
         private const ATTRIBUTE_KEY_VALUE_DELIMITER = ":";
 
         private const PUBLIC_HOLIDAY_NAME_SOURCE_LANGUAGE = "en";
-        // TODO: Do not hardcode the language code here.
-        private const PUBLIC_HOLIDAY_NAME_TARGET_LANGUAGE = "cs";
 
         private readonly GoogleClient $googleClient;
         private readonly CacheClient $distributedCacheClient;
@@ -32,15 +30,17 @@
         private readonly Logger $logger;
         
         private readonly string $coreBaseUrl;
+        private readonly string $defaultLanguage;
 
         private ?EventPublisher $eventPublisher;
 
-        public function __construct(GoogleClient $googleClient, CacheClient $distributedCacheClient, TranslationClient $translationClient, Logger $logger, string $coreBaseUrl) {
+        public function __construct(GoogleClient $googleClient, CacheClient $distributedCacheClient, TranslationClient $translationClient, Logger $logger, string $coreBaseUrl, string $defaultLanguage) {
             $this->googleClient = $googleClient;
             $this->distributedCacheClient = $distributedCacheClient;
             $this->translationClient = $translationClient;
             $this->logger = $logger;
             $this->coreBaseUrl = $coreBaseUrl;
+            $this->defaultLanguage = $defaultLanguage;
             $this->eventPublisher = null;
         }
 
@@ -135,7 +135,7 @@
                 foreach ($this->getPublicHolidayEvents($categoryIdentifier) as &$event) {
                     if ($event->getStart() > time()) {
                         $date = getdate($event->getStart());
-                        $fetchedHolidays[] = new PublicHoliday($this->translationClient->translate($event->getSummary(), self::PUBLIC_HOLIDAY_NAME_SOURCE_LANGUAGE, self::PUBLIC_HOLIDAY_NAME_TARGET_LANGUAGE) ?? $event->getSummary(),
+                        $fetchedHolidays[] = new PublicHoliday($this->translationClient->translate($event->getSummary(), self::PUBLIC_HOLIDAY_NAME_SOURCE_LANGUAGE, $this->defaultLanguage) ?? $event->getSummary(),
                             $categoryIdentifier->getName(), $date["mday"] . "." . $date["mon"] . "." . $date["year"]);                    
                     }
                 }

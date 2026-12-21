@@ -12,6 +12,7 @@ import { useAppNavigate } from "../hooks/useAppNavigate.ts"
 import { useCandidatePlaces } from "../hooks/useCandidatePlaces.ts"
 import { useCountryCategoriesMap } from "../hooks/useCountryCategoriesMap.ts"
 import { useFormatters } from "../hooks/useFormatters.ts"
+import { useIsDataLanguage } from "../hooks/useIsDataLanguage.ts"
 import { usePredefinedUserInput } from "../hooks/usePredefinedUserInput.ts"
 import type { Place } from "../types/CoreSwaggerTypes.ts"
 import { PlaceIncludedEntity, UserRole } from "../types/CoreSwaggerTypes.ts"
@@ -24,6 +25,7 @@ export const handle = { pageTitle: { type: PageTitleType.Section, key: "menu.tab
 
 export default function PlanConsideredPlacesPage() {
     const { hasRole } = useAuth()
+    const isDataLanguage = useIsDataLanguage()
     const { t } = useTranslation()
     const { showCreatePlaceToast } = usePredefinedUserInput()
     const { formatKilometers } = useFormatters()
@@ -72,7 +74,7 @@ export default function PlanConsideredPlacesPage() {
                 onCurrentLocationChanged={changeCurrentLocation}
                 onMaximumDistanceChanged={setMaxDistance}
                 onPlaceRemoved={hasRole(UserRole.PlaceEdit) ? removeCandidatePlace : undefined} />
-            {hasRole(UserRole.PlaceEdit) && (
+            {hasRole(UserRole.PlaceEdit) && isDataLanguage && (
                 <FloatingButton
                     icon={Plus}
                     onClick={handleCandidatePlaceCreated} />

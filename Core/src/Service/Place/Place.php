@@ -1,8 +1,9 @@
 <?php
     namespace Core\Service\Place;
 
-    use Core\Service\Highlight\Highlight;
-    use Core\Service\Photo\Album;    
+    use Common\Routing\Translatable;
+    use Core\Service\Highlight\Highlight;    
+    use Core\Service\Photo\Album;
     use OpenApi\Spec as OAS;
 
     #[OAS\Schema(
@@ -81,7 +82,7 @@
             )
         ]
     )]
-    class Place implements \JsonSerializable {  
+    class Place implements \JsonSerializable, Translatable {  
               
         private readonly string $id;
         private readonly string $name;
@@ -235,6 +236,10 @@
             }
 
             return null;
+        }
+
+        public function getTranslatableFields() : array {
+            return array("name", "country", "excerpt");
         }
 
         #[\ReturnTypeWillChange]

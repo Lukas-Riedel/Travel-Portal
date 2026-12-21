@@ -1,6 +1,7 @@
 <?php
     namespace Core\Service\Trip;
     
+    use Common\Routing\Translatable;
     use Core\Service\Highlight\Highlight;
     use OpenApi\Spec as OAS;
 
@@ -28,7 +29,7 @@
             )
         ]
     )]
-    class TripIdentifier implements \JsonSerializable {
+    class TripIdentifier implements \JsonSerializable, Translatable {
         
         private const FULL_TRIP_NAME_FORMAT = "%s %d";
              
@@ -66,6 +67,10 @@
 
         public function getMainHighlight() : ?Highlight {
             return $this->mainHighlight;
+        }
+
+        public function getTranslatableFields() : array {
+            return array("name");
         }
 
         #[\ReturnTypeWillChange]

@@ -16,6 +16,7 @@ import TripBar from "../components/TripBar.jsx"
 import { useAuth } from "../contexts/AuthContext.jsx"
 import { useEvents } from "../hooks/useEvents.js"
 import { useFormatters } from "../hooks/useFormatters.ts"
+import { useIsDataLanguage } from "../hooks/useIsDataLanguage.ts"
 import { useLabels } from "../hooks/useLabels.ts"
 import { useOnlineAgents } from "../hooks/useOnlineAgents.ts"
 import { usePlace } from "../hooks/usePlace.js"
@@ -36,6 +37,7 @@ export default function PlacePage() {
     const { publishPhotosUploadingTriggeredEvent, publishPhotoReplacingTriggeredEvent, publishPhotoFlaggedEvent } = useEvents()
     const { t } = useTranslation()
     const { formatMeters } = useFormatters()
+    const isDataLanguage = useIsDataLanguage()
 
     const { place, updatePlaceName, updatePlaceAddress, removePlaceHighlight, updatePlaceAlbumsReviewed,
         updatePlaceMainHighlight, createPlaceLabel, removePlaceLabel, updatePlaceExcerpt, updatePlaceNoteContent,
@@ -70,7 +72,7 @@ export default function PlacePage() {
                 categories={mostSpecificCategory ? [mostSpecificCategory] : undefined}
                 internalAttributes={hasRole(UserRole.PlaceEdit) ? attributes : undefined}
                 onHighlightsRefreshed={hasRole(UserRole.PlaceHighlightEdit) && place?.dates?.some(date => date.album) ? (highlightsCount => refreshPlaceHighlights(highlightsCount)) : undefined}
-                onNameChanged={hasRole(UserRole.PlaceEdit) ? updatePlaceName : undefined}
+                onNameChanged={hasRole(UserRole.PlaceEdit) && isDataLanguage ? updatePlaceName : undefined}
                 onRemoved={hasRole(UserRole.PlaceEdit) ? doRemovePlace : undefined} />
             <HighlightCarousel
                 place={place ?? undefined}
@@ -86,14 +88,14 @@ export default function PlacePage() {
             <LabelBar
                 labels={place ? (place.labels ?? []) : null}
                 allKnownLabels={allKnownLabels}
-                onLabelAdded={hasRole(UserRole.PlaceLabelEdit) ? createPlaceLabel : undefined}
+                onLabelAdded={hasRole(UserRole.PlaceLabelEdit) && isDataLanguage ? createPlaceLabel : undefined}
                 onLabelRemoved={hasRole(UserRole.PlaceLabelEdit) ? removePlaceLabel : undefined} />
             <PlaceContent
                 place={place}
                 onlineAgents={onlineAgents}
                 onPhotosAdded={hasRole(UserRole.PlaceAlbumEdit) ? publishPhotosUploadingTriggeredEvent : undefined}
-                onExcerptChanged={hasRole(UserRole.PlaceEdit) ? updatePlaceExcerpt : undefined}
-                onExcerptRefreshed={hasRole(UserRole.PlaceEdit) ? refreshPlaceExcerpt : undefined}
+                onExcerptChanged={hasRole(UserRole.PlaceEdit) && isDataLanguage ? updatePlaceExcerpt : undefined}
+                onExcerptRefreshed={hasRole(UserRole.PlaceEdit) && isDataLanguage ? refreshPlaceExcerpt : undefined}
                 onAddressChanged={hasRole(UserRole.PlaceEdit) ? updatePlaceAddress : undefined}
                 onLocationChanged={hasRole(UserRole.PlaceEdit) ? updatePlaceLocation : undefined} />
             <DateTileGrid

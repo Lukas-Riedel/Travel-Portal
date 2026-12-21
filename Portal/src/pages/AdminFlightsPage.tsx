@@ -6,6 +6,7 @@ import FlightCardGrid from "../components/FlightCardGrid.tsx"
 import FloatingButton from "../components/FloatingButton.tsx"
 import { useAuth } from "../contexts/AuthContext.tsx"
 import { useAirlines } from "../hooks/useAirlines.ts"
+import { useIsDataLanguage } from "../hooks/useIsDataLanguage.ts"
 import { usePredefinedUserInput } from "../hooks/usePredefinedUserInput.ts"
 import { useRegularTrips } from "../hooks/useRegularTrips.ts"
 import { FlightType, TripIncludedEntity, UserRole } from "../types/CoreSwaggerTypes.ts"
@@ -17,6 +18,7 @@ export const handle = { pageTitle: { type: PageTitleType.Section, key: "menu.tab
 
 export default function AdminFlightsPage() {
     const { hasRole } = useAuth()
+    const isDataLanguage = useIsDataLanguage()
     const { t } = useTranslation()
     const { showCreateFlightToast } = usePredefinedUserInput()
 
@@ -48,9 +50,11 @@ export default function AdminFlightsPage() {
                 rowSize={4}
                 flights={watchedFlights}
                 airlines={airlines} />
-            <FloatingButton
-                icon={Plus}
-                onClick={handleFlightCreated} />
+            {isDataLanguage && (
+                <FloatingButton
+                    icon={Plus}
+                    onClick={handleFlightCreated} />
+            )}
         </>
     )
 }

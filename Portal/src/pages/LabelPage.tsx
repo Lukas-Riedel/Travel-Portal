@@ -9,6 +9,7 @@ import PageHeader from "../components/PageHeader"
 import PlaceTileGrid from "../components/PlaceTileGrid"
 import { useAuth } from "../contexts/AuthContext.tsx"
 import { useEvents } from "../hooks/useEvents.ts"
+import { useIsDataLanguage } from "../hooks/useIsDataLanguage.ts"
 import { useLabel } from "../hooks/useLabel"
 import { useOnlineAgents } from "../hooks/useOnlineAgents.ts"
 import { usePredefinedUserInput } from "../hooks/usePredefinedUserInput.ts"
@@ -27,6 +28,7 @@ export default function LabelPage() {
     const { hasRole } = useAuth()
     const { publishPhotoReplacingTriggeredEvent, publishPhotoFlaggedEvent } = useEvents()
     const { showUpdateLabelToast } = usePredefinedUserInput()
+    const isDataLanguage = useIsDataLanguage()
 
     const { label, removeLabel, updateLabelName, updateLabelMetadata, refreshLabelHighlights,
         removeLabelHighlight, updateLabelMainHighlight, updateLabelHighlightTier } = useLabel(labelId)
@@ -58,7 +60,7 @@ export default function LabelPage() {
         <>
             <PageHeader
                 name={label?.name ?? null}
-                onNameChanged={hasRole(UserRole.LabelEdit) ? updateLabelName : undefined}
+                onNameChanged={hasRole(UserRole.LabelEdit) && isDataLanguage ? updateLabelName : undefined}
                 onRemoved={hasRole(UserRole.LabelEdit) ? removeLabel : undefined}
                 categories={[...countryCategoriesMap.values()].sort((a, b) => a.name.localeCompare(b.name, i18n.language))}
                 internalAttributes={hasRole(UserRole.LabelHighlightRead) ? attributes : undefined}

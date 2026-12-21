@@ -14,6 +14,7 @@ import { useAirlines } from "../hooks/useAirlines.ts"
 import { useAirports } from "../hooks/useAirports.ts"
 import { useDataConsistencyIssues } from "../hooks/useDataConsistencyIssues.ts"
 import { useEvents } from "../hooks/useEvents.ts"
+import { useIsDataLanguage } from "../hooks/useIsDataLanguage.ts"
 import { PlaceIncludedEntity, UserRole } from "../types/CoreSwaggerTypes.ts"
 import { PageTitleType } from "../types/PageTitleType.ts"
 
@@ -22,6 +23,7 @@ export const handle = { pageTitle: { type: PageTitleType.Section, key: "menu.tab
 
 export default function AdminIssuesPage() {
     const { hasRole } = useAuth()
+    const isDataLanguage = useIsDataLanguage()
     const { publishAllAlbumsInvalidatedEvent } = useEvents()
 
     const { airlines, createAirlineCode, updateAirlineLogo } = useAirlines()
@@ -37,15 +39,15 @@ export default function AdminIssuesPage() {
             onAirlineCodeAssigned={createAirlineCode}
             onFitnessReplaced={replaceFitness}
             onAirlineLogoChanged={updateAirlineLogo}
-            onAirportNameChanged={updateAirportLongName}
+            onAirportNameChanged={isDataLanguage ? updateAirportLongName : undefined}
             onAllAlbumsInvalidated={publishAllAlbumsInvalidatedEvent}
             onPhotoInvalidated={photoId => listRegularPlaces({ photoId: photoId, include: [PlaceIncludedEntity.Dates] })
                 .then(places => (Promise.all(places.flatMap(place => (place.dates ?? []).flatMap(date => date.album ? [refreshPlaceAlbum(place.id, date.album.id)] : []))), undefined))}
-            onGeographicalExtensionCategoryAdded={createGeographicalExtensionRegion}
+            onGeographicalExtensionCategoryAdded={isDataLanguage ? createGeographicalExtensionRegion : undefined}
             onPlaceRemoved={removeCandidatePlace}
-            onFlightLogged={logFlight}
+            onFlightLogged={isDataLanguage ? logFlight : undefined}
             onCategoryMetadataChanged={updateCategoryMetadata}
-            onPlaceCountryChanged={updatePlaceCountry}
-            onAirportCountryChanged={updateAirportCountry} />
+            onPlaceCountryChanged={isDataLanguage ? updatePlaceCountry : undefined}
+            onAirportCountryChanged={isDataLanguage ? updateAirportCountry : undefined} />
     )
 }

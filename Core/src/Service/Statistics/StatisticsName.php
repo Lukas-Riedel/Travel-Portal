@@ -92,6 +92,51 @@
         case AverageTripLength = "AVERAGE_TRIP_LENGTH";
         case LongestTrips = "LONGEST_TRIPS";
 
+        public function hasTranslatableKeys() : bool {
+            return match ($this) {
+                self::FurthestPlaces,
+                self::FurthestCountries,
+                self::LowestPlaces,
+                self::HighestPlaces,
+                self::VisitedPlacesPerCountry,
+                self::VisitedPlacesPerContinent,
+                self::VisitedPlacesPerCategory,
+                self::WesternmostPlaces,
+                self::EasternmostPlaces,
+                self::NorthernmostPlaces,
+                self::SouthernmostPlaces,
+                self::LeastRecentlyVisitedPlaces,
+                self::TotalTravelDaysPerCountry,
+                self::TotalTravelDaysPerContinent,
+                self::MostVisitedPlaces,
+                self::MostPhotosPerTrip,
+                self::MostExpensiveTrips,
+                self::MostExpensiveTripsPerDay,
+                self::LeastExpensiveTripsPerDay,
+                self::LongestTrips,
+                self::MostAverageStepsPerDayTrips,
+                self::LeastAverageStepsPerDayTrips,
+                self::MostAverageTimeInMotionPerDayTrips,
+                self::LeastAverageTimeInMotionPerDayTrips,
+                self::MostPhotosPerPlace,
+                self::MostPhotosPerDay,
+                self::MostPhotosPerCountry,
+                self::MostPhotosPerCategory,
+                self::MostStepsPerDay,
+                self::LeastStepsPerDay,
+                self::MostTimeInMotionPerDay,
+                self::LeastTimeInMotionPerDay,
+                self::ShortestFlights,
+                self::LongestFlights,
+                self::MostUsedAirports,
+                self::MostUsedFlights,
+                self::MostDelayedFlights,
+                self::CheapestFlightsPerKilometer,
+                self::MostExpensiveFlightsPerKilometer => true,
+                default => false
+            };
+        }
+
         public function getRequiredRole() : UserRole {
             return match ($this) {
                 self::TotalVisitedCountriesCount,

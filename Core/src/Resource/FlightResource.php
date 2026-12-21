@@ -138,6 +138,7 @@
         )]
         public function createFlight(Request $request, Response $response, array $routeArguments) : mixed {
             $this->requireRole($request, UserRole::FlightEdit);
+            $this->requireDefaultLanguageForFields($request, array("from", "to"));
 
             $flight = $this->requireJsonBodyField($request, "flight");
             $from = $this->requireJsonBodyField($request, "from");

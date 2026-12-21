@@ -12,6 +12,7 @@ import { useAuth } from "../contexts/AuthContext.tsx"
 import { useAppNavigate } from "../hooks/useAppNavigate.ts"
 import { useCandidatePlaces } from "../hooks/useCandidatePlaces.ts"
 import { useCategory } from "../hooks/useCategory.ts"
+import { useIsDataLanguage } from "../hooks/useIsDataLanguage.ts"
 import { usePredefinedUserInput } from "../hooks/usePredefinedUserInput.ts"
 import { CategoryCategory, PlaceIncludedEntity, UserRole } from "../types/CoreSwaggerTypes.ts"
 import { PageTitleType } from "../types/PageTitleType.ts"
@@ -26,6 +27,7 @@ export default function CandidateCategoryPage() {
     const { showCreatePlaceToast } = usePredefinedUserInput()
     const navigate = useAppNavigate()
     const { hasRole } = useAuth()
+    const isDataLanguage = useIsDataLanguage()
 
     const { category, updateCategoryName } = useCategory(categoryId)
     const { candidatePlaces, removeCandidatePlace } = useCandidatePlaces({ categoryId, include: [PlaceIncludedEntity.Categories] })
@@ -42,7 +44,7 @@ export default function CandidateCategoryPage() {
             <PageHeader
                 name={category?.name ?? null}
                 categories={category?.metadata ? [category] : [...countryCategoriesMap.values()].sort((a, b) => a.name.localeCompare(b.name, i18n.language))}
-                onNameChanged={hasRole(UserRole.CategoryEdit) ? updateCategoryName : undefined} />
+                onNameChanged={hasRole(UserRole.CategoryEdit) && isDataLanguage ? updateCategoryName : undefined} />
             <StaticMapFrame>
                 <PlaceMap
                     places={candidatePlaces}
@@ -52,7 +54,7 @@ export default function CandidateCategoryPage() {
                 places={candidatePlaces}
                 rowSize={5}
                 onPlaceRemoved={hasRole(UserRole.PlaceEdit) ? removeCandidatePlace : undefined} />
-            {hasRole(UserRole.PlaceEdit) && (
+            {hasRole(UserRole.PlaceEdit) && isDataLanguage && (
                 <FloatingButton
                     icon={Plus}
                     onClick={handleCandidatePlaceCreated} />

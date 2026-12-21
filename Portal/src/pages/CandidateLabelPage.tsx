@@ -11,6 +11,7 @@ import StaticMapFrame from "../components/StaticMapFrame.tsx"
 import { useAuth } from "../contexts/AuthContext.tsx"
 import { useAppNavigate } from "../hooks/useAppNavigate.ts"
 import { useCandidatePlaces } from "../hooks/useCandidatePlaces.ts"
+import { useIsDataLanguage } from "../hooks/useIsDataLanguage.ts"
 import { useLabel } from "../hooks/useLabel.ts"
 import { usePredefinedUserInput } from "../hooks/usePredefinedUserInput.ts"
 import { CategoryCategory, PlaceIncludedEntity, UserRole } from "../types/CoreSwaggerTypes.ts"
@@ -26,6 +27,7 @@ export default function CandidateLabelPage() {
     const { showCreatePlaceToast } = usePredefinedUserInput()
     const navigate = useAppNavigate()
     const { hasRole } = useAuth()
+    const isDataLanguage = useIsDataLanguage()
 
     const { label, updateLabelName } = useLabel(labelId)
     const { candidatePlaces, removeCandidatePlace } = useCandidatePlaces({ labelId, include: [PlaceIncludedEntity.Categories] })
@@ -41,7 +43,7 @@ export default function CandidateLabelPage() {
         <>
             <PageHeader
                 name={label?.name ?? null}
-                onNameChanged={hasRole(UserRole.LabelEdit) ? updateLabelName : undefined}
+                onNameChanged={hasRole(UserRole.LabelEdit) && isDataLanguage ? updateLabelName : undefined}
                 categories={[...countryCategoriesMap.values()].sort((a, b) => a.name.localeCompare(b.name, i18n.language))} />
             <StaticMapFrame>
                 <PlaceMap
@@ -53,7 +55,7 @@ export default function CandidateLabelPage() {
                 places={candidatePlaces}
                 rowSize={5}
                 onPlaceRemoved={hasRole(UserRole.PlaceEdit) ? removeCandidatePlace : undefined} />
-            {hasRole(UserRole.PlaceEdit) && (
+            {hasRole(UserRole.PlaceEdit) && isDataLanguage && (
                 <FloatingButton
                     icon={Plus}
                     onClick={handleCandidatePlaceCreated} />

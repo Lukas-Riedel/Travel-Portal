@@ -1,6 +1,7 @@
 <?php    
     namespace Core\Service\Trip;
 
+    use Common\Routing\Translatable;
     use Core\Service\Highlight\Highlight;
     use OpenApi\Spec as OAS;
 
@@ -84,7 +85,7 @@
             )
         ]
     )]
-    class Trip implements \JsonSerializable {    
+    class Trip implements \JsonSerializable, Translatable {    
               
         private const FULL_TRIP_NAME_FORMAT = "%s %d";
         private const YEAR_FORMAT = "Y";
@@ -269,6 +270,10 @@
 
         public function isPastOrCurrent() : bool {
             return $this->start < time();
+        }
+
+        public function getTranslatableFields() : array {
+            return array("name", "countries.*");
         }
 
         #[\ReturnTypeWillChange]

@@ -481,6 +481,7 @@
         )]
         public function updateTrip(Request $request, Response $response, array $routeArguments) : mixed {     
             $this->requireRole($request, UserRole::TripEdit);
+            $this->requireDefaultLanguageForFields($request, array("name"));
 
             $wasUpdated = false;
 

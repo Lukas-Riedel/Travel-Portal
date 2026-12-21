@@ -1,6 +1,7 @@
 <?php
     namespace Core\Service\Category;
 
+    use Common\Routing\Translatable;
     use Core\Service\Highlight\Highlight;
     use OpenApi\Spec as OAS;
 
@@ -40,7 +41,7 @@
             )
         ]
     )]
-    class Category implements \JsonSerializable {        
+    class Category implements \JsonSerializable, Translatable {        
         
         private readonly string $id;
         private readonly string $name;
@@ -99,6 +100,10 @@
 
         public function setStatistics(array $statistics) : void {
             $this->statistics = $statistics;
+        }
+
+        public function getTranslatableFields() : array {
+            return array("name");
         }
 
         #[\ReturnTypeWillChange]

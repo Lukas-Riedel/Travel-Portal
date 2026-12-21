@@ -1,6 +1,7 @@
 <?php
     namespace Core\Service\Statistics;
     
+    use Common\Routing\Translatable;
     use OpenApi\Spec as OAS;
 
     #[OAS\Schema(
@@ -28,7 +29,7 @@
             )
         ]
     )]
-    class Statistics implements \JsonSerializable {   
+    class Statistics implements \JsonSerializable, Translatable {   
              
         private readonly StatisticsName $name;
         private readonly mixed $value;
@@ -59,6 +60,10 @@
         public function withLimitedValuesCount(int $maxValuesCount) : Statistics {
             $newValue = is_array($this->value) ? array_slice($this->value, 0, $maxValuesCount) : $this->value;
             return new Statistics($this->name, $newValue, $this->unit);
+        }
+
+        public function getTranslatableFields() : array {
+            return $this->name->hasTranslatableKeys() ? array("value.*.key") : array();
         }
 
         #[\ReturnTypeWillChange]

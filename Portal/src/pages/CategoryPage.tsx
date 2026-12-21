@@ -11,6 +11,7 @@ import StatisticsPanel from "../components/StatisticsPanel.tsx"
 import { useAuth } from "../contexts/AuthContext.tsx"
 import { useCategory } from "../hooks/useCategory.ts"
 import { useEvents } from "../hooks/useEvents.ts"
+import { useIsDataLanguage } from "../hooks/useIsDataLanguage.ts"
 import { useOnlineAgents } from "../hooks/useOnlineAgents.ts"
 import { usePredefinedUserInput } from "../hooks/usePredefinedUserInput.ts"
 import { useTimeFilteredRegularPlaces } from "../hooks/useTimeFilteredRegularPlaces.ts"
@@ -29,6 +30,7 @@ export default function CategoryPage() {
     const { t, i18n } = useTranslation()
     const { publishPhotoReplacingTriggeredEvent, publishPhotoFlaggedEvent } = useEvents()
     const { showUpdateCategoryToast } = usePredefinedUserInput()
+    const isDataLanguage = useIsDataLanguage()
     const { hasRole } = useAuth()
 
     const { category, updateCategoryName, updateCategoryCategory, updateCategoryMetadata, removeCategory, refreshCategoryHighlights,
@@ -80,7 +82,7 @@ export default function CategoryPage() {
                 categories={category?.metadata ? [category] : [...countryCategoriesMap.values()].sort((a, b) => a.name.localeCompare(b.name, i18n.language))}
                 internalAttributes={hasRole(UserRole.CategoryEdit) ? attributes : undefined}
                 onHighlightsRefreshed={hasRole(UserRole.CategoryHighlightEdit) && (totalScore ?? 0) > 0 ? (highlightsCount => refreshCategoryHighlights(highlightsCount)) : undefined}
-                onNameChanged={hasRole(UserRole.CategoryEdit) ? updateCategoryName : undefined}
+                onNameChanged={hasRole(UserRole.CategoryEdit) && isDataLanguage ? updateCategoryName : undefined}
                 onRemoved={hasRole(UserRole.CategoryEdit) && category?.category !== CategoryCategory.Country ? removeCategory : undefined} />
             <HighlightCarouselAndPlaceMapAndFlightMapToggleToggle
                 entity={category}

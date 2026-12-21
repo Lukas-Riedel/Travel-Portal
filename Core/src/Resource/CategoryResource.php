@@ -357,6 +357,7 @@
         )]
         public function updateCategory(Request $request, Response $response, array $routeArguments) : mixed {
             $this->requireRole($request, UserRole::CategoryEdit);
+            $this->requireDefaultLanguageForFields($request, array("name"));
 
             $wasUpdated = false;
 

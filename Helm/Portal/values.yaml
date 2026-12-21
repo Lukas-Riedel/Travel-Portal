@@ -48,6 +48,7 @@ portal:
     port: 6379
   language:
     default: en
+    data: cs
     supported:
       - cs
       - en

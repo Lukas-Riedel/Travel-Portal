@@ -277,6 +277,7 @@
         )]
         public function updateAirport(Request $request, Response $response, array $routeArguments) : mixed {
             $this->requireRole($request, UserRole::AirportEdit);
+            $this->requireDefaultLanguageForFields($request, array("longName", "country"));
             
             $wasUpdated = false;
 

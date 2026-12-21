@@ -1,6 +1,7 @@
 <?php
     namespace Core\Service\Flight;
 
+    use Common\Routing\Translatable;
     use OpenApi\Spec as OAS;
 
     #[OAS\Schema(
@@ -43,7 +44,7 @@
             )
         ]
     )]
-    class Airport implements \JsonSerializable {   
+    class Airport implements \JsonSerializable, Translatable {   
              
         private readonly ?string $id;
         private readonly string $shortName;
@@ -100,6 +101,10 @@
 
         public function getAirportIdentifier() : AirportIdentifier {
             return new AirportIdentifier($this->id, $this->longName, $this->code, $this->country, $this->latitude, $this->longitude, $this->timezone);
+        }
+
+        public function getTranslatableFields() : array {
+            return array("shortName", "longName", "country");
         }
 
         #[\ReturnTypeWillChange]

@@ -34,9 +34,8 @@
         private const ACCESS_CALENDAR_EVENT_URL_FORMAT = "https://www.googleapis.com/calendar/v3/calendars/%s/events/%s";
         private const WATCH_CALENDAR_EVENTS_URL_FORMAT = "https://www.googleapis.com/calendar/v3/calendars/%s/events/watch";
         
-        // TODO: Do not hardcode the language here.
-        private const GET_LOCATION_ENDPOINT_FORMAT = "https://maps.googleapis.com/maps/api/geocode/json?key=%s&language=cs&address=%s";
-        private const GET_ADDRESS_ENDPOINT_FORMAT = "https://maps.googleapis.com/maps/api/geocode/json?key=%s&language=cs&latlng=%s,%s";
+        private const GET_LOCATION_ENDPOINT_FORMAT = "https://maps.googleapis.com/maps/api/geocode/json?key=%s&language=%s&address=%s";
+        private const GET_ADDRESS_ENDPOINT_FORMAT = "https://maps.googleapis.com/maps/api/geocode/json?key=%s&language=%s&latlng=%s,%s";
         private const GET_TIMEZONE_ENDPOINT_FORMAT = "https://maps.googleapis.com/maps/api/timezone/json?key=%s&location=%s,%s&timestamp=0";
         private const GET_ELEVATION_ENDPOINT_FORMAT = "https://maps.googleapis.com/maps/api/elevation/json?key=%s&locations=%s,%s";
 
@@ -53,20 +52,22 @@
         private readonly Logger $logger;
 
         private readonly string $googleMapsApiKey;
+        private readonly string $defaultLanguage;
 
         private readonly ConfigurationService $configurationService;
 
-        public function __construct(AuthenticationService $authenticationService, CacheClient $distributedCacheClient, HttpClient $httpClient, Logger $logger, string $googleMapsApiKey, ConfigurationService $configurationService) {
+        public function __construct(AuthenticationService $authenticationService, CacheClient $distributedCacheClient, HttpClient $httpClient, Logger $logger, string $googleMapsApiKey, ConfigurationService $configurationService, string $defaultLanguage) {
             $this->authenticationService = $authenticationService;
             $this->distributedCacheClient = $distributedCacheClient;
             $this->httpClient = $httpClient;
             $this->logger = $logger;
             $this->googleMapsApiKey = $googleMapsApiKey;
             $this->configurationService = $configurationService;
+            $this->defaultLanguage = $defaultLanguage;
         }
 
         public function getLocation(string $address) : mixed {
-            $apiResponse = $this->httpClient->executeRequest(HttpMethod::GET, sprintf(self::GET_LOCATION_ENDPOINT_FORMAT, $this->googleMapsApiKey, urlencode($address)));
+            $apiResponse = $this->httpClient->executeRequest(HttpMethod::GET, sprintf(self::GET_LOCATION_ENDPOINT_FORMAT, $this->googleMapsApiKey, urlencode($this->defaultLanguage), urlencode($address)));
 
             if ($apiResponse["status"] === "OK") {
                 if (count($apiResponse["results"]) > 0) {
@@ -95,7 +96,7 @@
         }
 
         public function getAddress(float $latitude, float $longitude) : ?string {
-            $apiResponse = $this->httpClient->executeRequest(HttpMethod::GET, sprintf(self::GET_ADDRESS_ENDPOINT_FORMAT, $this->googleMapsApiKey, $latitude, $longitude));
+            $apiResponse = $this->httpClient->executeRequest(HttpMethod::GET, sprintf(self::GET_ADDRESS_ENDPOINT_FORMAT, $this->googleMapsApiKey, urlencode($this->defaultLanguage), $latitude, $longitude));
 
             if ($apiResponse["status"] === "OK") {
                 if (count($apiResponse["results"]) > 0) {

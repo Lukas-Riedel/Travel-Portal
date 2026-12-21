@@ -1,6 +1,7 @@
 <?php
     namespace Core\Service\Category;
     
+    use Common\Routing\Translatable;
     use Core\Service\Highlight\Highlight;
     use OpenApi\Spec as OAS;
 
@@ -33,7 +34,7 @@
         ]
     )]
 
-    class CategoryIdentifier implements \JsonSerializable {   
+    class CategoryIdentifier implements \JsonSerializable, Translatable {   
              
         private ?string $id;
         private readonly string $name;
@@ -72,6 +73,10 @@
 
         public function getMainHighlight() : ?Highlight {
             return $this->mainHighlight;
+        }
+
+        public function getTranslatableFields() : array {
+            return array("name");
         }
 
         #[\ReturnTypeWillChange]

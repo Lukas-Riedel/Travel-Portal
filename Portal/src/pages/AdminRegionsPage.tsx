@@ -4,6 +4,7 @@ import FloatingButton from "../components/FloatingButton.tsx"
 import RegionEditor from "../components/RegionEditor.tsx"
 import { useAuth } from "../contexts/AuthContext.tsx"
 import { useCategories } from "../hooks/useCategories.ts"
+import { useIsDataLanguage } from "../hooks/useIsDataLanguage.ts"
 import { usePredefinedUserInput } from "../hooks/usePredefinedUserInput.ts"
 import { useQueryParamState } from "../hooks/useQueryParamState.ts"
 import { useRegions } from "../hooks/useRegions.ts"
@@ -18,6 +19,7 @@ export const handle = { pageTitle: { type: PageTitleType.Section, key: "menu.tab
 
 export default function AdminRegionsPage() {
     const { hasRole } = useAuth()
+    const isDataLanguage = useIsDataLanguage()
     const { showCreateSelectedRegionToast } = usePredefinedUserInput()
 
     const [selectedKey, setSelectedKey] = useQueryParamState(KEY_URL_QUERY_PARAM_NAME)
@@ -48,11 +50,13 @@ export default function AdminRegionsPage() {
                 regions={regions}
                 selectedKey={selectedKey ?? undefined}
                 onKeySelected={setSelectedKey}
-                onGeographicalRegionUpdated={createOrUpdateGeographicalRegion}
-                onCompositeRegionUpdated={createOrUpdateCompositeRegion} />
-            <FloatingButton
-                icon={Plus}
-                onClick={handleRegionCreated} />
+                onGeographicalRegionUpdated={isDataLanguage ? createOrUpdateGeographicalRegion : undefined}
+                onCompositeRegionUpdated={isDataLanguage ? createOrUpdateCompositeRegion : undefined} />
+            {isDataLanguage && (
+                <FloatingButton
+                    icon={Plus}
+                    onClick={handleRegionCreated} />
+            )}
         </>
     )
 }

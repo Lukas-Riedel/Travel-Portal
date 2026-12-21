@@ -11,8 +11,8 @@ interface RegionEditorProps {
     regions: UseRegionsResult["regions"]
     selectedKey?: string
     onKeySelected?: (key: string) => void
-    onGeographicalRegionUpdated: UseRegionsResult["createOrUpdateGeographicalRegion"]
-    onCompositeRegionUpdated: UseRegionsResult["createOrUpdateCompositeRegion"]
+    onGeographicalRegionUpdated?: UseRegionsResult["createOrUpdateGeographicalRegion"]
+    onCompositeRegionUpdated?: UseRegionsResult["createOrUpdateCompositeRegion"]
 }
 
 export default function RegionEditor({ categories, regions, selectedKey, onKeySelected, onGeographicalRegionUpdated, onCompositeRegionUpdated }: RegionEditorProps) {
@@ -40,8 +40,8 @@ interface EditedRegionContentProps {
     category: Category
     regions: UseRegionsResult["regions"]
     onCategorySelected: (category: Category) => void
-    onGeographicalRegionUpdated: UseRegionsResult["createOrUpdateGeographicalRegion"]
-    onCompositeRegionUpdated: UseRegionsResult["createOrUpdateCompositeRegion"]
+    onGeographicalRegionUpdated?: UseRegionsResult["createOrUpdateGeographicalRegion"]
+    onCompositeRegionUpdated?: UseRegionsResult["createOrUpdateCompositeRegion"]
 }
 
 function EditedRegionContent({ category, regions, onCategorySelected, onGeographicalRegionUpdated, onCompositeRegionUpdated }: EditedRegionContentProps) {

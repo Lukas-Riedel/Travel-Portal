@@ -21,6 +21,25 @@
             return $request->getAttribute(CommonConstants::USER_ROLES_ATTRIBUTE_KEY) ?? array();
         }
 
+        public function getLanguage(Request $request) : ?string {
+            return $request->getAttribute(CommonConstants::LANGUAGE_ATTRIBUTE_KEY);
+        }
+
+        public function requireDefaultLanguageForFields(Request $request, array $fields) : void {
+            $language = $this->getLanguage($request);
+            $defaultLanguage = $request->getAttribute(CommonConstants::DEFAULT_LANGUAGE_ATTRIBUTE_KEY);
+            if ($language === null || $defaultLanguage === null || $language === $defaultLanguage) {
+                return;
+            }
+
+            $body = $request->getParsedBody();
+            $changedFields = is_array($body) ? array_values(array_filter($fields, fn($field) => array_key_exists($field, $body))) : array();
+            if (count($changedFields) > 0) {
+                throw new \InvalidArgumentException("The field(s) '" . implode("', '", $changedFields) . "' can be changed only in the default language '"
+                    . $defaultLanguage . "', but the request language is '" . $language . "'.");
+            }
+        }
+
         public function isTrustedServiceAccount(Request $request) : bool {
             return $this->getUserInfo($request)->isTrustedServiceAccount();
         }

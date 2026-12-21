@@ -44,11 +44,12 @@
         private readonly TransactionManager $transactionManager;
         private readonly GenerativeContentClient $generativeContentClient;
         private readonly Logger $logger;
+        private readonly string $defaultLanguage;
 
         private ?PlaceService $placeService = null;
 
         public function __construct(DatabaseClient $databaseClient, ConfigurationService $configurationService, HighlightService $highlightService, IndexService $indexService,
-            TranslationClient $translationClient, EventPublisher $eventPublisher, GenerativeContentClient $generativeContentClient, Logger $logger) {
+            TranslationClient $translationClient, EventPublisher $eventPublisher, GenerativeContentClient $generativeContentClient, Logger $logger, string $defaultLanguage) {
             $this->labelMapper = new LabelMapper($databaseClient, $configurationService, $highlightService);
             $this->highlightService = $highlightService;
             $this->indexService = $indexService;
@@ -58,6 +59,7 @@
             $this->transactionManager = $databaseClient;
             $this->generativeContentClient = $generativeContentClient;
             $this->logger = $logger;
+            $this->defaultLanguage = $defaultLanguage;
         }
 
         public function setPlaceService(PlaceService $placeService) : void {
@@ -123,8 +125,7 @@
 
             $places = $this->placeService->getRegularPlaces(null, $labelId, null, null, null, null, null,
                 null, time(), null, null, array(), PlaceSortingStrategy::ScoreDescending);
-            // TODO: Do not harcode the language here. The value depends on language that the label name is written in.
-            $translatedLabelName = $this->translationClient->translate($label->getName(), "cs", self::KEYWORD_LANGUAGE) ?? $label->getName();
+            $translatedLabelName = $this->translationClient->translate($label->getName(), $this->defaultLanguage, self::KEYWORD_LANGUAGE) ?? $label->getName();
             $selectedPhotoIds = $this->indexService->getSelectedPhotoIdsForLabel(array_map(fn($place) => $place->getId(), $places), $translatedLabelName, $count,
                 $label->getMainHighlight()?->getPhoto()?->getId(), array_filter(array_map(fn($place) => $place->getMainHighlight()?->getPhoto()?->getId(), $places)));
 

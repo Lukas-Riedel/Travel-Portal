@@ -1,6 +1,7 @@
 <?php
     namespace Core\Service\Place;
 
+    use Common\Routing\Translatable;
     use Core\Service\Geocoding\Location;
     use Core\Service\Highlight\Highlight;
     use OpenApi\Spec as OAS;
@@ -57,7 +58,7 @@
             )
         ]
     )]
-    class PlaceIdentifier implements \JsonSerializable { 
+    class PlaceIdentifier implements \JsonSerializable, Translatable { 
                
         private ?string $id;
         private readonly string $name;
@@ -136,6 +137,10 @@
 
         public function getLocation() : Location {
             return new Location($this->country, $this->latitude, $this->longitude, $this->elevation, $this->timezone);
+        }
+
+        public function getTranslatableFields() : array {
+            return array("name", "country", "excerpt");
         }
 
         #[\ReturnTypeWillChange]

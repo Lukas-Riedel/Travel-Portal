@@ -1,11 +1,18 @@
 <?php
     namespace Common\Routing;
 
+    use Common\CommonConstants;
     use Psr\Http\Message\ResponseInterface;
     use Psr\Http\Message\ServerRequestInterface;
     use Slim\Interfaces\InvocationStrategyInterface;
 
     class JsonInvocationStrategy implements InvocationStrategyInterface {
+
+        private readonly ?ResponseTranslator $responseTranslator;
+
+        public function __construct(?ResponseTranslator $responseTranslator = null) {
+            $this->responseTranslator = $responseTranslator;
+        }
 
         public function __invoke(callable $callable, ServerRequestInterface $request,
             ResponseInterface $response, array $routeArguments) : ResponseInterface {
@@ -18,6 +25,11 @@
                 $response = $response->withStatus(204);
             }
             else {
+                $language = $request->getAttribute(CommonConstants::LANGUAGE_ATTRIBUTE_KEY);
+                if ($this->responseTranslator !== null && $language !== null) {
+                    $result = $this->responseTranslator->translate($result, $language);
+                }
+
                 $response->getBody()->write(json_encode($this->filter($result) ?? array(), JSON_UNESCAPED_UNICODE));
                 $response = $response
                     ->withStatus($this->isCreateRequest($request, $callable) ? 201 : 200)

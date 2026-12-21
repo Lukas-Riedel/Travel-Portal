@@ -4,6 +4,7 @@
     use Core\Client\Clustering\ClusteringClient;
     use Core\Client\Embedding\EmbeddingClient;
     use Core\Client\Search\SearchClient;
+    use Core\Client\Translation\TranslationClient;
     use Core\Service\Highlight\HighlightTier;
     use Monolog\Logger;
     use Ramsey\Uuid\Uuid;
@@ -18,18 +19,21 @@
         private readonly ClusteringClient $clusteringClient;
         private readonly EmbeddingClient $embeddingClient;
         private readonly SearchClient $searchClient;
+        private readonly TranslationClient $translationClient;
         private readonly Logger $logger;
 
         private readonly string $compositeIndexName;
         private readonly string $photoIndexName;
         private readonly string $selectedPhotoCandidatesLimitCoefficient;
         private readonly string $clustersCountCoefficient;
+        private readonly string $defaultLanguage;
 
         private array $entityIndexers = array();
 
         public function __construct(ClusteringClient $clusteringClient, EmbeddingClient $embeddingClient,
             SearchClient $searchClient, Logger $logger, string $compositeIndexName,
-            string $photoIndexName, string $selectedPhotoCandidatesLimitCoefficient, string $clustersCountCoefficient) {
+            string $photoIndexName, string $selectedPhotoCandidatesLimitCoefficient, string $clustersCountCoefficient,
+            TranslationClient $translationClient, string $defaultLanguage) {
             $this->indexQueryDefinitionFactory = new IndexQueryDefinitionFactory();
             $this->clusteringClient = $clusteringClient;
             $this->embeddingClient = $embeddingClient;
@@ -39,6 +43,8 @@
             $this->photoIndexName = $photoIndexName;
             $this->selectedPhotoCandidatesLimitCoefficient = $selectedPhotoCandidatesLimitCoefficient;
             $this->clustersCountCoefficient = $clustersCountCoefficient;
+            $this->translationClient = $translationClient;
+            $this->defaultLanguage = $defaultLanguage;
         }
 
         public function setEntityIndexers(array $entityIndexers) : void {
@@ -61,11 +67,16 @@
 
             // This only works because the composite index is currently not supposed to contain neither photos nor highlights.
             if (empty($searchResults)) {
+                $compositeIndexQuery = $this->getCompositeIndexQuery($query, $language);
                 $searchResults = array_merge($searchResults, array_map(fn($searchEntry) => new SearchResult(IndexableEntityType::from($searchEntry->getData()["entity_type"]), null, $searchEntry->getData()["entity_id"]),
-                $this->searchClient->search($this->compositeIndexName, $this->indexQueryDefinitionFactory->createCompositeIndexSearchQuery($query, $limit, $allowedEntityTypes, $emptyEntitiesAllowed))));
+                $this->searchClient->search($this->compositeIndexName, $this->indexQueryDefinitionFactory->createCompositeIndexSearchQuery($compositeIndexQuery, $limit, $allowedEntityTypes, $emptyEntitiesAllowed))));
             }
 
             return $searchResults;
+        }
+
+        private function getCompositeIndexQuery(string $query, string $language) : string {
+            return $language === $this->defaultLanguage ? $query : $this->translationClient->translate($query, $language, $this->defaultLanguage) ?? $query;
         }
 
         public function getNearestNeighbourHighlightIds(array $embedding, int $limit, int $neighboursCount, bool $highlightsOnly, bool $placeMainHighlightsOnly, bool $distinctPlacesOnly) : array {

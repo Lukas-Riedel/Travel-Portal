@@ -324,6 +324,7 @@
         )]
         public function updateLabel(Request $request, Response $response, array $routeArguments) : mixed {
             $this->requireRole($request, UserRole::LabelEdit);
+            $this->requireDefaultLanguageForFields($request, array("name"));
 
             $wasUpdated = false;
 

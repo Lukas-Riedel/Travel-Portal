@@ -15,6 +15,7 @@ import { useCandidatePlaces } from "../hooks/useCandidatePlaces"
 import { useCandidateTrips } from "../hooks/useCandidateTrips"
 import { useCountryCategoriesMap } from "../hooks/useCountryCategoriesMap.ts"
 import { useEvents } from "../hooks/useEvents"
+import { useIsDataLanguage } from "../hooks/useIsDataLanguage.ts"
 import { useOnlineAgents } from "../hooks/useOnlineAgents.ts"
 import { useRegularPlaces } from "../hooks/useRegularPlaces"
 import { useRegularTrips } from "../hooks/useRegularTrips.ts"
@@ -44,6 +45,7 @@ export default function TripPage() {
     const { hasRole } = useAuth()
     const { t, i18n } = useTranslation()
     const { publishPhotosUploadingTriggeredEvent, publishPhotoReplacingTriggeredEvent, publishPhotoFlaggedEvent } = useEvents()
+    const isDataLanguage = useIsDataLanguage()
 
     const { trip, removeTrip, moveTrip, loadTrip, updateTripName, removeTripHighlight, updateTripMainHighlight,
         createTripExpense, updateTripExpenseDescription, updateTripExpenseValue, updateTripNoteContent,
@@ -87,7 +89,7 @@ export default function TripPage() {
                 categories={[...visitedCountriesMap.values()].sort((a, b) => a.name.localeCompare(b.name, i18n.language))}
                 internalAttributes={hasRole(UserRole.TripEdit) ? attributes : undefined}
                 onHighlightsRefreshed={hasRole(UserRole.TripHighlightEdit) && places?.some(place => place.dates?.some(date => date.album)) ? (highlightsCount => refreshTripHighlights(highlightsCount)) : undefined}
-                onNameChanged={hasRole(UserRole.TripEdit) ? updateTripName : undefined}
+                onNameChanged={hasRole(UserRole.TripEdit) && isDataLanguage ? updateTripName : undefined}
                 onRemoved={hasRole(UserRole.TripEdit) ? removeTrip : undefined} />
             <HighlightCarouselAndPlaceMapAndFlightMapToggleToggle
                 entity={trip}

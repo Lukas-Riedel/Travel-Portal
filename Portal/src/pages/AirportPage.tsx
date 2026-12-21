@@ -8,6 +8,7 @@ import { useAuth } from "../contexts/AuthContext.tsx"
 import { useAirlines } from "../hooks/useAirlines.ts"
 import { useAirport } from "../hooks/useAirport.ts"
 import { useCountryCategoriesMap } from "../hooks/useCountryCategoriesMap.ts"
+import { useIsDataLanguage } from "../hooks/useIsDataLanguage.ts"
 import { useRegularTrips } from "../hooks/useRegularTrips.ts"
 import { TripIncludedEntity, UserRole } from "../types/CoreSwaggerTypes.ts"
 import { PageTitleType } from "../types/PageTitleType.ts"
@@ -19,6 +20,7 @@ export const handle = { pageTitle: { type: PageTitleType.Entity, queryKey: ["get
 export default function AirportPage() {
     const { airportId } = useParams()
     const { hasRole } = useAuth()
+    const isDataLanguage = useIsDataLanguage()
 
     const { airport, updateAirportLongName } = useAirport(airportId)
     const { trips } = useRegularTrips({ include: [TripIncludedEntity.Flights] })
@@ -36,7 +38,7 @@ export default function AirportPage() {
             <PageHeader
                 name={airport ? (airport.longName ?? airport.code ?? null) : null}
                 categories={airport?.country ? [countryCategoriesMap?.get(airport.country)].filter((c): c is NonNullable<typeof c> => c != null) : []}
-                onNameChanged={hasRole(UserRole.AirportEdit) ? updateAirportLongName : undefined} />
+                onNameChanged={hasRole(UserRole.AirportEdit) && isDataLanguage ? updateAirportLongName : undefined} />
             <StaticMapFrame>
                 <FlightMap
                     flights={flights ?? null}

@@ -151,6 +151,7 @@
         )]
         public function createPlace(Request $request, Response $response, array $routeArguments) : mixed {
             $this->requireRole($request, UserRole::PlaceEdit);
+            $this->requireDefaultLanguageForFields($request, array("name"));
 
             $name = $this->requireJsonBodyField($request, "name");
             $address = $this->requireQueryParameter($request, "address");
@@ -576,6 +577,7 @@
         )]
         public function updatePlace(Request $request, Response $response, array $routeArguments) : mixed {           
             $this->requireRole($request, UserRole::PlaceEdit);
+            $this->requireDefaultLanguageForFields($request, array("name", "country", "excerpt"));
 
             $wasUpdated = false;
 
@@ -1435,6 +1437,7 @@
         )]
         public function createPlaceLabel(Request $request, Response $response, array $routeArguments) : mixed {
             $this->requireRole($request, UserRole::PlaceLabelEdit);
+            $this->requireDefaultLanguageForFields($request, array("name"));
 
             $placeId = $this->requirePathArgument($routeArguments, "placeId");
             $name = $this->requireJsonBodyField($request, "name");

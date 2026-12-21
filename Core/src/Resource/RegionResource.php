@@ -164,6 +164,7 @@
         )]
         public function createRegion(Request $request, Response $response, array $routeArguments) : mixed {
             $this->requireRole($request, UserRole::RegionEdit);
+            $this->requireDefaultLanguageForFields($request, array("category", "countryCategory", "includedCategories", "excludedCategories"));
 
             $category = $this->requireJsonBodyField($request, "category");
             
