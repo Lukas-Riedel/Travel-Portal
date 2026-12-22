@@ -70,23 +70,6 @@
         ]
     )]
     #[OAS\Schema(
-        component: "GenerativeContentPromptConfiguration",
-        type: "object",
-        description: "The generative content prompt configuration",
-        properties: [
-            new OAS\Property(property: "calories", schema: new OAS\Schema(type: "string", example: "Determine the approximate calories for the meal \"{description}\" and output only one rounded number.")),
-            new OAS\Property(property: "placeExcerpt", schema: new OAS\Schema(type: "string", example: "Write a travel blog article about {name} ({country}) in region {region}.")),
-            new OAS\Property(property: "alternativeAddress", schema: new OAS\Schema(type: "string", example: "Find an alternative name for the place \"{address}\" for use with the Geocoding API.")),
-            new OAS\Property(property: "tripKeywords", schema: new OAS\Schema(type: "string", example: "Generate 5 to 10 visual keywords for a trip covering: {places}.")),
-            new OAS\Property(property: "yearKeywords", schema: new OAS\Schema(type: "string", example: "Generate 5 to 10 visual keywords for the year's best moments from: {places}.")),
-            new OAS\Property(property: "placeKeywords", schema: new OAS\Schema(type: "string", example: "Generate 5 to 10 visual keywords for {name} in {country}.")),
-            new OAS\Property(property: "categoryKeywords", schema: new OAS\Schema(type: "string", example: "Generate 5 to 10 visual keywords for the region {name} containing: {places}.")),
-            new OAS\Property(property: "labelAutoAssignmentForLabel", schema: new OAS\Schema(type: "string", example: "Evaluate whether each place in {places} is clearly known for the label {label}.")),
-            new OAS\Property(property: "labelAutoAssignmentForPlace", schema: new OAS\Schema(type: "string", example: "Evaluate whether the place {name} ({country}) is clearly known for each of these labels: {labels}.")),
-            new OAS\Property(property: "translation", schema: new OAS\Schema(type: "string", example: "Translate each text in the JSON array {texts} from {sourceLanguage} to {targetLanguage} and output a JSON array of the translations in the same order and of the same length."))
-        ]
-    )]
-    #[OAS\Schema(
         component: "EphemeralTasksConfiguration",
         type: "array",
         description: "The ephemeral tasks configuration",
@@ -169,7 +152,6 @@
             new OAS\Property(property: "expensify", schema: new OAS\Schema(ref: "#/components/schemas/ExpensifyConfiguration")),
             new OAS\Property(property: "calendar", schema: new OAS\Schema(ref: "#/components/schemas/CalendarConfiguration")),
             new OAS\Property(property: "timeTracking", schema: new OAS\Schema(ref: "#/components/schemas/TimeTrackingConfiguration")),
-            new OAS\Property(property: "generativeContentPrompt", schema: new OAS\Schema(ref: "#/components/schemas/GenerativeContentPromptConfiguration")),
             new OAS\Property(property: "ephemeralTasks", schema: new OAS\Schema(ref: "#/components/schemas/EphemeralTasksConfiguration")),
             new OAS\Property(property: "agent", schema: new OAS\Schema(ref: "#/components/schemas/AgentConfiguration")),
             new OAS\Property(property: "agenticAi", schema: new OAS\Schema(ref: "#/components/schemas/AgenticAiConfiguration")),

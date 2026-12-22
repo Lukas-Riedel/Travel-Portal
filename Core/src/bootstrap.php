@@ -67,6 +67,7 @@
     use Core\Service\Flight\WatchedFlightEphemeralTaskProvider;
     use Core\Service\Forecast\ForecastService;
     use Core\Service\Forecast\ForecastServiceListener;
+    use Core\Service\GenerativeContent\GenerativeContentPromptFactory;
     use Core\Service\GenerativeContent\GenerativeContentService;
     use Core\Service\Geocoding\GeocodingService;
     use Core\Service\Highlight\HighlightService;
@@ -173,9 +174,11 @@
     $googleClient = new GoogleClient($authenticationService, $distributedCacheClient, $extendedHttpClient, $logger, getenv("BACKEND_GOOGLE_MAPS_API_KEY"), $configurationService, getenv("DEFAULT_LANGUAGE"));
     $generativeContentClient = new CortexGenerativeContentClient($authenticationService, $extendedHttpClient, $logger, getenv("CORTEX_HOST"), getenv("CORTEX_PORT"));
     $cachingGenerativeContentClient = new CachingGenerativeContentClient($generativeContentClient, $distributedCacheClient);
-    $generativeContentTranslationClient = new GenerativeContentTranslationClient($generativeContentClient, $configurationService, $logger);
+    $generativeContentTranslationClient = new GenerativeContentTranslationClient($generativeContentClient, $logger);
     $cachingGenerativeContentTranslationClient = new CachingTranslationClient($generativeContentTranslationClient, $distributedCacheClient);
     $translationClient = new CompositeTranslationClient(array($cachingGoogleTranslationClient, $cachingGenerativeContentTranslationClient, $libreTranslateTranslationClient), $logger);
+    $generativeContentPromptFactory = new GenerativeContentPromptFactory($translationClient, getenv("DEFAULT_LANGUAGE"));
+    $generativeContentTranslationClient->setGenerativeContentPromptFactory($generativeContentPromptFactory);
     $responseTranslator = new TranslatableResponseTranslator($translationClient, $logger, getenv("DEFAULT_LANGUAGE"));
     $embeddingClient = new CortexEmbeddingClient($authenticationService, $extendedHttpClient, $distributedCacheClient, $libreTranslateTranslationClient, getenv("CORTEX_HOST"), getenv("CORTEX_PORT"));
     $calendarClient = new CalendarClient($googleClient, $distributedCacheClient, $translationClient, $logger, getenv("CORE_BASE_URL"), getenv("DEFAULT_LANGUAGE"));
@@ -187,7 +190,7 @@
         array_filter(explode(",", getenv("SUPPORTED_LANGUAGES"))),
         array_column(array_map(fn($entry) => explode(":", $entry, 2), array_filter(explode(",", getenv("INDEX_STEMMER_LANGUAGES")))), 1, 0),
         getenv("DEFAULT_LANGUAGE"));
-    $geocodingService = new GeocodingService($configurationService, $distributedCacheClient, $googleClient, $generativeContentClient);
+    $geocodingService = new GeocodingService($configurationService, $distributedCacheClient, $googleClient, $generativeContentClient, $generativeContentPromptFactory);
     $deviceService = new DeviceService($databaseClient, $authenticationService, array_filter(explode(",", getenv("SUPPORTED_LANGUAGES"))), getenv("DEFAULT_LANGUAGE"));
     $timeTrackingService = new TimeTrackingService($databaseClient, $configurationService);
     $statisticsService = new StatisticsService($distributedCacheClient, $eventPublisher, $logger, getenv("STATISTICS_VALUES_COUNT_LIMIT"));
@@ -197,21 +200,21 @@
     $photoService = new PhotoService($databaseClient, $embeddingClient, $googleClient, $eventPublisher, $cloudStorageClient, $distributedCacheClient, $extendedHttpClient, getenv("CORE_BASE_URL"), getenv("ALBUM_THUMBNAIL_BUCKET"),
         getenv("PHOTO_THUMBNAIL_WIDTH"), getenv("PHOTO_THUMBNAIL_HEIGHT"), getenv("PHOTO_EMBEDDING_WIDTH"), getenv("PHOTO_EMBEDDING_HEIGHT"), getenv("INDOOR_PHOTO_ISO_THRESHOLD"));
     $highlightService = new HighlightService($databaseClient, $photoService, $eventPublisher, $cloudStorageClient, $extendedHttpClient, $logger);
-    $categoryService = new CategoryService($databaseClient, $configurationService, $highlightService, $indexService, $statisticsService, $memoryCacheClient, $cachingGenerativeContentClient, $eventPublisher, $logger);
+    $categoryService = new CategoryService($databaseClient, $highlightService, $indexService, $statisticsService, $memoryCacheClient, $cachingGenerativeContentClient, $generativeContentPromptFactory, $eventPublisher, $logger);
     $expenseService = new ExpenseService($databaseClient, $configurationService, $eventPublisher, $exchangeRateClient, $distributedCacheClient, $encryptionClient);
     $fitnessService = new FitnessService($databaseClient, $eventPublisher, $logger, getenv("ALLOW_FITNESS_OVERWRITE_THRESHOLD_COEFFICIENT"),
         getenv("ALLOW_FITNESS_OVERWRITE_THRESHOLD_STEPS"), getenv("ALLOW_FITNESS_OVERWRITE_THRESHOLD_DISTANCE"), getenv("ALLOW_FITNESS_OVERWRITE_THRESHOLD_DURATION"), getenv("UPDATE_FITNESS_THRESHOLD_DAYS"), getenv("STEPS_PER_MINUTE_THRESHOLD"));
-    $lifestyleService = new LifestyleService($databaseClient, $generativeContentClient, $configurationService, getenv("LIFESTYLE_RETENTION_DAYS"));
+    $lifestyleService = new LifestyleService($databaseClient, $generativeContentClient, $generativeContentPromptFactory, getenv("LIFESTYLE_RETENTION_DAYS"));
     $flightService = new FlightService($databaseClient, $geocodingService, $categoryService, $flightClient, $calendarClient, $googleClient, $distributedCacheClient, $eventPublisher);
     $forecastService = new ForecastService($databaseClient, $actualForecastClient, $historicalForecastClient);
-    $labelService = new LabelService($databaseClient, $configurationService, $highlightService, $indexService, $translationClient, $eventPublisher, $generativeContentClient, $logger, getenv("DEFAULT_LANGUAGE"));
+    $labelService = new LabelService($databaseClient, $configurationService, $highlightService, $indexService, $translationClient, $generativeContentPromptFactory, $eventPublisher, $generativeContentClient, $logger, getenv("DEFAULT_LANGUAGE"));
     $placeService = new PlaceService($databaseClient, $generativeContentClient, $cachingGenerativeContentClient, $calendarClient, $googleClient, $memoryCacheClient, $configurationService, $categoryService,
-        $labelService, $forecastService, $photoService, $highlightService, $noteService, $geocodingService, $indexService, $eventPublisher);
+        $labelService, $forecastService, $photoService, $highlightService, $noteService, $geocodingService, $indexService, $generativeContentPromptFactory, $eventPublisher);
     $labelService->setPlaceService($placeService);
-    $yearService = new YearService($databaseClient, $fitnessService, $placeService, $configurationService, $highlightService, $statisticsService, $indexService, $cachingGenerativeContentClient);
+    $yearService = new YearService($databaseClient, $fitnessService, $placeService, $highlightService, $statisticsService, $indexService, $cachingGenerativeContentClient, $generativeContentPromptFactory);
     $taskService = new TaskService($databaseClient, $distributedCacheClient, $memoryCacheClient, $configurationService);
     $tripService = new TripService($databaseClient, $calendarClient, $googleClient, $cachingGenerativeContentClient, $configurationService, $placeService, $stayService, $carRentalService, $flightService, $expenseService, $fitnessService,
-        $noteService, $highlightService, $statisticsService, $yearService, $indexService, $taskService, $eventPublisher);
+        $noteService, $highlightService, $statisticsService, $yearService, $indexService, $taskService, $generativeContentPromptFactory, $eventPublisher);
     $geocodingService->setTripService($tripService);
     $generativeContentService = new GenerativeContentService($tripService, $placeService, $categoryService, $labelService, $yearService, $configurationService, $distributedCacheClient, $generativeContentClient, $translationClient, getenv("CONTEXT_COMPACTIFICATION_THRESHOLD"), getenv("DEFAULT_LANGUAGE"));
     $monitoringService = new MonitoringService($distributedCacheClient, $eventPublisher, $logger);

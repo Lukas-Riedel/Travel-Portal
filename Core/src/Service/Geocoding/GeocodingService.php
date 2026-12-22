@@ -6,6 +6,7 @@
     use Core\Client\Google\GoogleClient;
     use Core\Common\CommonConstants;
     use Core\Service\Configuration\ConfigurationService;
+    use Core\Service\GenerativeContent\GenerativeContentPromptFactory;
     use Core\Service\Trip\TripIncludedEntity;
     use Core\Service\Trip\TripService;
     use Core\Service\Trip\TripSortingStrategy;
@@ -32,14 +33,16 @@
         private readonly CacheClient $distributedCacheClient;
         private readonly GoogleClient $googleClient;
         private readonly GenerativeContentClient $generativeContentClient;
+        private readonly GenerativeContentPromptFactory $generativeContentPromptFactory;
 
         private ?TripService $tripService = null;
 
-        public function __construct(ConfigurationService $configurationService, CacheClient $distributedCacheClient, GoogleClient $googleClient, GenerativeContentClient $generativeContentClient) {
+        public function __construct(ConfigurationService $configurationService, CacheClient $distributedCacheClient, GoogleClient $googleClient, GenerativeContentClient $generativeContentClient, GenerativeContentPromptFactory $generativeContentPromptFactory) {
             $this->configurationService = $configurationService;
             $this->distributedCacheClient = $distributedCacheClient;
             $this->googleClient = $googleClient;
             $this->generativeContentClient = $generativeContentClient;
+            $this->generativeContentPromptFactory = $generativeContentPromptFactory;
         }
 
         public function setTripService(TripService $tripService) : void {
@@ -209,8 +212,8 @@
         private function fetchLocation(string $address) : mixed {
             $fetchedLocation = $this->googleClient->getLocation($address);
             if ($fetchedLocation === null) {
-                $prompt = $this->configurationService->getConfigurationEntry("generativeContentPrompt")["alternativeAddress"];
-                $alternativeAddress = $this->generativeContentClient->getResponse($prompt, array("address" => $address));
+                $prompt = $this->generativeContentPromptFactory->createAlternativeAddressPrompt($address);
+                $alternativeAddress = $this->generativeContentClient->getResponse($prompt);
                 $fetchedLocation = $this->googleClient->getLocation($alternativeAddress);
             }
 

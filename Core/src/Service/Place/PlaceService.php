@@ -14,6 +14,7 @@
     use Core\Service\Category\CategoryService;
     use Core\Service\Configuration\ConfigurationService;
     use Core\Service\Forecast\ForecastService;
+    use Core\Service\GenerativeContent\GenerativeContentPromptFactory;
     use Core\Service\Geocoding\GeocodingService;
     use Core\Service\Geocoding\Location;
     use Core\Service\Highlight\HighlightService;
@@ -49,6 +50,7 @@
         private readonly PhotoService $photoService;
         private readonly GeocodingService $geocodingService;
         private readonly IndexService $indexService;
+        private readonly GenerativeContentPromptFactory $generativeContentPromptFactory;
         private readonly EventPublisher $eventPublisher;
         private readonly TransactionManager $transactionManager;
 
@@ -56,7 +58,7 @@
             GoogleClient $googleClient, CacheClient $memoryCacheClient, ConfigurationService $configurationService,
             CategoryService $categoryService, LabelService $labelService, ForecastService $forecastService, PhotoService $photoService,
             HighlightService $highlightService, NoteService $noteService, GeocodingService $geocodingService, IndexService $indexService,
-            EventPublisher $eventPublisher) {
+            GenerativeContentPromptFactory $generativeContentPromptFactory, EventPublisher $eventPublisher) {
             $this->placeMapper = new PlaceMapper($databaseClient, $configurationService, $categoryService, $labelService, $forecastService,
                 $photoService, $highlightService, $noteService, $memoryCacheClient);
             $this->generativeContentClient = $generativeContentClient;
@@ -69,6 +71,7 @@
             $this->indexService = $indexService;
             $this->photoService = $photoService;
             $this->geocodingService = $geocodingService;
+            $this->generativeContentPromptFactory = $generativeContentPromptFactory;
             $this->eventPublisher = $eventPublisher;
             $this->transactionManager = $databaseClient;
         }
@@ -79,8 +82,8 @@
                 return;
             }
 
-            $prompt = $this->configurationService->getConfigurationEntry("generativeContentPrompt")["placeKeywords"];
-            $response = $this->cachingGenerativeContentClient->getResponse($prompt, array("name" => $place->getName(), "country" => $place->getCountry() ?? ""), self::KEYWORDS_RESPONSE_SCHEMA);
+            $prompt = $this->generativeContentPromptFactory->createPlaceKeywordsPrompt($place->getName(), $place->getCountry());
+            $response = $this->cachingGenerativeContentClient->getResponse($prompt, self::KEYWORDS_RESPONSE_SCHEMA);
             
             $keywords = array($place->getName());
             if ($response !== null) {
@@ -454,8 +457,8 @@
         }
 
         private function getSuggestedExcerpt(string $name, ?string $country, ?string $region) : ?string {
-            $prompt = $this->configurationService->getConfigurationEntry("generativeContentPrompt")["placeExcerpt"];
-            return $this->generativeContentClient->getResponse($prompt, array("name" => $name, "country" => $country ?? "UNKNOWN", "region" => $region ?? "UNKNOWN"));
+            $prompt = $this->generativeContentPromptFactory->createPlaceExcerptPrompt($name, $country, $region);
+            return $this->generativeContentClient->getResponse($prompt);
         }
 
         private function getTimezoneOffset(int $timestamp, string $fromTimezone, string $toTimezone) : int {

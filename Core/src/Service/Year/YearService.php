@@ -3,8 +3,8 @@
     
     use Core\Client\Database\DatabaseClient;
     use Core\Client\GenerativeContent\GenerativeContentClient;
-    use Core\Service\Configuration\ConfigurationService;
     use Core\Service\Fitness\FitnessService;
+    use Core\Service\GenerativeContent\GenerativeContentPromptFactory;
     use Core\Service\Highlight\HighlightService;
     use Core\Service\Index\IndexService;
     use Core\Service\Place\PlaceService;
@@ -29,14 +29,14 @@
         private readonly PlaceService $placeService;
         private readonly IndexService $indexService;
         private readonly HighlightService $highlightService;
-        private readonly ConfigurationService $configurationService;
+        private readonly GenerativeContentPromptFactory $generativeContentPromptFactory;
         private readonly GenerativeContentClient $cachingGenerativeContentClient;
 
-        public function __construct(DatabaseClient $databaseClient, FitnessService $fitnessService, PlaceService $placeService, ConfigurationService $configurationService,
-            HighlightService $highlightService, StatisticsService $statisticsService, IndexService $indexService, GenerativeContentClient $cachingGenerativeContentClient) {
+        public function __construct(DatabaseClient $databaseClient, FitnessService $fitnessService, PlaceService $placeService,
+            HighlightService $highlightService, StatisticsService $statisticsService, IndexService $indexService, GenerativeContentClient $cachingGenerativeContentClient, GenerativeContentPromptFactory $generativeContentPromptFactory) {
             $this->yearMapper = new YearMapper($databaseClient, $fitnessService, $highlightService, $statisticsService);
             $this->placeService = $placeService;
-            $this->configurationService = $configurationService;
+            $this->generativeContentPromptFactory = $generativeContentPromptFactory;
             $this->indexService = $indexService;
             $this->highlightService = $highlightService;
             $this->cachingGenerativeContentClient = $cachingGenerativeContentClient;
@@ -55,8 +55,8 @@
                 null, time(), null, null, array(), PlaceSortingStrategy::ScoreDescending);
             $trips = $tripService->getRegularTrips($yearId, null, time(), array(TripIncludedEntity::Highlights->value), TripSortingStrategy::OldestAscending);
 
-            $prompt = $this->configurationService->getConfigurationEntry("generativeContentPrompt")["yearKeywords"];
-            $response = $this->cachingGenerativeContentClient->getResponse($prompt, array("places" => implode(", ", array_map(fn($place) => $place->getName(), array_slice($places, 0, self::HIGHLIGHTS_SELECTING_PLACE_LIMIT)))), self::KEYWORDS_RESPONSE_SCHEMA);
+            $prompt = $this->generativeContentPromptFactory->createYearKeywordsPrompt(implode(", ", array_map(fn($place) => $place->getName(), array_slice($places, 0, self::HIGHLIGHTS_SELECTING_PLACE_LIMIT))));
+            $response = $this->cachingGenerativeContentClient->getResponse($prompt, self::KEYWORDS_RESPONSE_SCHEMA);
 
             $keywords = array((string) $yearId);
             if ($response !== null) {

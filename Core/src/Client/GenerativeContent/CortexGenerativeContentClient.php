@@ -10,8 +10,6 @@
 
         private const GENERATIVE_CONTENT_API_ENDPOINT_PATH = "/generativecontent";
 
-        private const KEY_PLACEHOLDER_FORMAT = "{%s}";
-
         private const USER_ROLE = "user";
 
         private readonly AuthenticationService $authenticationService;
@@ -30,8 +28,8 @@
             $this->cortexPort = $cortexPort;
         }
 
-        public function getResponse(string $query, array $context, ?array $responseJsonSchema = null) : ?string {
-            $response = $this->doGetResponse(array(array("role" => self::USER_ROLE, "text" => $this->createPrompt($query, $context))), null, null, $responseJsonSchema, null, null);
+        public function getResponse(string $query, ?array $responseJsonSchema = null) : ?string {
+            $response = $this->doGetResponse(array(array("role" => self::USER_ROLE, "text" => $query)), null, null, $responseJsonSchema, null, null);
             if ($response === null) {
                 return null;
             }
@@ -67,10 +65,6 @@
             }
 
             return $response;
-        }
-
-        private function createPrompt(string $query, array $context) : string {
-            return str_replace(array_map(fn($key) => sprintf(self::KEY_PLACEHOLDER_FORMAT, $key), array_keys($context)), array_values($context), $query);
         }
 
         private function getCortexBaseUrl() : string {

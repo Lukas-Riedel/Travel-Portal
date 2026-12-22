@@ -15,6 +15,7 @@
     use Core\Service\Expense\ExpenseService;
     use Core\Service\Fitness\FitnessService;
     use Core\Service\Flight\FlightService;
+    use Core\Service\GenerativeContent\GenerativeContentPromptFactory;
     use Core\Service\Highlight\HighlightService;
     use Core\Service\Index\IndexService;
     use Core\Service\Note\NoteService;
@@ -51,13 +52,14 @@
         private readonly NoteService $noteService;
         private readonly IndexService $indexService;
         private readonly HighlightService $highlightService;
+        private readonly GenerativeContentPromptFactory $generativeContentPromptFactory;
         private readonly EventPublisher $eventPublisher;
         private readonly TransactionManager $transactionManager;
 
         public function __construct(DatabaseClient $databaseClient, CalendarClient $calendarClient, GoogleClient $googleClient, GenerativeContentClient $cachingGenerativeContentClient,
             ConfigurationService $configurationService, PlaceService $placeService, StayService $stayService, CarRentalService $carRentalService, FlightService $flightService, ExpenseService $expenseService,
             FitnessService $fitnessService, NoteService $noteService, HighlightService $highlightService, StatisticsService $statisticsService, YearService $yearService,
-            IndexService $indexService, TaskService $taskService, EventPublisher $eventPublisher) {
+            IndexService $indexService, TaskService $taskService, GenerativeContentPromptFactory $generativeContentPromptFactory, EventPublisher $eventPublisher) {
             $this->tripMapper = new TripMapper($databaseClient, $calendarClient, $placeService,
                 $stayService, $carRentalService, $flightService, $expenseService, $fitnessService, $noteService,
                 $highlightService, $statisticsService, $taskService);
@@ -70,6 +72,7 @@
             $this->noteService = $noteService;
             $this->indexService = $indexService;
             $this->highlightService = $highlightService;
+            $this->generativeContentPromptFactory = $generativeContentPromptFactory;
             $this->eventPublisher = $eventPublisher;
             $this->transactionManager = $databaseClient;
         }
@@ -83,8 +86,8 @@
             $places = $this->placeService->getRegularPlaces(null, null, $tripId, null, null, null, null,
                 null, null, null, null, array(PlaceIncludedEntity::Highlights->value), PlaceSortingStrategy::ScoreDescending);
 
-            $prompt = $this->configurationService->getConfigurationEntry("generativeContentPrompt")["tripKeywords"];
-            $response = $this->cachingGenerativeContentClient->getResponse($prompt, array("places" => implode(", ", array_map(fn($place) => $place->getName(), $places))), self::KEYWORDS_RESPONSE_SCHEMA);
+            $prompt = $this->generativeContentPromptFactory->createTripKeywordsPrompt(implode(", ", array_map(fn($place) => $place->getName(), $places)));
+            $response = $this->cachingGenerativeContentClient->getResponse($prompt, self::KEYWORDS_RESPONSE_SCHEMA);
 
             $keywords = array($trip->getName());
             if ($response !== null) {

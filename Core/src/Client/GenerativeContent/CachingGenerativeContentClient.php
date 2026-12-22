@@ -18,14 +18,14 @@
             $this->cacheClient = $cacheClient;
         }
 
-        public function getResponse(string $query, array $context, ?array $responseJsonSchema = null) : ?string {
-            $cacheKey = sprintf(self::RESPONSE_CACHE_KEY_FORMAT, hash("sha256", json_encode(array("query" => $query, "context" => $context, "schema" => $responseJsonSchema))));
+        public function getResponse(string $query, ?array $responseJsonSchema = null) : ?string {
+            $cacheKey = sprintf(self::RESPONSE_CACHE_KEY_FORMAT, hash("sha256", json_encode(array("query" => $query, "schema" => $responseJsonSchema))));
             $cachedResponse = $this->cacheClient->get($cacheKey);
             if ($cachedResponse !== null) {
                 return $cachedResponse;
             }
 
-            $response = $this->client->getResponse($query, $context, $responseJsonSchema);
+            $response = $this->client->getResponse($query, $responseJsonSchema);
             if ($response !== null) {
                 $this->cacheClient->set($cacheKey, $response, self::RESPONSE_CACHE_TTL);
             }

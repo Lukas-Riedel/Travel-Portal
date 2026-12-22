@@ -7,7 +7,7 @@
     use Core\Client\GenerativeContent\GenerativeContentClient;
     use Core\Event\Event;
     use Core\Event\EventPublisher;
-    use Core\Service\Configuration\ConfigurationService;
+    use Core\Service\GenerativeContent\GenerativeContentPromptFactory;
     use Core\Service\Highlight\HighlightService;
     use Core\Service\Index\IndexService;
     use Core\Service\Place\PlaceIdentifier;
@@ -41,19 +41,19 @@
         private readonly GenerativeContentClient $cachingGenerativeContentClient;
         private readonly HighlightService $highlightService;
         private readonly IndexService $indexService;
-        private readonly ConfigurationService $configurationService;
+        private readonly GenerativeContentPromptFactory $generativeContentPromptFactory;
         private readonly TransactionManager $transactionManager;
         private readonly Logger $logger;
 
-        public function __construct(DatabaseClient $databaseClient, ConfigurationService $configurationService, HighlightService $highlightService, IndexService $indexService,
-            StatisticsService $statisticsService, CacheClient $memoryCacheClient, GenerativeContentClient $cachingGenerativeContentClient, EventPublisher $eventPublisher, Logger $logger) {
+        public function __construct(DatabaseClient $databaseClient, HighlightService $highlightService, IndexService $indexService,
+            StatisticsService $statisticsService, CacheClient $memoryCacheClient, GenerativeContentClient $cachingGenerativeContentClient, GenerativeContentPromptFactory $generativeContentPromptFactory, EventPublisher $eventPublisher, Logger $logger) {
             $this->categoryMapper = new CategoryMapper($databaseClient, $highlightService, $statisticsService, $memoryCacheClient);
             $this->eventPublisher = $eventPublisher;
             $this->memoryCacheClient = $memoryCacheClient;
             $this->cachingGenerativeContentClient = $cachingGenerativeContentClient;
             $this->highlightService = $highlightService;
             $this->indexService = $indexService;
-            $this->configurationService = $configurationService;
+            $this->generativeContentPromptFactory = $generativeContentPromptFactory;
             $this->transactionManager = $databaseClient;
             $this->logger = $logger;
         }
@@ -70,8 +70,8 @@
             $places = $placeService->getRegularPlaces($categoryId, null, null, null, null, null, null,
                 null, time(), null, null, array(), PlaceSortingStrategy::ScoreDescending);
 
-            $prompt = $this->configurationService->getConfigurationEntry("generativeContentPrompt")["categoryKeywords"];
-            $response = $this->cachingGenerativeContentClient->getResponse($prompt, array("name" => $category->getName(), "places" => implode(", ", array_map(fn($place) => $place->getName(), array_slice($places, 0, self::HIGHLIGHTS_SELECTING_PLACE_LIMIT)))), self::KEYWORDS_RESPONSE_SCHEMA);
+            $prompt = $this->generativeContentPromptFactory->createCategoryKeywordsPrompt($category->getName(), implode(", ", array_map(fn($place) => $place->getName(), array_slice($places, 0, self::HIGHLIGHTS_SELECTING_PLACE_LIMIT))));
+            $response = $this->cachingGenerativeContentClient->getResponse($prompt, self::KEYWORDS_RESPONSE_SCHEMA);
 
             $keywords = array($category->getName());
             if ($response !== null) {

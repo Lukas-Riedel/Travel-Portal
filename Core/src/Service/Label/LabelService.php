@@ -8,6 +8,7 @@
     use Core\Event\Event;
     use Core\Event\EventPublisher;
     use Core\Service\Configuration\ConfigurationService;
+    use Core\Service\GenerativeContent\GenerativeContentPromptFactory;
     use Core\Service\Highlight\HighlightService;
     use Core\Service\Index\IndexService;
     use Core\Service\Place\Place;
@@ -40,6 +41,7 @@
         private readonly IndexService $indexService;
         private readonly TranslationClient $translationClient;
         private readonly ConfigurationService $configurationService;
+        private readonly GenerativeContentPromptFactory $generativeContentPromptFactory;
         private readonly EventPublisher $eventPublisher;
         private readonly TransactionManager $transactionManager;
         private readonly GenerativeContentClient $generativeContentClient;
@@ -49,12 +51,13 @@
         private ?PlaceService $placeService = null;
 
         public function __construct(DatabaseClient $databaseClient, ConfigurationService $configurationService, HighlightService $highlightService, IndexService $indexService,
-            TranslationClient $translationClient, EventPublisher $eventPublisher, GenerativeContentClient $generativeContentClient, Logger $logger, string $defaultLanguage) {
+            TranslationClient $translationClient, GenerativeContentPromptFactory $generativeContentPromptFactory, EventPublisher $eventPublisher, GenerativeContentClient $generativeContentClient, Logger $logger, string $defaultLanguage) {
             $this->labelMapper = new LabelMapper($databaseClient, $configurationService, $highlightService);
             $this->highlightService = $highlightService;
             $this->indexService = $indexService;
             $this->translationClient = $translationClient;
             $this->configurationService = $configurationService;
+            $this->generativeContentPromptFactory = $generativeContentPromptFactory;
             $this->eventPublisher = $eventPublisher;
             $this->transactionManager = $databaseClient;
             $this->generativeContentClient = $generativeContentClient;
@@ -177,7 +180,8 @@
             
             foreach (array_chunk(array_values($labels), self::AUTO_ASSIGNMENT_BATCH_SIZE) as &$labels) {
                 $labelsList = implode(", ", array_map(fn($i, $label) => ($i + 1) . ". " . $label->getName() . " (labelId: " . $label->getId() . ")", array_keys($labels), $labels));
-                $answers = $this->getAutoAssignmentResponse("labelAutoAssignmentForPlace", "labelId", array("name" => $place->getName(), "country" => $place->getCountry() ?? "UNKNOWN", "region" => $this->getPlaceRegion($place) ?? "UNKNOWN", "labels" => $labelsList));
+                $prompt = $this->generativeContentPromptFactory->createLabelAutoAssignmentForPlacePrompt($place->getName(), $place->getCountry(), $this->getPlaceRegion($place), $labelsList);
+                $answers = $this->getAutoAssignmentResponse($prompt, "labelId");
 
                 foreach ($labels as &$label) {
                     if ($answers[$label->getId()] ?? false) {
@@ -196,7 +200,8 @@
 
             foreach (array_chunk($places, self::AUTO_ASSIGNMENT_BATCH_SIZE) as $places) {
                 $placesList = implode(", ", array_map(fn($i, $place) => ($i + 1) . ". " . $place->getName() . ", " . ($this->getPlaceRegion($place) ?? "UNKNOWN") . ", " . ($place->getCountry() ?? "UNKNOWN") . " (placeId: " . $place->getId() . ")", array_keys($places), $places));
-                $answers = $this->getAutoAssignmentResponse("labelAutoAssignmentForLabel", "placeId", array("label" => $label->getName(), "places" => $placesList));
+                $prompt = $this->generativeContentPromptFactory->createLabelAutoAssignmentForLabelPrompt($label->getName(), $placesList);
+                $answers = $this->getAutoAssignmentResponse($prompt, "placeId");
 
                 foreach ($places as &$place) {
                     if ($answers[$place->getId()] ?? false) {
@@ -212,10 +217,8 @@
             }
         }
 
-        private function getAutoAssignmentResponse(string $promptKey, string $resultKeySelector, array $context) : array {
-            $prompt = $this->configurationService->getConfigurationEntry("generativeContentPrompt")[$promptKey];
-
-            $response = $this->generativeContentClient->getResponse($prompt, $context, self::AUTO_ASSIGNMENT_RESPONSE_SCHEMA);
+        private function getAutoAssignmentResponse(string $prompt, string $resultKeySelector) : array {
+            $response = $this->generativeContentClient->getResponse($prompt, self::AUTO_ASSIGNMENT_RESPONSE_SCHEMA);
             if ($response === null) {
                 $this->logger->error("The auto-assignment request was not successful. Response: null");
                 return array();
