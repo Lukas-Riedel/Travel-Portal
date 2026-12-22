@@ -33,6 +33,9 @@
             $results = array_fill_keys(array_keys($texts), null);
 
             foreach (TextChunker::chunk($texts, self::MAX_TEXTS_PER_REQUEST, self::MAX_CHARACTERS_PER_REQUEST) as $chunk) {
+                $characterCount = array_sum(array_map(fn($text) => mb_strlen($text), $chunk));
+                $this->logger->debug("Translating " . count($chunk) . " text(s) ($characterCount characters) from '$sourceLanguage' to '$targetLanguage' using Microsoft Azure Translator...");
+
                 $response = $this->httpClient->executeRequest(HttpMethod::POST,
                     sprintf(self::TRANSLATION_API_URL_FORMAT, urlencode($sourceLanguage), urlencode($targetLanguage)),
                     array(
