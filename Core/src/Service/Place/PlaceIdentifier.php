@@ -140,7 +140,7 @@
         }
 
         public function getTranslatableFields() : array {
-            return array("name", "country", "excerpt");
+            return array("name" => array("country"), "country", "excerpt");
         }
 
         #[\ReturnTypeWillChange]
