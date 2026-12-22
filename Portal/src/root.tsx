@@ -24,6 +24,7 @@ import { TimezoneProvider } from "./contexts/TimezoneContext.js"
 import { createI18n } from "./i18n.ts"
 import { PageTitleType } from "./types/PageTitleType.ts"
 import type { RootLoaderResult } from "./types/RootLoaderResult.ts"
+import { getEntityPrettyName } from "./utils/formattingUtils.ts"
 
 const ICON_URL = "/icon-512.png"
 
@@ -74,7 +75,7 @@ const getEntityName = (fragment: PageTitleFragment, entity: unknown): string | u
     const fields = fragment.nameFields ?? (fragment.nameField ? [fragment.nameField] : [])
     const values = fields.map(field => record[field]).filter((value): value is string | number => typeof value === "string" || typeof value === "number")
 
-    return values.length ? values.map(String).join(" ") : undefined
+    return values.length ? getEntityPrettyName(values.map(String).join(" ")) : undefined
 }
 
 const getResolvedTitle = (matches: RouteMatchWithTitle[], t: TFunction): string => {
