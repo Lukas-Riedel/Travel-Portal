@@ -46,6 +46,8 @@
                 $mainHighlights[$mainHighlight->getId()] = $mainHighlight;
             }
 
+            $dynamicLabelNames = array_column($this->configurationService->getConfigurationEntry("dynamicLabels"), "name");
+
             $labels = array();
             foreach ($labelRows as &$labelRow) {
                 $highlights = array();
@@ -54,7 +56,7 @@
                 }
 
                 $metadata = $labelRow["unicode"] === null ? null : new LabelMetadata($labelRow["unicode"]);
-                $labels[] = new Label($labelRow["id"], $labelRow["name"], $metadata,
+                $labels[] = new Label($labelRow["id"], $labelRow["name"], in_array($labelRow["name"], $dynamicLabelNames), $metadata,
                     $mainHighlights[$labelRow["main_highlight_id"]] ?? null, $highlights);
             }
 

@@ -20,6 +20,10 @@
                 schema: new OAS\Schema(type: "string", description: "The name of the label", example: "City")
             ),
             new OAS\Property(
+                property: "dynamic",
+                schema: new OAS\Schema(type: "boolean", description: "Whether the label is assigned automatically and cannot be assigned or unassigned manually", example: false)
+            ),
+            new OAS\Property(
                 property: "metadata",
                 schema: new OAS\Schema(description: "The metadata of the label", ref: "#/components/schemas/LabelMetadata")
             ),
@@ -37,13 +41,15 @@
 
         private readonly string $id;
         private readonly string $name;
+        private readonly bool $dynamic;
         private readonly ?LabelMetadata $metadata;
         private readonly ?Highlight $mainHighlight;
         private array $highlights;
 
-        public function __construct(string $id, string $name, ?LabelMetadata $metadata, ?Highlight $mainHighlight, array $highlights) {
+        public function __construct(string $id, string $name, bool $dynamic, ?LabelMetadata $metadata, ?Highlight $mainHighlight, array $highlights) {
             $this->id = $id;
             $this->name = $name;
+            $this->dynamic = $dynamic;
             $this->metadata = $metadata;
             $this->mainHighlight = $mainHighlight;
             $this->highlights = $highlights;
@@ -55,6 +61,10 @@
 
         public function getName() : string {
             return $this->name;
+        }
+
+        public function isDynamic() : bool {
+            return $this->dynamic;
         }
 
         public function getMetadata() : ?LabelMetadata {

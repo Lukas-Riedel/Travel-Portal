@@ -67,7 +67,8 @@
         }
         
         public function createLabel(string $placeId, string $labelName) : Label {
-            $label = new Label($this->getOrCreateLabelId($labelName), $labelName, null, null, array());
+            $dynamicLabelNames = array_column($this->configurationService->getConfigurationEntry("dynamicLabels"), "name");
+            $label = new Label($this->getOrCreateLabelId($labelName), $labelName, in_array($labelName, $dynamicLabelNames), null, null, array());
             $this->labelMapper->insertLabel($placeId, $label->getId());
             $this->eventPublisher->publish(Event::LabelUpdated($label->getId()));
             return $label;
