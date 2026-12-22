@@ -2,19 +2,13 @@
     namespace Core\Service\Index;
 
     class IndexQueryDefinitionFactory {
-        // TODO: The hard limit in OpenSearch is 10000, fix this limitation by making multiple requests.
-        public function createAllPlaceMainHighlightsEmbeddingQuery() : array {
-            return array(
-                "size" => 10000,
-                "_source" => array("embedding"),
-                "query" => array(
-                    "term" => array(
-                        "is_place_main_highlight" => array(
-                            "value" => true
-                        )
-                    )
-                )
-            );
+
+        private readonly array $languages;
+        private readonly array $stemmerLanguages;
+
+        public function __construct(array $languages, array $stemmerLanguages) {
+            $this->languages = $languages;
+            $this->stemmerLanguages = $stemmerLanguages;
         }
 
         public function createPhotoSelectionQuery(array $embedding, int $limit, ?int $year, array $placeIds, array $tripIds, array $photoIds, ?bool $placeHighlightsOnly, ?bool $tripHighlightsOnly, ?int $highlightTier) : array {
@@ -151,6 +145,15 @@
                 $filterConditions[] = array("term" => array("is_empty" => false));
             }
 
+            $rawNameQueries = array_map(fn($language) => array(
+                "term" => array(
+                    "entity_name.$language.raw" => array(
+                        "value" => $query,
+                        "boost" => 1000
+                    )
+                )
+            ), $this->languages);
+
             return array(
                 "size" => $limit,
                 "_source" => array("entity_type", "entity_id"),
@@ -160,17 +163,17 @@
                             "bool" => array(
                                 "should" => array(
                                     array(
-                                        "term" => array(
-                                            "entity_name.raw" => array(
-                                                "value" => $query,
-                                                "boost" => 1000
-                                            )
+                                        "dis_max" => array(
+                                            "queries" => $rawNameQueries
                                         )
                                     ),
                                     array(
                                         "multi_match" => array(
                                             "query" => $query,
-                                            "fields" => array("entity_name^10", "search_text^1"),
+                                            "fields" => array_merge(
+                                                array_map(fn($language) => "entity_name.$language^10", $this->languages),
+                                                array_map(fn($language) => "search_text.$language^1", $this->languages)
+                                            ),
                                             "type" => "best_fields",
                                             "operator" => "and",
                                             "fuzziness" => "AUTO",
@@ -178,21 +181,21 @@
                                         )
                                     ),
                                     array(
-                                        "match" => array(
-                                            "search_text.ngram" => array(
-                                                "query" => $query,
-                                                "boost" => 0.2
-                                            )
+                                        "multi_match" => array(
+                                            "query" => $query,
+                                            "fields" => array_map(fn($language) => "search_text.$language.ngram", $this->languages),
+                                            "type" => "best_fields",
+                                            "boost" => 0.2
                                         )
                                     ),
                                     array(
-                                        "match" => array(
-                                            "search_text" => array(
-                                                "query" => $query,
-                                                "fuzziness" => "AUTO",
-                                                "prefix_length" => 2,
-                                                "boost" => 0.5
-                                            )
+                                        "multi_match" => array(
+                                            "query" => $query,
+                                            "fields" => array_map(fn($language) => "search_text.$language", $this->languages),
+                                            "type" => "best_fields",
+                                            "fuzziness" => "AUTO",
+                                            "prefix_length" => 2,
+                                            "boost" => 0.5
                                         )
                                     )
                                 ),
@@ -208,8 +211,66 @@
             );
         }
 
-        // TODO: Externalize the settings of the index to not explicitly mention Czech here.
         public function createCompositeIndexDefinition() : array {
+            $filters = array(
+                "my_ngram_filter" => array(
+                    "type" => "edge_ngram",
+                    "min_gram" => 3,
+                    "max_gram" => 10
+                )
+            );
+            $analyzers = array(
+                "ngram_analyzer" => array(
+                    "tokenizer" => "standard",
+                    "filter" => array("lowercase", "asciifolding", "my_ngram_filter")
+                )
+            );
+            $nameProperties = array();
+            $searchTextProperties = array();
+
+            foreach ($this->languages as $language) {
+                $analyzerFilters = array("lowercase", "asciifolding");
+
+                $stemmerLanguage = $this->stemmerLanguages[$language] ?? null;
+                if ($stemmerLanguage !== null) {
+                    $filters[$language . "_stop"] = array(
+                        "type" => "stop",
+                        "stopwords" => "_" . $stemmerLanguage . "_"
+                    );
+                    $filters[$language . "_stemmer"] = array(
+                        "type" => "stemmer",
+                        "language" => $stemmerLanguage
+                    );
+                    $analyzerFilters[] = $language . "_stop";
+                    $analyzerFilters[] = $language . "_stemmer";
+                }
+
+                $analyzers[$language . "_analyzer"] = array(
+                    "tokenizer" => "standard",
+                    "filter" => $analyzerFilters
+                );
+
+                $nameProperties[$language] = array(
+                    "type" => "text",
+                    "analyzer" => $language . "_analyzer",
+                    "similarity" => "no_length_norm",
+                    "fields" => array(
+                        "raw" => array("type" => "keyword")
+                    )
+                );
+                $searchTextProperties[$language] = array(
+                    "type" => "text",
+                    "analyzer" => $language . "_analyzer",
+                    "similarity" => "no_length_norm",
+                    "fields" => array(
+                        "ngram" => array(
+                            "type" => "text",
+                            "analyzer" => "ngram_analyzer"
+                        )
+                    )
+                );
+            }
+
             return array(
                 "settings" => array(
                     "index" => array(
@@ -223,31 +284,8 @@
                         )
                     ),
                     "analysis" => array(
-                        "filter" => array(
-                            "czech_stop" => array(
-                                "type" => "stop",
-                                "stopwords" => "_czech_"
-                            ),
-                            "czech_stemmer" => array(
-                                "type" => "stemmer",
-                                "language" => "czech"
-                            ),
-                            "my_ngram_filter" => array(
-                                "type" => "edge_ngram",
-                                "min_gram" => 3,
-                                "max_gram" => 10
-                            )
-                        ),
-                        "analyzer" => array(
-                            "custom_analyzer" => array(
-                                "tokenizer" => "standard",
-                                "filter" => array("lowercase", "asciifolding", "czech_stop", "czech_stemmer")
-                            ),
-                            "ngram_analyzer" => array(
-                                "tokenizer" => "standard",
-                                "filter" => array("lowercase", "asciifolding", "my_ngram_filter")
-                            )
-                        )
+                        "filter" => $filters,
+                        "analyzer" => $analyzers
                     )
                 ),
                 "mappings" => array(
@@ -255,26 +293,9 @@
                         "id" => array("type" => "keyword"),
                         "entity_id" => array("type" => "keyword"),
                         "entity_type" => array("type" => "keyword"),
-                        "entity_name" => array(
-                            "type" => "text",
-                            "analyzer" => "custom_analyzer",
-                            "similarity" => "no_length_norm",
-                            "fields" => array(
-                                "raw" => array("type" => "keyword")
-                            )
-                        ),
+                        "entity_name" => array("properties" => $nameProperties),
                         "is_empty" => array("type" => "boolean"),
-                        "search_text" => array(
-                            "type" => "text",
-                            "analyzer" => "custom_analyzer",
-                            "similarity" => "no_length_norm",
-                            "fields" => array(
-                                "ngram" => array(
-                                    "type" => "text",
-                                    "analyzer" => "ngram_analyzer"
-                                )
-                            )
-                        )
+                        "search_text" => array("properties" => $searchTextProperties)
                     )
                 )
             );
@@ -306,6 +327,7 @@
                         "is_place_main_highlight" => array("type" => "boolean"),
                         "embedding" => array(
                             "type" => "knn_vector",
+                            // TODO: Propagate from PHOTO_EMBEDDING_WIDTH.
                             "dimension" => 768,
                             "method" => array(
                                 "name" => "hnsw",

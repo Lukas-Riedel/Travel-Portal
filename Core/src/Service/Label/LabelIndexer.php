@@ -5,6 +5,7 @@
     use Core\Service\Index\EntityIndexer;
     use Core\Service\Index\IndexableEntityType;
     use Core\Service\Index\IndexType;
+    use Core\Service\Index\TranslatableTerm;
 
     class LabelIndexer implements EntityIndexer {
 
@@ -21,7 +22,7 @@
                     : $this->labelService->getAllLabels(array());
 
                 foreach ($labels as &$label) {
-                    $documentBuffer->add($label->getId(), array($label->getName()), false);
+                    $documentBuffer->add($label->getId(), array(TranslatableTerm::create($label->getName())), false);
                 }
             }
         }

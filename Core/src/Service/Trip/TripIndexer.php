@@ -5,6 +5,7 @@
     use Core\Service\Index\EntityIndexer;
     use Core\Service\Index\IndexableEntityType;
     use Core\Service\Index\IndexType;
+    use Core\Service\Index\TranslatableTerm;
 
     class TripIndexer implements EntityIndexer {
 
@@ -21,18 +22,18 @@
                     : $this->tripService->getRegularTrips(null, null, null, array(TripIncludedEntity::Flights->value, TripIncludedEntity::Stays->value, TripIncludedEntity::CarRentals->value), TripSortingStrategy::OldestAscending);
 
                 foreach ($trips as &$trip) {
-                    $terms = array($trip->getFullName());
+                    $terms = array(TranslatableTerm::create($trip->getName(), null, sprintf(" %d", $trip->getYear())));
 
                     foreach ($trip->getCountries() as &$country) {
-                        $terms[] = $country;
+                        $terms[] = TranslatableTerm::create($country);
                     }
 
                     foreach ($trip->getFlights() as &$flight) {
                         $terms[] = $flight->getFlight();
                         $terms[] = $flight->getRegistration();
                         $terms[] = $flight->getAircraft();
-                        $terms[] = $flight->getFrom()?->getLongName();
-                        $terms[] = $flight->getTo()?->getLongName();
+                        $terms[] = TranslatableTerm::create($flight->getFrom()?->getLongName());
+                        $terms[] = TranslatableTerm::create($flight->getTo()?->getLongName());
                         $terms[] = $flight->getAirline()?->getName();
                     }
 

@@ -181,8 +181,8 @@ core:
   language:
     default: cs
     supported:
-      - cs
-      - en
+      cs: czech
+      en: english
   openlineage:
     producer:
       ibmCloud:

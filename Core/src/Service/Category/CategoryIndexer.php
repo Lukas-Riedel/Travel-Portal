@@ -5,6 +5,7 @@
     use Core\Service\Index\EntityIndexer;
     use Core\Service\Index\IndexableEntityType;
     use Core\Service\Index\IndexType;
+    use Core\Service\Index\TranslatableTerm;
     use Core\Service\Place\PlaceService;
     use Core\Service\Place\PlaceSortingStrategy;
 
@@ -26,7 +27,7 @@
 
                 foreach ($categories as &$category) {
                     $categoryPlaces = $this->placeService->getRegularPlaces($category->getId(), null, null, null, null, null, null, null, time(), null, null, array(), PlaceSortingStrategy::OldestAscending);
-                    $documentBuffer->add($category->getId(), array($category->getName()), count($categoryPlaces) === 0);
+                    $documentBuffer->add($category->getId(), array(TranslatableTerm::create($category->getName())), count($categoryPlaces) === 0);
                 }
             }
         }

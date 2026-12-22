@@ -138,7 +138,9 @@
 - name: DEFAULT_LANGUAGE
   value: "{{ .Values.core.language.default }}"
 - name: SUPPORTED_LANGUAGES
-  value: "{{ join "," .Values.core.language.supported }}"
+  value: "{{ keys .Values.core.language.supported | sortAlpha | join "," }}"
+- name: INDEX_STEMMER_LANGUAGES
+  value: "{{- $stemmers := list }}{{- range $language, $stemmer := .Values.core.language.supported }}{{- if $stemmer }}{{- $stemmers = append $stemmers (printf "%s:%s" $language $stemmer) }}{{- end }}{{- end }}{{ $stemmers | sortAlpha | join "," }}"
 - name: COMPOSITE_INDEX_NAME
   value: "{{ .Values.core.index.composite }}"
 - name: PHOTO_INDEX_NAME

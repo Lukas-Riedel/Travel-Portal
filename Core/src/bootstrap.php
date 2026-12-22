@@ -183,7 +183,10 @@
 
     // Services.
     $indexService = new IndexService($clusteringClient, $embeddingClient, $searchClient, $logger, getenv("COMPOSITE_INDEX_NAME"), getenv("PHOTO_INDEX_NAME"),
-        getenv("SELECTED_PHOTO_CANDIDATES_LIMIT_COEFFICIENT"), getenv("CLUSTERS_COUNT_COEFFICIENT"), $translationClient, getenv("DEFAULT_LANGUAGE"));
+        getenv("SELECTED_PHOTO_CANDIDATES_LIMIT_COEFFICIENT"), getenv("CLUSTERS_COUNT_COEFFICIENT"), $translationClient,
+        array_filter(explode(",", getenv("SUPPORTED_LANGUAGES"))),
+        array_column(array_map(fn($entry) => explode(":", $entry, 2), array_filter(explode(",", getenv("INDEX_STEMMER_LANGUAGES")))), 1, 0),
+        getenv("DEFAULT_LANGUAGE"));
     $geocodingService = new GeocodingService($configurationService, $distributedCacheClient, $googleClient, $generativeContentClient);
     $deviceService = new DeviceService($databaseClient, $authenticationService, array_filter(explode(",", getenv("SUPPORTED_LANGUAGES"))), getenv("DEFAULT_LANGUAGE"));
     $timeTrackingService = new TimeTrackingService($databaseClient, $configurationService);

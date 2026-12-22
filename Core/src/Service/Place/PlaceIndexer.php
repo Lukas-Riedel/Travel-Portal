@@ -7,6 +7,7 @@
     use Core\Service\Index\EntityIndexer;
     use Core\Service\Index\IndexableEntityType;
     use Core\Service\Index\IndexType;
+    use Core\Service\Index\TranslatableTerm;
 
     class PlaceIndexer implements EntityIndexer {
         
@@ -57,14 +58,14 @@
 
         private function doIndex(DocumentBuffer $documentBuffer, array $places) : void {
             foreach ($places as &$place) {
-                $terms = array($place->getName());
+                $terms = array(TranslatableTerm::create($place->getName(), $place->getCountry()));
 
                 foreach ($place->getCategories() as &$category) {
-                    $terms[] = $category->getName();
+                    $terms[] = TranslatableTerm::create($category->getName());
                 }
 
                 foreach ($place->getLabels() as &$label) {
-                    $terms[] = $label->getName();
+                    $terms[] = TranslatableTerm::create($label->getName());
                 }
 
                 $isEmpty = true;
@@ -75,7 +76,7 @@
 
                         $trip = $date->getTrip();
                         if ($trip !== null) {
-                            $terms[] = $trip->getName();
+                            $terms[] = TranslatableTerm::create($trip->getName());
                         }
 
                         $isEmpty = false;
@@ -84,7 +85,7 @@
 
                 foreach ($place->getNearbyPlaces() as &$nearbyPlace) {
                     if ($this->geocodingService->getDistance($place->getLatitude(), $place->getLongitude(), $nearbyPlace->getLatitude(), $nearbyPlace->getLongitude()) <= self::NEARBY_PLACE_THRESHOLD_KILOMETERS) {
-                        $terms[] = $nearbyPlace->getName();                            
+                        $terms[] = TranslatableTerm::create($nearbyPlace->getName(), $nearbyPlace->getCountry());
                     }
                 }
 

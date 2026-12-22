@@ -6,6 +6,7 @@
     use Core\Service\Index\EntityIndexer;
     use Core\Service\Index\IndexableEntityType;
     use Core\Service\Index\IndexType;
+    use Core\Service\Index\TranslatableTerm;
 
     class FlightIndexer implements EntityIndexer {
 
@@ -41,7 +42,7 @@
 
                         $to = $flight->getTo();
                         if ($to !== null && ($entityId === null || $flight->getTo()->getId() === $entityId)) {
-                            $data = array($to->getLongName(), $to->getCode(), $to->getCountry(), $flight->getAirline()?->getName(), $flight->getFlight(), $flight->getRegistration(), $flight->getAircraft(), date(CommonConstants::DMY_DATE_FORMAT, $flight->getEnd()));
+                            $data = array(TranslatableTerm::create($to->getLongName()), $to->getCode(), TranslatableTerm::create($to->getCountry()), $flight->getAirline()?->getName(), $flight->getFlight(), $flight->getRegistration(), $flight->getAircraft(), date(CommonConstants::DMY_DATE_FORMAT, $flight->getEnd()));
                             // TODO: Obtain airport in a different way so that it also considers airport without any flights.
                             $documentBuffer->add($to->getId(), array_merge($result[$to->getId()] ?? array(), array_filter($data)), false);
                         }

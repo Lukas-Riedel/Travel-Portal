@@ -2,58 +2,133 @@
     namespace Core\Service\Index;
 
     use Core\Client\Search\SearchClient;
+    use Core\Client\Translation\TranslationClient;
+    use Core\Routing\TranslatableText;
+    use Monolog\Logger;
 
     class DocumentBuffer {
 
         private readonly SearchClient $searchClient;
+        private readonly TranslationClient $translationClient;
+        private readonly Logger $logger;
         private readonly IndexType $indexType;
         private readonly IndexableEntityType $entityType;
         
         private readonly string $indexName;
         private readonly int $batchSize;
+        private readonly array $languages;
+        private readonly string $defaultLanguage;
 
-        private array $documents = array();
+        private array $entries = array();
 
-        public function __construct(SearchClient $searchClient, IndexType $indexType,
-            IndexableEntityType $entityType, string $indexName, int $batchSize) {
+        public function __construct(SearchClient $searchClient, TranslationClient $translationClient, Logger $logger, IndexType $indexType,
+            IndexableEntityType $entityType, string $indexName, int $batchSize, array $languages, string $defaultLanguage) {
             $this->searchClient = $searchClient;
+            $this->translationClient = $translationClient;
+            $this->logger = $logger;
             $this->indexType = $indexType;
             $this->entityType = $entityType;
             $this->indexName = $indexName;
             $this->batchSize = $batchSize;
+            $this->languages = $languages;
+            $this->defaultLanguage = $defaultLanguage;
         }
 
         public function add(string $id, mixed $content, bool $isEmpty) : void {
-            $this->documents[] = $this->getDocument($id, $content, $isEmpty);
+            $this->entries[] = array("id" => $id, "content" => $content, "isEmpty" => $isEmpty);
 
-            if (count($this->documents) >= $this->batchSize) {
+            if (count($this->entries) >= $this->batchSize) {
                 $this->flush();
             }
         }
 
         public function flush() : void {
-            $this->searchClient->index($this->indexName, $this->documents);
-            $this->documents = array();
-        }
-
-        private function getDocument(string $id, mixed $content, bool $isEmpty) : array {
-            return match ($this->indexType) {
-                IndexType::Composite => $this->getDocumentForCompositeIndex($id, $content, $isEmpty),
-                IndexType::Photo => $this->getDocumentForPhotoIndex($id, $content)
+            $documents = match ($this->indexType) {
+                IndexType::Composite => $this->getDocumentsForCompositeIndex($this->entries),
+                IndexType::Photo => array_map(fn($entry) => $this->getDocumentForPhotoIndex($entry["id"], $entry["content"]), $this->entries)
             };
+            $this->entries = array();
+
+            $this->searchClient->index($this->indexName, $documents);
         }
 
-        private function getDocumentForCompositeIndex(string $id, array $terms, bool $isEmpty) : array {
-            $name = !empty($terms) ? $terms[0] : "";
+        private function getDocumentsForCompositeIndex(array $entries) : array {
+            $translations = $this->translateTerms($entries);
 
-            return array(
-                "id" => $this->getEntityId($id),
-                "entity_type" => $this->entityType->value,
-                "entity_id" => $id,
-                "entity_name" => $name,
-                "search_text" => implode(" ", array_unique($terms)),
-                "is_empty" => $isEmpty
-            );
+            return array_map(function($entry) use(&$translations) {
+                $id = $entry["id"];
+                $terms = $entry["content"];
+
+                $names = array();
+                $searchTexts = array();
+                foreach ($this->languages as $language) {
+                    $resolvedTerms = array_values(array_filter(
+                        array_map(fn($term) => $this->resolveTerm($term, $language, $translations[$language] ?? array()), $terms),
+                        fn($term) => $term !== null && $term !== ""));
+
+                    $names[$language] = $resolvedTerms[0] ?? "";
+                    $searchTexts[$language] = implode(" ", array_unique($resolvedTerms));
+                }
+
+                return array(
+                    "id" => $this->getEntityId($id),
+                    "entity_type" => $this->entityType->value,
+                    "entity_id" => $id,
+                    "entity_name" => $names,
+                    "search_text" => $searchTexts,
+                    "is_empty" => $entry["isEmpty"]
+                );
+            }, $entries);
+        }
+
+        private function translateTerms(array $entries) : array {
+            $requestTexts = array();
+            foreach ($entries as &$entry) {
+                foreach ($entry["content"] as &$term) {
+                    if ($term instanceof TranslatableTerm) {
+                        $requestTexts[(new TranslatableText($term->getText(), $term->getContext()))->getRequestText()] = true;
+                    }
+                }
+            }
+            $requestTexts = array_keys($requestTexts);
+
+            $translations = array();
+            if (count($requestTexts) === 0) {
+                return $translations;
+            }
+
+            foreach ($this->languages as $language) {
+                if ($language === $this->defaultLanguage) {
+                    continue;
+                }
+
+                try {
+                    $translatedTexts = $this->translationClient->translateAll($requestTexts, $this->defaultLanguage, $language);
+                }
+                catch (\Exception $e) {
+                    $this->logger->error("The index terms could not be translated to the language '$language'. Reason: " . $e->getMessage());
+                    continue;
+                }
+
+                foreach ($requestTexts as $index => $requestText) {
+                    $translations[$language][$requestText] = $translatedTexts[$index] ?? null;
+                }
+            }
+
+            return $translations;
+        }
+
+        private function resolveTerm(mixed $term, string $language, array $translations) : ?string {
+            if ($term instanceof TranslatableTerm) {
+                $text = new TranslatableText($term->getText(), $term->getContext());
+                if ($language !== $this->defaultLanguage) {
+                    $text->setTranslation($translations[$text->getRequestText()] ?? null);
+                }
+
+                return $text->jsonSerialize() . $term->getSuffix();
+            }
+
+            return $term === null ? null : strval($term);
         }
 
         private function getDocumentForPhotoIndex(string $id, array $data) : array {
