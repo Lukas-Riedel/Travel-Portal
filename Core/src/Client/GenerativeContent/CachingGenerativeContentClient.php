@@ -33,7 +33,7 @@
             return $response;
         }
 
-        public function getChatResponse(array $messages, ?string $accessToken, ?string $username, mixed $environment, array $skills) : ?GenerativeContentResult {
-            return $this->client->getChatResponse($messages, $accessToken, $username, $environment, $skills);
+        public function getChatResponse(array $messages, ?string $accessToken, ?string $personalContext, mixed $environment, array $skills) : ?GenerativeContentResult {
+            return $this->client->getChatResponse($messages, $accessToken, $personalContext, $environment, $skills);
         }
     }

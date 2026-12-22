@@ -113,7 +113,7 @@
             $requestedHighlightsCount = $this->getJsonBodyField($request, "requestedHighlightsCount");
 
             return $this->generativeContentService->getChatResponse($prompt, $this->getAccessToken($request),
-                $this->getUserInfo($request)->getUsername(), $conversationId, $environment, $requestedHighlightsCount ?? 0);
+                $this->getUserInfo($request)->getUsername(), $this->getLanguage($request), $conversationId, $environment, $requestedHighlightsCount ?? 0);
         }
     }
 ?>

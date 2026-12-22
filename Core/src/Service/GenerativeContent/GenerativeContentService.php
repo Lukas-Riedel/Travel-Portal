@@ -3,6 +3,7 @@
 
     use Common\Client\Cache\CacheClient;
     use Core\Client\GenerativeContent\GenerativeContentClient;
+    use Core\Client\Translation\TranslationClient;
     use Core\Common\CommonConstants;
     use Core\Service\Category\CategoryService;
     use Core\Service\Configuration\ConfigurationService;
@@ -29,12 +30,14 @@
         private readonly ConfigurationService $configurationService;
         private readonly CacheClient $distributedCacheClient;
         private readonly GenerativeContentClient $generativeContentClient;
+        private readonly TranslationClient $translationClient;
         
         private readonly int $tokenCompactificationThreshold;
+        private readonly string $defaultLanguage;
 
         public function __construct(TripService $tripService, PlaceService $placeService, CategoryService $categoryService,
             LabelService $labelService, YearService $yearService, ConfigurationService $configurationService, CacheClient $distributedCacheClient,
-            GenerativeContentClient $generativeContentClient, int $tokenCompactificationThreshold) {
+            GenerativeContentClient $generativeContentClient, TranslationClient $translationClient, int $tokenCompactificationThreshold, string $defaultLanguage) {
             $this->tripService = $tripService;
             $this->placeService = $placeService;
             $this->categoryService = $categoryService;
@@ -43,10 +46,12 @@
             $this->configurationService = $configurationService;
             $this->distributedCacheClient = $distributedCacheClient;
             $this->generativeContentClient = $generativeContentClient;
+            $this->translationClient = $translationClient;
             $this->tokenCompactificationThreshold = $tokenCompactificationThreshold;
+            $this->defaultLanguage = $defaultLanguage;
         }
 
-        public function getChatResponse(string $prompt, string $accessToken, ?string $username, ?string $conversationId, mixed $environment, int $requestedHighlightsCount) : ?ChatResponse {
+        public function getChatResponse(string $prompt, string $accessToken, ?string $username, ?string $language, ?string $conversationId, mixed $environment, int $requestedHighlightsCount) : ?ChatResponse {
             $targetConversationId = $conversationId ?? Uuid::uuid4()->toString();
             $cacheKey = sprintf(self::CONVERSATION_CACHE_KEY_FORMAT, $targetConversationId);
 
@@ -60,7 +65,7 @@
 
             $skills = $lastResponse["skills"] ?? $this->configurationService->getConfigurationEntry("agenticAi")["defaultSkills"];
 
-            $response = $this->generativeContentClient->getChatResponse($this->sanitizeChatHistory($messages), $accessToken, $username, $environment, $skills);
+            $response = $this->generativeContentClient->getChatResponse($this->sanitizeChatHistory($messages), $accessToken, $this->getPersonalContext($username, $language), $environment, $skills);
             if ($response === null) {
                 return null;
             }
@@ -68,6 +73,24 @@
             $this->distributedCacheClient->set($cacheKey, $response, self::CONVERSATION_CACHE_TTL);
 
             return new ChatResponse($response->getResponse(), $targetConversationId, $this->getHighlights($response->getTopicIds(), $requestedHighlightsCount));
+        }
+
+        private function getPersonalContext(?string $username, ?string $language) : ?string {
+            if ($username === null) {
+                return null;
+            }
+
+            $personalContext = $this->configurationService->getConfigurationEntry("agenticAi")["personalContext"][$username] ?? null;
+            if ($personalContext === null || trim($personalContext) === "" || $language === null || $language === $this->defaultLanguage) {
+                return $personalContext;
+            }
+
+            try {
+                return $this->translationClient->translate($personalContext, $this->defaultLanguage, $language) ?? $personalContext;
+            }
+            catch (\Exception $e) {
+                return $personalContext;
+            }
         }
 
         private function compactMessages(array $messages) : array {

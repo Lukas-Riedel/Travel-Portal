@@ -4,7 +4,6 @@
     use Common\Client\Http\HttpClient;
     use Common\Client\Http\HttpMethod;
     use Core\Service\Authentication\AuthenticationService;
-    use Core\Service\Configuration\ConfigurationService;
     use Monolog\Logger;
 
     class CortexGenerativeContentClient implements GenerativeContentClient {
@@ -16,17 +15,15 @@
         private const USER_ROLE = "user";
 
         private readonly AuthenticationService $authenticationService;
-        private readonly ConfigurationService $configurationService;
         private readonly HttpClient $httpClient;
         private readonly Logger $logger;
 
         private readonly string $cortexHost;
         private readonly int $cortexPort;
 
-        public function __construct(AuthenticationService $authenticationService, ConfigurationService $configurationService, HttpClient $httpClient,
+        public function __construct(AuthenticationService $authenticationService, HttpClient $httpClient,
             Logger $logger, string $cortexHost, int $cortexPort) {
             $this->authenticationService = $authenticationService;
-            $this->configurationService = $configurationService;
             $this->httpClient = $httpClient;
             $this->logger = $logger;
             $this->cortexHost = $cortexHost;
@@ -42,8 +39,8 @@
             return $responseJsonSchema !== null ? json_encode($response["response"]) : $response["response"];
         }
 
-        public function getChatResponse(array $messages, ?string $accessToken, ?string $username, mixed $environment, array $skills) : ?GenerativeContentResult {
-            $response = $this->doGetResponse($messages, $accessToken, $username, null, $environment, $skills);
+        public function getChatResponse(array $messages, ?string $accessToken, ?string $personalContext, mixed $environment, array $skills) : ?GenerativeContentResult {
+            $response = $this->doGetResponse($messages, $accessToken, $personalContext, null, $environment, $skills);
             if ($response === null) {
                 return null;
             }
@@ -52,10 +49,10 @@
         }
 
         // TODO: Keep only this method in GenerativeContentClient (rename to getResponse), and move others to GenerativeContentService. Prompt with placeholders would be created in GenerativeContentService, and all callers would call GenerativeContentService instead.
-        private function doGetResponse(array $messages, ?string $accessToken, ?string $username, ?array $responseJsonSchema, mixed $environment, ?array $skills) : ?array {
+        private function doGetResponse(array $messages, ?string $accessToken, ?string $personalContext, ?array $responseJsonSchema, mixed $environment, ?array $skills) : ?array {
             $payload = array("messages" => $messages, "environment" => $environment, "skills" => $skills);
-            if ($username !== null) {
-                $payload["context"] = $this->configurationService->getConfigurationEntry("agenticAi")["personalContext"][$username] ?? null;
+            if ($personalContext !== null) {
+                $payload["context"] = $personalContext;
             }
             if ($responseJsonSchema !== null) {
                 $payload["schema"] = $responseJsonSchema;

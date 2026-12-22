@@ -171,7 +171,7 @@
 
     // Configured clients.
     $googleClient = new GoogleClient($authenticationService, $distributedCacheClient, $extendedHttpClient, $logger, getenv("BACKEND_GOOGLE_MAPS_API_KEY"), $configurationService, getenv("DEFAULT_LANGUAGE"));
-    $generativeContentClient = new CortexGenerativeContentClient($authenticationService, $configurationService, $extendedHttpClient, $logger, getenv("CORTEX_HOST"), getenv("CORTEX_PORT"));
+    $generativeContentClient = new CortexGenerativeContentClient($authenticationService, $extendedHttpClient, $logger, getenv("CORTEX_HOST"), getenv("CORTEX_PORT"));
     $cachingGenerativeContentClient = new CachingGenerativeContentClient($generativeContentClient, $distributedCacheClient);
     $generativeContentTranslationClient = new GenerativeContentTranslationClient($generativeContentClient, $configurationService, $logger);
     $cachingGenerativeContentTranslationClient = new CachingTranslationClient($generativeContentTranslationClient, $distributedCacheClient);
@@ -213,7 +213,7 @@
     $tripService = new TripService($databaseClient, $calendarClient, $googleClient, $cachingGenerativeContentClient, $configurationService, $placeService, $stayService, $carRentalService, $flightService, $expenseService, $fitnessService,
         $noteService, $highlightService, $statisticsService, $yearService, $indexService, $taskService, $eventPublisher);
     $geocodingService->setTripService($tripService);
-    $generativeContentService = new GenerativeContentService($tripService, $placeService, $categoryService, $labelService, $yearService, $configurationService, $distributedCacheClient, $generativeContentClient, getenv("CONTEXT_COMPACTIFICATION_THRESHOLD"));
+    $generativeContentService = new GenerativeContentService($tripService, $placeService, $categoryService, $labelService, $yearService, $configurationService, $distributedCacheClient, $generativeContentClient, $translationClient, getenv("CONTEXT_COMPACTIFICATION_THRESHOLD"), getenv("DEFAULT_LANGUAGE"));
     $monitoringService = new MonitoringService($distributedCacheClient, $eventPublisher, $logger);
     $documentService = new DocumentService($databaseClient, $encryptionClient, $distributedCacheClient);
 
