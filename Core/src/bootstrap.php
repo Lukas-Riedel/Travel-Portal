@@ -177,7 +177,7 @@
     $cachingGenerativeContentTranslationClient = new CachingTranslationClient($generativeContentTranslationClient, $distributedCacheClient);
     $translationClient = new CompositeTranslationClient(array($cachingMicrosoftAzureTranslationClient, $cachingGenerativeContentTranslationClient, $libreTranslateTranslationClient), $logger);
     $responseTranslator = new TranslatableResponseTranslator($translationClient, $logger, getenv("DEFAULT_LANGUAGE"));
-    $embeddingClient = new CortexEmbeddingClient($authenticationService, $extendedHttpClient, $distributedCacheClient, $translationClient, getenv("CORTEX_HOST"), getenv("CORTEX_PORT"));
+    $embeddingClient = new CortexEmbeddingClient($authenticationService, $extendedHttpClient, $distributedCacheClient, $libreTranslateTranslationClient, getenv("CORTEX_HOST"), getenv("CORTEX_PORT"));
     $calendarClient = new CalendarClient($googleClient, $distributedCacheClient, $translationClient, $logger, getenv("CORE_BASE_URL"), getenv("DEFAULT_LANGUAGE"));
     $calendarClient->setEventPublisher($eventPublisher);
 
