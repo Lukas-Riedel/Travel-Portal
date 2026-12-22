@@ -3,26 +3,24 @@
 
     use Common\Client\Http\HttpClient;
     use Common\Client\Http\HttpMethod;
+    use Core\Service\Authentication\AuthenticationService;
     use Monolog\Logger;
 
-    class MicrosoftAzureTranslationClient implements TranslationClient {
+    class GoogleTranslationClient implements TranslationClient {
 
-        private const TRANSLATION_API_URL_FORMAT = "https://api.cognitive.microsofttranslator.com/translate?api-version=3.0&from=%s&to=%s&textType=plain";
+        private const TRANSLATION_API_URL = "https://translation.googleapis.com/language/translate/v2";
 
-        private const MAX_TEXTS_PER_REQUEST = 100;
-        private const MAX_CHARACTERS_PER_REQUEST = 10000;
+        private const MAX_TEXTS_PER_REQUEST = 128;
+        private const MAX_CHARACTERS_PER_REQUEST = 5000;
 
+        private readonly AuthenticationService $authenticationService;
         private readonly HttpClient $httpClient;
         private readonly Logger $logger;
 
-        private readonly string $apiKey;
-        private readonly string $apiRegion;
-
-        public function __construct(HttpClient $httpClient, Logger $logger, string $apiKey, string $apiRegion) {
+        public function __construct(AuthenticationService $authenticationService, HttpClient $httpClient, Logger $logger) {
+            $this->authenticationService = $authenticationService;
             $this->httpClient = $httpClient;
             $this->logger = $logger;
-            $this->apiKey = $apiKey;
-            $this->apiRegion = $apiRegion;
         }
 
         public function translate(string $text, string $sourceLanguage, string $targetLanguage) : ?string {
@@ -34,20 +32,20 @@
 
             foreach (TextChunker::chunk($texts, self::MAX_TEXTS_PER_REQUEST, self::MAX_CHARACTERS_PER_REQUEST) as $chunk) {
                 $characterCount = array_sum(array_map(fn($text) => mb_strlen($text), $chunk));
-                $this->logger->debug("Translating " . count($chunk) . " text(s) ($characterCount characters) from '$sourceLanguage' to '$targetLanguage' using Microsoft Azure Translator...");
+                $this->logger->debug("Translating " . count($chunk) . " text(s) ($characterCount characters) from '$sourceLanguage' to '$targetLanguage' using Google Translate...");
 
-                $response = $this->httpClient->executeRequest(HttpMethod::POST,
-                    sprintf(self::TRANSLATION_API_URL_FORMAT, urlencode($sourceLanguage), urlencode($targetLanguage)),
-                    array(
-                        "Content-Type: application/json; charset=UTF-8",
-                        "Ocp-Apim-Subscription-Key: " . $this->apiKey,
-                        "Ocp-Apim-Subscription-Region: " . $this->apiRegion
-                    ),
-                    json_encode(array_map(fn($text) => array("Text" => $text), array_values($chunk))));
+                $response = $this->httpClient->executeRequest(HttpMethod::POST, self::TRANSLATION_API_URL,
+                    array("Content-Type: application/json; charset=UTF-8", "Authorization: Bearer " . $this->authenticationService->getGoogleApiAccessToken()),
+                    json_encode(array(
+                        "q" => array_values($chunk),
+                        "source" => $sourceLanguage,
+                        "target" => $targetLanguage,
+                        "format" => "text"
+                    )));
 
                 $failed = false;
                 foreach (array_keys($chunk) as $index => $key) {
-                    $translatedText = $response[$index]["translations"][0]["text"] ?? null;
+                    $translatedText = $response["data"]["translations"][$index]["translatedText"] ?? null;
                     if (is_string($translatedText)) {
                         $results[$key] = $translatedText;
                     }

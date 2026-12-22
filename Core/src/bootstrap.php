@@ -27,8 +27,8 @@
     use Core\Client\Translation\CachingTranslationClient;
     use Core\Client\Translation\CompositeTranslationClient;
     use Core\Client\Translation\GenerativeContentTranslationClient;
+    use Core\Client\Translation\GoogleTranslationClient;
     use Core\Client\Translation\LibreTranslateTranslationClient;
-    use Core\Client\Translation\MicrosoftAzureTranslationClient;
     use Core\Event\EventPublisher;
     use Core\Event\RabbitMQEventListener;
     use Core\Event\Scheduler;
@@ -134,8 +134,6 @@
     $httpClient = new StandardHttpClient(getenv("APP_NAME"), $loggingContext, $logger, array(getenv("EXCHANGE_RATE_API_KEY"), getenv("BACKEND_GOOGLE_MAPS_API_KEY")));
     $extendedHttpClient = new ExtendedHttpClient($httpClient);
     $flareSolverrHttpClient = new FlareSolverrHttpClient($extendedHttpClient, getenv("FLARESOLVERR_HOST"), getenv("FLARESOLVERR_PORT"), $logger);
-    $microsoftAzureTranslationClient = new MicrosoftAzureTranslationClient($extendedHttpClient, $logger, getenv("MICROSOFT_AZURE_TRANSLATOR_API_KEY"), getenv("MICROSOFT_AZURE_TRANSLATOR_REGION"));
-    $cachingMicrosoftAzureTranslationClient = new CachingTranslationClient($microsoftAzureTranslationClient, $distributedCacheClient);
     $libreTranslateTranslationClient = new LibreTranslateTranslationClient($extendedHttpClient, getenv("LIBRE_TRANSLATE_HOST"), getenv("LIBRE_TRANSLATE_PORT"));
     $exchangeRateClient = new ExchangeRateApiExchangeRateClient($extendedHttpClient, $logger, getenv("EXCHANGE_RATE_API_KEY"));
     $flightClient = new FlightRadar24FlightClient($flareSolverrHttpClient);
@@ -156,6 +154,8 @@
     // Authentication service.
     $commonAuthenticationService = new CommonAuthenticationService($distributedCacheClient, $extendedHttpClient, getenv("IAM_HOST"), getenv("IAM_PORT"), getenv("CORE_CLIENT_ID"), array_filter(explode(",", getenv("ALLOWLISTED_SERVICE_CLIENTS"))));
     $authenticationService = new AuthenticationService($extendedHttpClient, $distributedCacheClient, getenv("CORE_CLIENT_ID"), getenv("CORE_CLIENT_SECRET"), getenv("IAM_HOST"), getenv("IAM_PORT"));
+    $googleTranslationClient = new GoogleTranslationClient($authenticationService, $extendedHttpClient, $logger);
+    $cachingGoogleTranslationClient = new CachingTranslationClient($googleTranslationClient, $distributedCacheClient);
 
     // Authenticated clients.
     $cloudMessagingClient = new FirebaseCloudMessagingClient($authenticationService, getenv("FCM_PROJECT_ID"), $extendedHttpClient, $loggingContext, $logger);
@@ -175,7 +175,7 @@
     $cachingGenerativeContentClient = new CachingGenerativeContentClient($generativeContentClient, $distributedCacheClient);
     $generativeContentTranslationClient = new GenerativeContentTranslationClient($generativeContentClient, $configurationService, $logger);
     $cachingGenerativeContentTranslationClient = new CachingTranslationClient($generativeContentTranslationClient, $distributedCacheClient);
-    $translationClient = new CompositeTranslationClient(array($cachingMicrosoftAzureTranslationClient, $cachingGenerativeContentTranslationClient, $libreTranslateTranslationClient), $logger);
+    $translationClient = new CompositeTranslationClient(array($cachingGoogleTranslationClient, $cachingGenerativeContentTranslationClient, $libreTranslateTranslationClient), $logger);
     $responseTranslator = new TranslatableResponseTranslator($translationClient, $logger, getenv("DEFAULT_LANGUAGE"));
     $embeddingClient = new CortexEmbeddingClient($authenticationService, $extendedHttpClient, $distributedCacheClient, $libreTranslateTranslationClient, getenv("CORTEX_HOST"), getenv("CORTEX_PORT"));
     $calendarClient = new CalendarClient($googleClient, $distributedCacheClient, $translationClient, $logger, getenv("CORE_BASE_URL"), getenv("DEFAULT_LANGUAGE"));

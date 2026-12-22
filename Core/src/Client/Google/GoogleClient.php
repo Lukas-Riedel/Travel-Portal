@@ -10,8 +10,7 @@
     use Core\Service\Configuration\ConfigurationService;
     use Monolog\Logger;
 
-    // TODO: Switch to Google SDK.
-    // TODO: Split to StorageClient, PhotoClient, GeocodingClient and CalendarClient, and make return values non-Google-specific.
+    // TODO: Similarly to GoogleTranslationClient, split to GoogleStorageClient, GooglePhotoClient, GoogleGeocodingClient and GoogleCalendarClient, introduce particular interfaces, and make return values non-Google-specific.
     class GoogleClient {
 
         private const CREATE_ALBUM_URL = "https://photoslibrary.googleapis.com/v1/albums";

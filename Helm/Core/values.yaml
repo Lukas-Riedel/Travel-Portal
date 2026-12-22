@@ -32,9 +32,6 @@ core:
   libretranslate:
     host: libretranslate.default.svc.cluster.local
     port: 5000
-  azure:
-    translator:
-      region: germanywestcentral
   rabbitmq:
     internal:
       host: rabbitmq.default.svc.cluster.local
