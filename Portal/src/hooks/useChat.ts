@@ -1,4 +1,5 @@
 import { useRef, useState } from "react"
+import { useTranslation } from "react-i18next"
 import { v4 as uuidv4 } from "uuid"
 
 import { createGenerativeContent } from "../clients/coreClient.ts"
@@ -13,6 +14,7 @@ import { getMaximumAllowedTimetamp } from "../utils/timeUtils.ts"
 const RESPONSE_TIMEOUT_MS = 15000
 
 export const useChat = (requestedHighlightsCount?: number): UseChatResult => {
+    const { i18n } = useTranslation()
     const { hasRole } = useAuth()
     const resolvedLocation = useLocation()
 
@@ -42,6 +44,7 @@ export const useChat = (requestedHighlightsCount?: number): UseChatResult => {
             "maximumTimestamp": getMaximumAllowedTimetamp(),
             "timezone": Intl.DateTimeFormat().resolvedOptions().timeZone,
             "canReadFuture": hasRole(UserRole.PortalFutureRead),
+            "language": i18n.resolvedLanguage ?? i18n.language,
             "latitude": resolvedLocation?.latitude,
             "longitude": resolvedLocation?.longitude
         }

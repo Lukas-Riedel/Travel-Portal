@@ -8,6 +8,7 @@ from src.api.logging_middleware import (
 )
 from src.client.iam_client import IamClient
 from src.core.authentication_context import subject_token
+from src.core.generative_content_context import generative_content_environment
 from src.core.logger import transaction_id
 
 REQUEST_TIMEOUT: Final[tuple[Literal[5], Literal[15]]] = (5, 15)
@@ -43,6 +44,11 @@ class CoreClient:
         t_id = transaction_id.get()
         if t_id:
             headers[TRANSACTION_ID_HEADER] = t_id
+
+        env = generative_content_environment.get()
+        language = env.get("language") if env else None
+        if language:
+            headers["Accept-Language"] = language
 
         response = requests.request(
             method=method, url=url, headers=headers, timeout=REQUEST_TIMEOUT, **kwargs
