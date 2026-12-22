@@ -35,7 +35,8 @@
             "https://www.googleapis.com/auth/fitness.activity.read",
             "https://www.googleapis.com/auth/fitness.location.read",
             "https://www.googleapis.com/auth/calendar",
-            "https://www.googleapis.com/auth/drive"
+            "https://www.googleapis.com/auth/drive",
+            "https://www.googleapis.com/auth/cloud-translation"
         );
         
         private const GOOGLE_FCM_AUTHORIZATION_SCOPES = array(
