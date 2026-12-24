@@ -40,6 +40,10 @@
             $this->categoryService->updateCategories($this->placeService->getPlaceIdentifierById($message["placeId"]));
         }
 
+        public function onPlaceEventCreated(mixed $message) : void {
+            $this->categoryService->updateCategories($this->placeService->getPlaceIdentifierById($message["placeId"]));
+        }
+
         public function onPlaceUpdated(mixed $message) : void {            
             $this->categoryService->updateCategories($this->placeService->getPlaceIdentifierById($message["placeId"]));
         }

@@ -262,7 +262,6 @@
             
             $affectedTripIds = $this->tripMapper->selectTripIdsForUpdatedTripEvents(self::OLD_TRIP_EVENT_TEMPORARY_TABLE);
             foreach ($affectedTripIds as &$affectedTripId) {
-                $this->eventPublisher->publish(Event::TripUpdated($affectedTripId));
                 $this->eventPublisher->publish(Event::TripEventUpdated($affectedTripId));
             }
             
