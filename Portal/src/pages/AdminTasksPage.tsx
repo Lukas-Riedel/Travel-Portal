@@ -1,4 +1,5 @@
-import { Plus } from "lucide-react"
+import { Funnel, Plus } from "lucide-react"
+import { useState } from "react"
 
 import FloatingButton from "../components/FloatingButton.tsx"
 import TaskCardBoard from "../components/TaskCardBoard.tsx"
@@ -14,11 +15,13 @@ export const handle = { pageTitle: { type: PageTitleType.Section, key: "menu.tab
 
 export default function AdminTasksPage() {
     const { hasRole } = useAuth()
-    const { showCreateTripTaskToast } = usePredefinedUserInput()
+    const { showCreateTripTaskToast, showFilterTripTasksToast } = usePredefinedUserInput()
+    const [selectedTripId, setSelectedTripId] = useState<string>()
 
     const { trips, createTripTask, removeTripTask, updateTripTaskTitle, updateTripTaskPriority } = useRegularTrips({ include: [TripIncludedEntity.Tasks] })
 
-    const tasksWithTrips = trips?.flatMap(trip => (trip.tasks ?? []).filter(task => task.actionable).map(task => ({ task, trip }))) ?? null
+    const tripsWithTasks = trips?.filter(trip => trip.tasks?.some(task => task.actionable)) ?? null
+    const tasksWithTrips = tripsWithTasks?.filter(trip => !selectedTripId || trip.id === selectedTripId).flatMap(trip => (trip.tasks ?? []).filter(task => task.actionable).map(task => ({ task, trip }))) ?? null
 
     const handleTaskCreated = () => {
         showCreateTripTaskToast((trips ?? []).filter(trip => (trip.end ?? 0) > getCurrentTimestamp()), (tripId, title, priority, deadline, notificationInterval, description) => {
@@ -37,6 +40,11 @@ export default function AdminTasksPage() {
                 onTaskTitleAndDescriptionUpdated={updateTripTaskTitle}
                 onTaskPriorityUpdated={updateTripTaskPriority}
                 onTaskRemoved={removeTripTask} />
+            <FloatingButton
+                icon={Funnel}
+                index={1}
+                active={!!selectedTripId}
+                onClick={() => showFilterTripTasksToast(tripsWithTasks ?? [], selectedTripId, async tripId => setSelectedTripId(tripId))} />
             <FloatingButton
                 icon={Plus}
                 onClick={handleTaskCreated} />

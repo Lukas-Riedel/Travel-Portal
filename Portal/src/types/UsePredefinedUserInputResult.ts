@@ -118,6 +118,7 @@ export interface UsePredefinedUserInputResult {
     showCopyTripItineraryToast: (copyTripItinerary: () => Promise<void>) => Promise<boolean>
     showCopyDayItineraryToast: (copyDayItinerary: () => Promise<void>) => Promise<boolean>
     showCreateTripTaskToast: (trips: Trip[], createTripTask: (tripId: string, title: string, priority: TaskPriority, deadline: Date, notificationInterval?: number, description?: string) => Promise<Task>) => Promise<boolean>
+    showFilterTripTasksToast: (trips: Trip[], currentTripId: string | undefined, filterTripTasks: (tripId?: string) => Promise<void>) => Promise<boolean>
     showRemoveTaskToast: (removeTask: () => Promise<void>) => Promise<boolean>
     showUpdateTaskPriorityToast: (updateTaskPriority: (priority: TaskPriority) => Promise<Task>) => Promise<boolean>
     showUpdateTaskTitleAndDescriptionToast: (title: string, description: string | undefined, updateTaskTitle: (title: string, description?: string) => Promise<Task>) => Promise<boolean>

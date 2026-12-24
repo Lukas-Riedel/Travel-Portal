@@ -1545,6 +1545,23 @@ export const usePredefinedUserInput = (): UsePredefinedUserInputResult => {
             t("task.prompt.create.failed")
         )
 
+    const showFilterTripTasksToast = (trips: Trip[], currentTripId: string | undefined, filterTripTasks: (tripId?: string) => Promise<void>) =>
+        showFormToast(
+            t("task.prompt.filter.message"),
+            [
+                {
+                    type: "select",
+                    required: false,
+                    defaultValue: currentTripId,
+                    options: trips.map(trip => ({
+                        id: trip.id,
+                        name: getTripFullName(trip)
+                    }))
+                }
+            ] as const,
+            filterTripTasks
+        )
+
     const showRemoveTaskToast = (removeTask: () => Promise<void>) =>
         showConfirmToast(
             t("task.prompt.remove.message"),
@@ -1604,6 +1621,7 @@ export const usePredefinedUserInput = (): UsePredefinedUserInputResult => {
         showUpdateTaskPriorityToast,
         showRemoveTaskToast,
         showCreateTripTaskToast,
+        showFilterTripTasksToast,
         showCopyTripItineraryToast,
         showCopyDayItineraryToast,
         showCreateSelectedRegionToast,

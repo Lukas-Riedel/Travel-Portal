@@ -766,6 +766,9 @@
             "notificationInterval": "Reminder interval"
         },
         "prompt": {
+            "filter": {
+                "message": "Select the trip to show the tasks for:"
+            },
             "create": {
                 "message": "Enter the details of the task to add:",
                 "confirmed": "The task was added successfully",

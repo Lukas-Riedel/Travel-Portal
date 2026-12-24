@@ -793,6 +793,9 @@
             "notificationInterval": "Interval upomínek"
         },
         "prompt": {
+            "filter": {
+                "message": "Vyber výlet k zobrazení úkolů:"
+            },
             "create": {
                 "message": "Zadej údaje o úkolu k přidání:",
                 "confirmed": "Úkol byl úspěšně přidán",
