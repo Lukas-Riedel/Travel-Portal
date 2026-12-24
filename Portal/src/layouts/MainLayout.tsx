@@ -55,7 +55,7 @@ import {
 import type { Indexable } from "../types/Indexable.ts"
 import type { RootLoaderResult } from "../types/RootLoaderResult.ts"
 import { StaticNavigationTarget } from "../types/StaticNavigationTarget.ts"
-import { getEntityPrettyName } from "../utils/formattingUtils.ts"
+import { getEntityPrettyName, getUnicode } from "../utils/formattingUtils.ts"
 import { storeLanguageCookie } from "../utils/languageUtils.ts"
 import { getPath } from "../utils/navigationUtils.ts"
 import { getTripFullName } from "../utils/tripUtils.ts"
@@ -309,6 +309,17 @@ export default function MainLayout() {
                         className="w-full h-full object-cover shadow-sm" />
                 </div>
             )
+        }
+
+        if (type === IndexableEntityType.Label) {
+            const unicode = (entity as Label).metadata?.unicode
+            if (unicode) {
+                return (
+                    <span className="w-5 h-5 flex items-center justify-center flex-shrink-0 text-base leading-none">
+                        {getUnicode(unicode)}
+                    </span>
+                )
+            }
         }
 
         const Icon = SEARCHABLE_ENTITY_ICON_SELECTORS[type]?.(entity) ?? CircleQuestionMark
