@@ -32,6 +32,7 @@ The Travel Portal is "data-driven" in its purest form, leveraging an array of AP
 * **Semantic Search:** Powered by vector embeddings, the portal understands meaning rather than keywords. Searching for, e.g., *"white sand beach"*, surfaces every place and photo where a white sand beach was captured even without an exact match in the metadata.
 * **Smart Media Handling:** Since Google Photos API calls are "expensive" (quotas/latency), the system implements a caching layer. Selected photos are cached in a local **S3 storage (MinIO)** within the cluster for instant loading.
 * **Real-time Notifications**: The system stays proactive. Through integration with **Firebase Cloud Messaging (FCM)**, the portal sends instant push notifications to the mobile device regarding flight updates, successful data synchronizations, or AI processing completions.
+* **Internationalization:** The portal supports multiple languages. It is a basic level of support with its quirks - the UI is localized, and stored texts such as place names are machine-translated on read, so some translations may be inaccurate.
 
 ---
 
@@ -51,7 +52,6 @@ The system is decoupled into specialized services, utilizing **RabbitMQ** for as
 * **Cortex (Python / REST API):** The AI heart of the system. A **high-performance REST API** responsible for transforming raw data into **high-dimensional vectors (embeddings)** for semantic search, and serving as the **agentic AI orchestrator**, managing the Gemini function-calling loop, tool registry, and persistent conversation history.
 * **Agent (Java / RabbitMQ Client):** A worker for heavy lifting, such as high-volume image processing, metadata extraction, and massive data synchronization.
 * **BridgeX (Android / Native):** A native gateway providing access to **GPS tracking** for precise location history and **Health Connect** integration. It also serves as a specialized container that renders the **Portal via an optimized WebView**. This allows for a seamless mobile experience while acting as a **native FCM consumer** for low-latency system alerts.
-* **Internationalization (i18n):** The portal supports multiple languages. It is a basic level of support with its quirks - the UI is localized, and stored texts such as place names are machine-translated on read, so some translations may be inaccurate.
 
 ### 🤖 Agentic AI
 The portal includes a conversational AI layer built on **Gemini's function calling** capabilities. Rather than receiving a static data snapshot, Gemini can **actively request context from the backend** mid-conversation - querying trips, looking up visited locations, and reading notes - before composing a response.
