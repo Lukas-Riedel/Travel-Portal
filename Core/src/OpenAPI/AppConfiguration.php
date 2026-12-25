@@ -9,10 +9,33 @@
         description: "The dynamic labels configuration",
         items: new OAS\Schema\Items(
             type: "object",
-            required: ["name", "interval"],
+            required: ["name", "conditions"],
             properties: [
                 new OAS\Property(property: "name", schema: new OAS\Schema(type: "string", example: "Last year")),
-                new OAS\Property(property: "interval", schema: new OAS\Schema(type: "integer", example: 31536000))
+                new OAS\Property(
+                    property: "conditions",
+                    schema: new OAS\Schema(
+                        type: "array",
+                        description: "The conditions that must all be satisfied for a place to receive the label",
+                        items: new OAS\Schema\Items(
+                            type: "object",
+                            required: ["type", "value"],
+                            properties: [
+                                new OAS\Property(property: "type", schema: new OAS\Schema(type: "string", example: "age.max")),
+                                new OAS\Property(
+                                    property: "value",
+                                    schema: new OAS\Schema(
+                                        oneOf: [
+                                            new OAS\Schema(type: "number", format: "float", example: 31536000),
+                                            new OAS\Schema(type: "string", example: "ocean"),
+                                            new OAS\Schema(type: "array", items: new OAS\Schema\Items(type: "string"), example: ["ocean", "sea", "bay"])
+                                        ]
+                                    )
+                                )
+                            ]
+                        )
+                    )
+                )
             ]
         )
     )]

@@ -7,6 +7,8 @@
     use Core\Event\Scheduler;
     use Core\Service\Configuration\ConfigurationService;
     use Core\Service\Highlight\HighlightType;
+    use Core\Service\Place\Place;
+    use Core\Service\Place\PlaceIncludedEntity;
     use Core\Service\Place\PlaceService;
     use Core\Service\Place\PlaceSortingStrategy;
     use Monolog\Logger;
@@ -22,11 +24,12 @@
         private readonly EventPublisher $eventPublisher;
         private readonly Scheduler $scheduler;
         private readonly Logger $logger;
+        private readonly array $dynamicLabelConditionFactories;
 
         private readonly int $maxHighlightsPerLabelCount;
 
         public function __construct(LabelService $labelService, PlaceService $placeService, ConfigurationService $configurationService, EventPublisher $eventPublisher,
-            Scheduler $scheduler, Logger $logger, int $maxHighlightsPerLabelCount) {
+            Scheduler $scheduler, Logger $logger, int $maxHighlightsPerLabelCount, array $dynamicLabelConditionFactories = array()) {
             $this->labelService = $labelService;
             $this->placeService = $placeService;
             $this->configurationService = $configurationService;
@@ -34,17 +37,51 @@
             $this->scheduler = $scheduler;
             $this->logger = $logger;
             $this->maxHighlightsPerLabelCount = $maxHighlightsPerLabelCount;
+
+            $factories = array();
+            foreach ($dynamicLabelConditionFactories as &$conditionFactory) {
+                $factories[$conditionFactory->getName()] = $conditionFactory;
+            }
+            $this->dynamicLabelConditionFactories = $factories;
         }
 
         public function onAllDynamicLabelsInvalidated(mixed $message) : void {
+            $includedEntities = array(PlaceIncludedEntity::Dates->value, PlaceIncludedEntity::Categories->value, PlaceIncludedEntity::Highlights->value);
+
+            $places = array_merge(
+                $this->placeService->getRegularPlaces(null, null, null, null, null, null, null, null, time(), null, null, $includedEntities, PlaceSortingStrategy::OldestAscending),
+                $this->placeService->getCandidatePlaces(null, null, null, null, $includedEntities)
+            );
+
             foreach ($this->configurationService->getConfigurationEntry("dynamicLabels") as &$dynamicLabel) {
                 $labelId = $this->labelService->getOrCreateLabelId($dynamicLabel["name"]);
 
-                $labeledPlaces = $this->placeService->getRegularPlaces(null, null, null, null, null, null, null,
-                    time() - $dynamicLabel["interval"], time(), null, null, array(), PlaceSortingStrategy::OldestAscending);
+                $conditionCallables = array();
+                foreach ($dynamicLabel["conditions"] as &$condition) {
+                    if (isset($this->dynamicLabelConditionFactories[$condition["type"]])) {
+                        $conditionCallables[] = $this->dynamicLabelConditionFactories[$condition["type"]]->create($condition["value"]);
+                    }
+                }
 
-                $this->labelService->reassignLabelForPlaces($labelId, array_map(fn($place) => $place->getId(), $labeledPlaces));
+                $matchingPlaceIds = array();
+                foreach ($places as &$place) {
+                    if ($this->matchesConditions($place, $conditionCallables)) {
+                        $matchingPlaceIds[] = $place->getId();
+                    }
+                }
+
+                $this->labelService->reassignLabelForPlaces($labelId, $matchingPlaceIds);
             }
+        }
+
+        private function matchesConditions(Place $place, array $conditionCallables) : bool {
+            foreach ($conditionCallables as $conditionCallable) {
+                if (!$conditionCallable($place)) {
+                    return false;
+                }
+            }
+
+            return true;
         }
 
         public function onConfigurationEntryUpdated(mixed $message) : void {
