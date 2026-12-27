@@ -81,7 +81,9 @@ export function isEndDayOfTrip(trip: Trip, date: globalThis.Date, timezone: stri
 
 export function getTripStay(trip: Trip, date: globalThis.Date, timezone?: string): Stay | undefined {
     const timestamp = fromZonedTime(date, getTimezoneOrDefault(timezone)).getTime() / 1000
-    return trip.stays?.findLast(stay => stay.start <= timestamp && (timestamp + ONE_DAY_SECONDS) < stay.end)
+    return trip.stays
+        ?.filter(stay => stay.start <= timestamp && (timestamp + ONE_DAY_SECONDS) < stay.end)
+        ?.reduce<Stay | undefined>((shortest, stay) => !shortest || stay.end - stay.start <= shortest.end - shortest.start ? stay : shortest, undefined)
 }
 
 export function getTripTargetAddress(trip: Trip, deviceTimezone?: string, homeTimezone?: string): string | undefined {
