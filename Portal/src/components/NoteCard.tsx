@@ -91,6 +91,41 @@ export default function NoteCard({ note, displayContent, defaultContent, onNoteC
         textarea.focus()
     }
 
+    const handleKeyDown = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
+        if (event.key !== "Enter" || event.shiftKey || event.ctrlKey || event.metaKey || event.altKey || event.nativeEvent.isComposing) {
+            return
+        }
+
+        const textarea = event.currentTarget
+        const { selectionStart, selectionEnd, value } = textarea
+
+        const lineStart = value.lastIndexOf("\n", selectionStart - 1) + 1
+        const lineEndIndex = value.indexOf("\n", selectionEnd)
+        const lineEnd = lineEndIndex === -1 ? value.length : lineEndIndex
+
+        const match = /^(\s*)([-*+]|\d+\.)\s+/.exec(value.slice(lineStart, selectionStart))
+        if (!match) {
+            return
+        }
+
+        event.preventDefault()
+
+        const prefix = match[0]
+        const indent = match[1] ?? ""
+        const marker = match[2] ?? ""
+        const isItemEmpty = selectionStart - lineStart === prefix.length && lineEnd === selectionEnd
+
+        if (isItemEmpty) {
+            textarea.setRangeText("", lineStart, selectionEnd, "end")
+        }
+        else {
+            const nextMarker = /^\d+\.$/.test(marker) ? `${parseInt(marker) + 1}.` : marker
+            textarea.setRangeText(`\n${indent}${nextMarker} `, selectionStart, selectionEnd, "end")
+        }
+
+        adjustHeight()
+    }
+
     const adjustHeight = () => {
         const textarea = textareaRef.current
         if (!textarea) {
@@ -119,6 +154,7 @@ export default function NoteCard({ note, displayContent, defaultContent, onNoteC
                     defaultValue={note?.content ?? defaultContent}
                     placeholder={!note ? t("note.placeholder.new") : undefined}
                     onInput={adjustHeight}
+                    onKeyDown={handleKeyDown}
                     className="w-full resize-none border border-gray-300 rounded-md p-2 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-400 mb-2 flex-grow" />
             ) : (
                 note && (
