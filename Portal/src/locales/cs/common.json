@@ -14,8 +14,7 @@
             "trip": "Výlet",
             "year": "Rok",
             "category": "Kategorie",
-            "entity": "Entita",
-            "showMore": "Zobrazit více ({{count}})"
+            "entity": "Entita"
         },
         "format": {
             "time": "HH:mm",

@@ -36,7 +36,7 @@ import {
 import { InternalCategoryCategory } from "../types/InternalCategoryCategory.ts"
 import { PageTitleType } from "../types/PageTitleType.ts"
 import { getPlaceCategory as doGetPlaceCategory } from "../utils/placeUtils.ts"
-import { getTripFullName, isPastTrip, isTripCandidate } from "../utils/tripUtils.ts"
+import { getTripFullName, isPastTrip, isTripCandidate, isUpcomingOrCurrentTrip } from "../utils/tripUtils.ts"
 
 export { loader } from "../loaders/tripLoader.ts"
 export const handle = { pageTitle: { type: PageTitleType.Entity, queryKey: ["getTrip", "$tripId"], nameFields: ["name", "year"] } as const }
@@ -85,6 +85,7 @@ export default function TripPage() {
         .then(photos => photos.find(photo => photo.id === photoId)!)
 
     const tripTasks = trip?.tasks?.filter(task => task.actionable) ?? []
+    const isTripUpcomingOrCurrent = !!trip && isUpcomingOrCurrentTrip(trip)
 
     return hasRole(UserRole.TripRead) && (
         <>
@@ -140,7 +141,7 @@ export default function TripPage() {
                     onVoucherValueUpdated={hasRole(UserRole.VoucherEdit) ? updateVoucherValue : undefined}
                     onVoucherRemoved={hasRole(UserRole.VoucherEdit) ? removeVoucher : undefined} />
             )}
-            {hasRole(UserRole.TripNoteRead) && (
+            {hasRole(UserRole.TripNoteRead) && (!trip || (trip.notes?.length ?? 0) > 0 || isTripUpcomingOrCurrent) && (
                 <NoteGroupCardGrid
                     rowSize={3}
                     notes={trip ? (trip.notes ?? []) : null}
@@ -148,7 +149,7 @@ export default function TripPage() {
                     onNoteContentUpdated={hasRole(UserRole.TripNoteEdit) ? updateTripNoteContent : undefined}
                     onNoteRemoved={hasRole(UserRole.TripNoteEdit) ? removeTripNote : undefined} />
             )}
-            {hasRole(UserRole.TripTaskRead) && trip && tripTasks.length > 0 && (
+            {hasRole(UserRole.TripTaskRead) && trip && (tripTasks.length > 0 || isTripUpcomingOrCurrent) && (
                 <TaskCardBoard
                     tasks={tripTasks}
                     availableTrips={[trip]}

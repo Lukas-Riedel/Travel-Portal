@@ -63,7 +63,7 @@ export default function AdminTripPage() {
                     onVoucherValueUpdated={hasRole(UserRole.VoucherEdit) ? updateVoucherValue : undefined}
                     onVoucherRemoved={hasRole(UserRole.VoucherEdit) ? removeVoucher : undefined} />
             )}
-            {hasRole(UserRole.TripTaskRead) && upcomingOrCurrentTrip && upcomingOrCurrentTripTasks.length > 0 && (
+            {hasRole(UserRole.TripTaskRead) && upcomingOrCurrentTrip && (
                 <TaskCardBoard
                     tasks={upcomingOrCurrentTripTasks}
                     availableTrips={[upcomingOrCurrentTrip]}

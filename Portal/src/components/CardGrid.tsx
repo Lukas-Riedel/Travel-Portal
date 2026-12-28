@@ -1,6 +1,5 @@
-import { ArrowLeft, ArrowRight } from "lucide-react"
+import { ArrowLeft, ArrowRight, ChevronDown } from "lucide-react"
 import { Children, useCallback, useEffect, useRef, useState } from "react"
-import { useTranslation } from "react-i18next"
 
 import { cn } from "../utils/formattingUtils.ts"
 import LoadingCard from "./LoadingCard.tsx"
@@ -14,7 +13,6 @@ interface CardGridProps {
 }
 
 export default function CardGrid({ children, rowSize, columnSize, limit, className = "my-6" }: CardGridProps) {
-    const { t } = useTranslation()
     // TODO: Rewrite to CSS.
     const getRealRowSize = useCallback((width: number) => {
         if (width < 640) {
@@ -70,8 +68,8 @@ export default function CardGrid({ children, rowSize, columnSize, limit, classNa
             {hiddenCount > 0 && (
                 <button
                     onClick={() => setExpanded(true)}
-                    className="w-full py-1.5 rounded text-sm font-medium text-gray-700 hover:bg-gray-100 transition-colors">
-                    {t("general.label.showMore", { count: hiddenCount })}
+                    className="btn-chip flex justify-center w-full">
+                    <ChevronDown size={14} />
                 </button>
             )}
             {columnSize && totalPages > 1 && (
