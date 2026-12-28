@@ -1,8 +1,11 @@
 import { ArrowDown, ArrowUp, ChevronDown, ChevronUp, Minus } from "lucide-react"
+import { useState } from "react"
 import { useTranslation } from "react-i18next"
+import { toast } from "sonner"
 
 import type { Trip } from "../types/CoreSwaggerTypes.ts"
 import { type Task, TaskPriority } from "../types/CoreSwaggerTypes.ts"
+import { cn } from "../utils/formattingUtils.ts"
 import CardGrid from "./CardGrid.tsx"
 import TaskCard from "./TaskCard.tsx"
 
@@ -48,6 +51,29 @@ export default function TaskCardBoard(props: TaskCardBoardWithTripsProps): React
 export default function TaskCardBoard(props: TaskCardBoardTasksProps): React.ReactElement
 export default function TaskCardBoard({ tasks, onTaskTitleAndDescriptionUpdated, onTaskPriorityUpdated, onTaskRemoved }: TaskCardBoardWithTripsProps | TaskCardBoardTasksProps) {
     const { t } = useTranslation()
+    const [draggedTask, setDraggedTask] = useState<{ task: Task, trip?: Trip } | null>(null)
+    const [dragOverPriority, setDragOverPriority] = useState<TaskPriority | null>(null)
+
+    const updateTaskPriority = (trip: Trip | undefined, taskId: string, newPriority: TaskPriority) => trip
+        ? (onTaskPriorityUpdated as WithTripId<TaskPriorityUpdater>)(trip.id, taskId, newPriority)
+        : (onTaskPriorityUpdated as TaskPriorityUpdater)(taskId, newPriority)
+
+    const handleDragEnded = () => {
+        setDraggedTask(null)
+        setDragOverPriority(null)
+    }
+
+    const handleDropped = (priority: TaskPriority) => {
+        if (draggedTask?.task.id && draggedTask.task.priority !== priority) {
+            toast.promise(updateTaskPriority(draggedTask.trip, draggedTask.task.id, priority), {
+                loading: t("general.prompt.loading"),
+                success: t("task.prompt.update.priority.confirmed"),
+                error: t("task.prompt.update.priority.failed")
+            })
+        }
+
+        handleDragEnded()
+    }
 
     const sortedTasks = (tasks ?? []).map(toTaskWithOptionalTrip).sort((a, b) => {
         if (!a.task.deadline) {
@@ -63,14 +89,27 @@ export default function TaskCardBoard({ tasks, onTaskTitleAndDescriptionUpdated,
 
     return (
         <div
-            className="grid grid-cols-1 md:grid-cols-5 gap-4 text-sm w-full my-6 items-start">
+            className="grid grid-cols-1 md:grid-cols-5 gap-4 text-sm w-full my-6">
             {PRIORITY_ORDER.map(priority => {
                 const priorityTasks = groups[priority] ?? []
                 const { color, icon: Icon } = PRIORITY_THEME[priority]
                 return (
                     <div
                         key={priority}
-                        className="flex flex-col">
+                        className={cn("flex flex-col rounded-xl", dragOverPriority === priority && "bg-blue-50 dark:bg-gray-800/50 ring-2 ring-blue-300")}
+                        onDragOver={draggedTask ? (event => {
+                            event.preventDefault()
+                            setDragOverPriority(priority)
+                        }) : undefined}
+                        onDragLeave={event => {
+                            if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+                                setDragOverPriority(null)
+                            }
+                        }}
+                        onDrop={draggedTask ? (event => {
+                            event.preventDefault()
+                            handleDropped(priority)
+                        }) : undefined}>
                         <div className="flex items-center gap-2 px-1 mb-3">
                             <Icon
                                 className={color}
@@ -87,19 +126,27 @@ export default function TaskCardBoard({ tasks, onTaskTitleAndDescriptionUpdated,
                             rowSize={1}
                             className="mb-6">
                             {priorityTasks.map(({ task, trip }) => (
-                                <TaskCard
+                                <div
                                     key={task.id ?? `${trip?.id}:${task.description}:${task.deadline}`}
-                                    task={task}
-                                    trip={trip}
-                                    onTaskTitleAndDescriptionUpdated={task.id && onTaskTitleAndDescriptionUpdated ? ((taskId, newTitle, newDescription) => trip
-                                        ? (onTaskTitleAndDescriptionUpdated as WithTripId<TaskTitleAndDescriptionUpdater>)(trip.id, taskId, newTitle, newDescription)
-                                        : (onTaskTitleAndDescriptionUpdated as TaskTitleAndDescriptionUpdater)(taskId, newTitle, newDescription)) : undefined}
-                                    onTaskPriorityUpdated={task.id && onTaskPriorityUpdated ? ((taskId, newPriority) => trip
-                                        ? (onTaskPriorityUpdated as WithTripId<TaskPriorityUpdater>)(trip.id, taskId, newPriority)
-                                        : (onTaskPriorityUpdated as TaskPriorityUpdater)(taskId, newPriority)) : undefined}
-                                    onTaskRemoved={task.id && onTaskRemoved ? ((taskId) => trip
-                                        ? (onTaskRemoved as WithTripId<TaskRemover>)(trip.id, taskId)
-                                        : (onTaskRemoved as TaskRemover)(taskId)) : undefined} />
+                                    draggable={!!(task.id && onTaskPriorityUpdated)}
+                                    onDragStart={event => {
+                                        event.dataTransfer.effectAllowed = "move"
+                                        event.dataTransfer.setData("text/plain", task.id ?? "")
+                                        setDraggedTask({ task, trip })
+                                    }}
+                                    onDragEnd={handleDragEnded}
+                                    className={cn(task.id && onTaskPriorityUpdated && "cursor-grab active:cursor-grabbing", draggedTask?.task === task && "opacity-50")}>
+                                    <TaskCard
+                                        task={task}
+                                        trip={trip}
+                                        onTaskTitleAndDescriptionUpdated={task.id && onTaskTitleAndDescriptionUpdated ? ((taskId, newTitle, newDescription) => trip
+                                            ? (onTaskTitleAndDescriptionUpdated as WithTripId<TaskTitleAndDescriptionUpdater>)(trip.id, taskId, newTitle, newDescription)
+                                            : (onTaskTitleAndDescriptionUpdated as TaskTitleAndDescriptionUpdater)(taskId, newTitle, newDescription)) : undefined}
+                                        onTaskPriorityUpdated={task.id && onTaskPriorityUpdated ? ((taskId, newPriority) => updateTaskPriority(trip, taskId, newPriority)) : undefined}
+                                        onTaskRemoved={task.id && onTaskRemoved ? ((taskId) => trip
+                                            ? (onTaskRemoved as WithTripId<TaskRemover>)(trip.id, taskId)
+                                            : (onTaskRemoved as TaskRemover)(taskId)) : undefined} />
+                                </div>
                             ))}
                         </CardGrid>
                     </div>
