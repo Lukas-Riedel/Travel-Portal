@@ -3,6 +3,7 @@ on:
   push:
     branches:
     - master
+    - tmp-thermalium-monitoring
 jobs:
   detect-changes:
     name: Detect Changes

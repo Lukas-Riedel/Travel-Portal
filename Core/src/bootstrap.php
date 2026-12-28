@@ -329,7 +329,7 @@
         new ExpenseServiceListener($expenseService, $eventPublisher, $scheduler, intval(getenv("VOUCHER_EXPIRING_NOTIFICATION_THRESHOLD")), intval(getenv("SUBSCRIPTION_EXPIRING_NOTIFICATION_THRESHOLD"))),
         new DocumentServiceListener($documentService, $eventPublisher, $scheduler, intval(getenv("DOCUMENT_EXPIRING_NOTIFICATION_THRESHOLD"))),
         new OpenLineageEventManagerListener($openLineageEventManager, getenv("CORE_BASE_URL")),
-        new PlatformListener($eventPublisher, $scheduler)
+        new PlatformListener($eventPublisher, $scheduler, $distributedCacheClient, $extendedHttpClient)
     );
     $eventListener = new RabbitMQEventListener($messagingClient, $loggingContext, $logger, $openLineageEventManager, $listeners, getenv("WORKER_QUEUE_NAME"), getenv("RMQ_HEARTBEAT"));
     $eventPublisher->setDeviceService($deviceService);    

@@ -30,6 +30,7 @@ export default [
             route("chat", "pages/ChatPage.tsx"),
             route("lifestyle", "pages/LifestylePage.tsx"),
             route("debt", "pages/DebtsPage.tsx"),
+            route("thermalium", "pages/ThermaliumPage.tsx"),
             layout("layouts/AdminLayout.tsx", [
                 route("admin", "loaders/adminRedirectLoader.ts"),
                 route("admin/trip", "pages/AdminTripPage.tsx"),
