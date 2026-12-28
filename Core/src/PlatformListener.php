@@ -16,7 +16,7 @@
         private const WATCH_CALENDAR_ACTION_INTERVAL = CommonConstants::ONE_DAY_SECONDS - CommonConstants::ONE_HOUR_SECONDS;
 
         private const FETCH_THERMALIUM_STATUS_ACTION_NAME = "FETCH_THERMALIUM_STATUS";
-        private const FETCH_THERMALIUM_STATUS_ACTION_INTERVAL = 15 * 60;
+        private const FETCH_THERMALIUM_STATUS_ACTION_INTERVAL = 5 * 60;
         private const THERMALIUM_URL = "https://www.lazneteplice.cz/tipy-na-vylety/thermalium/";
         private const THERMALIUM_RECORDS_CACHE_KEY = "Thermalium:Records";
         private const MAX_THERMALIUM_RECORDS = 10000;
@@ -80,7 +80,7 @@
                     }
 
                     $records[] = array(
-                        "timestamp" => time(),
+                        "timestamp" => (int)(round(time() / self::FETCH_THERMALIUM_STATUS_ACTION_INTERVAL) * self::FETCH_THERMALIUM_STATUS_ACTION_INTERVAL),
                         "freeWomen" => $freeWomen,
                         "freeMen" => $freeMen,
                         "waitingWomen" => $waitingWomen,
@@ -91,7 +91,7 @@
                         $records = array_slice($records, -self::MAX_THERMALIUM_RECORDS);
                     }
 
-                    $this->cacheClient->set(self::THERMALIUM_RECORDS_CACHE_KEY, $records, CommonConstants::ONE_YEAR_SECONDS);
+                    $this->cacheClient->set(self::THERMALIUM_RECORDS_CACHE_KEY, $records, CommonConstants::ONE_MONTH_SECONDS);
                 }
             }
             catch (\Throwable $e) {

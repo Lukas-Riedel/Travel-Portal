@@ -1,4 +1,4 @@
-import { DoorOpen, Users } from "lucide-react"
+import { Mars, Venus } from "lucide-react"
 
 import { useTimezone } from "../contexts/TimezoneContext.tsx"
 import { FactCardAccent } from "../types/FactCardAccent.ts"
@@ -19,19 +19,19 @@ export default function ThermaliumSummary({ records }: ThermaliumSummaryProps) {
             <div className="space-y-4 md:space-y-8">
                 <CardGrid rowSize={4}>
                     <FactCard
-                        icon={DoorOpen}
+                        icon={Venus}
                         label="Volná místa (Dámy)"
                         value={null} />
                     <FactCard
-                        icon={DoorOpen}
-                        label="Volná místa (Páni)"
-                        value={null} />
-                    <FactCard
-                        icon={Users}
+                        icon={Venus}
                         label="Čekající na vstup (Dámy)"
                         value={null} />
                     <FactCard
-                        icon={Users}
+                        icon={Mars}
+                        label="Volná místa (Páni)"
+                        value={null} />
+                    <FactCard
+                        icon={Mars}
                         label="Čekající na vstup (Páni)"
                         value={null} />
                 </CardGrid>
@@ -63,25 +63,25 @@ export default function ThermaliumSummary({ records }: ThermaliumSummaryProps) {
         <div className="space-y-4 md:space-y-8">
             <CardGrid rowSize={4}>
                 <FactCard
-                    icon={DoorOpen}
+                    icon={Venus}
                     label="Volná místa (Dámy)"
                     value={String(latest.freeWomen)}
                     description={lastMeasuredDescription}
                     accent={freeWomenAccent} />
                 <FactCard
-                    icon={DoorOpen}
-                    label="Volná místa (Páni)"
-                    value={String(latest.freeMen)}
-                    description={lastMeasuredDescription}
-                    accent={freeMenAccent} />
-                <FactCard
-                    icon={Users}
+                    icon={Venus}
                     label="Čekající na vstup (Dámy)"
                     value={String(latest.waitingWomen)}
                     description={lastMeasuredDescription}
                     accent={waitingWomenAccent} />
                 <FactCard
-                    icon={Users}
+                    icon={Mars}
+                    label="Volná místa (Páni)"
+                    value={String(latest.freeMen)}
+                    description={lastMeasuredDescription}
+                    accent={freeMenAccent} />
+                <FactCard
+                    icon={Mars}
                     label="Čekající na vstup (Páni)"
                     value={String(latest.waitingMen)}
                     description={lastMeasuredDescription}

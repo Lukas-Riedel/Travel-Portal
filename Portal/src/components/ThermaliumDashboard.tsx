@@ -1,3 +1,4 @@
+import { Mars, Venus } from "lucide-react"
 import { useMemo } from "react"
 import { TailSpin } from "react-loader-spinner"
 import {
@@ -93,11 +94,10 @@ export default function ThermaliumDashboard({ records }: ThermaliumDashboardProp
         <div className="space-y-4 md:space-y-8">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6">
                 <div className="bg-white rounded-xl shadow-md p-5">
-                    <div className="flex items-start justify-between gap-4 flex-wrap">
-                        <div>
-                            <div className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1">
-                                Dámy — Volná místa (+) / Čekající na vstup (-)
-                            </div>
+                    <div className="flex items-center gap-2 mb-1">
+                        <Venus size={18} className="text-pink-500 shrink-0" />
+                        <div className="text-xs font-semibold text-gray-400 uppercase tracking-wide">
+                            Dámská šatna — Volná místa / Čekající na vstup
                         </div>
                     </div>
                     {chartData.length > 0 ? (
@@ -109,7 +109,7 @@ export default function ThermaliumDashboard({ records }: ThermaliumDashboardProp
                                         dataKey="timestamp"
                                         type="number"
                                         domain={["dataMin", "dataMax"]}
-                                        tickFormatter={(value: number) => formatTimestamp(value, "d.M. HH:mm", deviceTimezone)}
+                                        tickFormatter={(value: number) => formatTimestamp(value, "HH:mm", deviceTimezone)}
                                         tick={{ fontSize: 10 }} />
                                     <YAxis
                                         tick={{ fontSize: 10 }}
@@ -132,18 +132,18 @@ export default function ThermaliumDashboard({ records }: ThermaliumDashboardProp
                                             const isWaiting = data.waitingWomen > 0
 
                                             return (
-                                                <div className="bg-white border border-gray-200 rounded-lg shadow p-2 text-xs space-y-0.5">
-                                                    <div className="font-semibold text-gray-600 mb-1">
+                                                <div className="bg-white border border-gray-200 rounded-lg shadow p-2.5 text-xs space-y-1">
+                                                    <div className="font-semibold text-gray-700 border-b border-gray-100 pb-1">
                                                         {formatTimestamp(Number(label), "d.M.yyyy HH:mm", deviceTimezone)}
                                                     </div>
                                                     {isFree && (
-                                                        <div className="text-purple-600 font-semibold">
-                                                            Volná místa: +{data.freeWomen}
+                                                        <div className="text-pink-600 font-semibold">
+                                                            Volná místa: {data.freeWomen}
                                                         </div>
                                                     )}
                                                     {isWaiting && (
                                                         <div className="text-red-500 font-semibold">
-                                                            Čeká na vstup: -{data.waitingWomen} dam
+                                                            Čeká na vstup: {data.waitingWomen} dam
                                                         </div>
                                                     )}
                                                     {!isFree && !isWaiting && (
@@ -158,7 +158,7 @@ export default function ThermaliumDashboard({ records }: ThermaliumDashboardProp
                                         type="monotone"
                                         dataKey="womenNet"
                                         name="Dámy"
-                                        stroke="#8b5cf6"
+                                        stroke="#ec4899"
                                         strokeWidth={2.5}
                                         dot={{ r: 2.5, strokeWidth: 1 }}
                                         connectNulls={false} />
@@ -166,24 +166,23 @@ export default function ThermaliumDashboard({ records }: ThermaliumDashboardProp
                             </ResponsiveContainer>
                             <div className="flex flex-wrap gap-4 text-xs text-gray-500 mt-2">
                                 <span className="flex items-center gap-1.5">
-                                    <span className="inline-block w-4 h-0.5 bg-purple-500" />
-                                    Kapacita dámské šatny (+ volná místa / - čekající)
+                                    <span className="inline-block w-4 h-0.5 bg-pink-500" />
+                                    Kapacita dámské šatny (+ volná místa / − čekající)
                                 </span>
                             </div>
                         </div>
                     ) : (
                         <div className="py-12 text-center text-sm text-gray-400">
-                            Zatím nejsou k dispozici žádná data pro graf.
+                            Zatím nejsou k dispozici žádná data pro graf
                         </div>
                     )}
                 </div>
 
                 <div className="bg-white rounded-xl shadow-md p-5">
-                    <div className="flex items-start justify-between gap-4 flex-wrap">
-                        <div>
-                            <div className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1">
-                                Páni — Volná místa (+) / Čekající na vstup (-)
-                            </div>
+                    <div className="flex items-center gap-2 mb-1">
+                        <Mars size={18} className="text-blue-500 shrink-0" />
+                        <div className="text-xs font-semibold text-gray-400 uppercase tracking-wide">
+                            Pánská šatna — Volná místa / Čekající na vstup
                         </div>
                     </div>
                     {chartData.length > 0 ? (
@@ -195,7 +194,7 @@ export default function ThermaliumDashboard({ records }: ThermaliumDashboardProp
                                         dataKey="timestamp"
                                         type="number"
                                         domain={["dataMin", "dataMax"]}
-                                        tickFormatter={(value: number) => formatTimestamp(value, "d.M. HH:mm", deviceTimezone)}
+                                        tickFormatter={(value: number) => formatTimestamp(value, "HH:mm", deviceTimezone)}
                                         tick={{ fontSize: 10 }} />
                                     <YAxis
                                         tick={{ fontSize: 10 }}
@@ -218,18 +217,18 @@ export default function ThermaliumDashboard({ records }: ThermaliumDashboardProp
                                             const isWaiting = data.waitingMen > 0
 
                                             return (
-                                                <div className="bg-white border border-gray-200 rounded-lg shadow p-2 text-xs space-y-0.5">
-                                                    <div className="font-semibold text-gray-600 mb-1">
+                                                <div className="bg-white border border-gray-200 rounded-lg shadow p-2.5 text-xs space-y-1">
+                                                    <div className="font-semibold text-gray-700 border-b border-gray-100 pb-1">
                                                         {formatTimestamp(Number(label), "d.M.yyyy HH:mm", deviceTimezone)}
                                                     </div>
                                                     {isFree && (
-                                                        <div className="text-sky-600 font-semibold">
-                                                            Volná místa: +{data.freeMen}
+                                                        <div className="text-blue-600 font-semibold">
+                                                            Volná místa: {data.freeMen}
                                                         </div>
                                                     )}
                                                     {isWaiting && (
                                                         <div className="text-red-500 font-semibold">
-                                                            Čeká na vstup: -{data.waitingMen} pánů
+                                                            Čeká na vstup: {data.waitingMen} pánů
                                                         </div>
                                                     )}
                                                     {!isFree && !isWaiting && (
@@ -244,7 +243,7 @@ export default function ThermaliumDashboard({ records }: ThermaliumDashboardProp
                                         type="monotone"
                                         dataKey="menNet"
                                         name="Páni"
-                                        stroke="#0ea5e9"
+                                        stroke="#3b82f6"
                                         strokeWidth={2.5}
                                         dot={{ r: 2.5, strokeWidth: 1 }}
                                         connectNulls={false} />
@@ -252,14 +251,14 @@ export default function ThermaliumDashboard({ records }: ThermaliumDashboardProp
                             </ResponsiveContainer>
                             <div className="flex flex-wrap gap-4 text-xs text-gray-500 mt-2">
                                 <span className="flex items-center gap-1.5">
-                                    <span className="inline-block w-4 h-0.5 bg-sky-500" />
-                                    Kapacita pánské šatny (+ volná místa / - čekající)
+                                    <span className="inline-block w-4 h-0.5 bg-blue-500" />
+                                    Kapacita pánské šatny (+ volná místa / − čekající)
                                 </span>
                             </div>
                         </div>
                     ) : (
                         <div className="py-12 text-center text-sm text-gray-400">
-                            Zatím nejsou k dispozici žádná data pro graf.
+                            Zatím nejsou k dispozici žádná data pro graf
                         </div>
                     )}
                 </div>

@@ -1,4 +1,4 @@
-import { Activity, ArrowLeft, ArrowRight } from "lucide-react"
+import { Activity, ArrowLeft, ArrowRight, Mars, Venus } from "lucide-react"
 import { useMemo, useState } from "react"
 import { TailSpin } from "react-loader-spinner"
 
@@ -60,10 +60,10 @@ export default function ThermaliumRecordSummary({ records }: ThermaliumRecordSum
             <div className="p-5 border-b border-gray-100 flex items-center justify-between">
                 <div>
                     <div className="text-xs font-semibold text-gray-400 uppercase tracking-wide">
-                        Historie záznamů
+                        Dnešní záznamy
                     </div>
                     <div className="text-sm font-medium text-gray-700 mt-0.5">
-                        Přehled stavu v jednotlivých časech ({sortedRecords.length} záznamů)
+                        Přehled stavu od půlnoci ({sortedRecords.length} záznamů)
                     </div>
                 </div>
                 <div className="text-gray-400">
@@ -74,14 +74,27 @@ export default function ThermaliumRecordSummary({ records }: ThermaliumRecordSum
             {pageRecords.length > 0 ? (
                 <>
                     <div className="overflow-x-auto">
-                        <table className="w-full text-left text-sm">
+                        <table className="w-full text-left text-sm table-fixed">
+                            <colgroup>
+                                <col className="w-1/4 min-w-[140px]" />
+                                <col className="w-[37.5%]" />
+                                <col className="w-[37.5%]" />
+                            </colgroup>
                             <thead className="bg-gray-50 text-xs text-gray-500 uppercase font-semibold">
                                 <tr>
                                     <th className="p-4">Čas</th>
-                                    <th className="p-4">Dámská šatna</th>
-                                    <th className="p-4">Pánská šatna</th>
-                                    <th className="p-4">Volná místa (D / P)</th>
-                                    <th className="p-4">Čeká na vstup (D / P)</th>
+                                    <th className="p-4">
+                                        <div className="flex items-center gap-1.5">
+                                            <Venus size={15} className="text-pink-500" />
+                                            <span>Dámská šatna</span>
+                                        </div>
+                                    </th>
+                                    <th className="p-4">
+                                        <div className="flex items-center gap-1.5">
+                                            <Mars size={15} className="text-blue-500" />
+                                            <span>Pánská šatna</span>
+                                        </div>
+                                    </th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-gray-100 text-gray-700">
@@ -100,39 +113,33 @@ export default function ThermaliumRecordSummary({ records }: ThermaliumRecordSum
                                             </td>
                                             <td className="p-4 whitespace-nowrap">
                                                 {womenIsFree ? (
-                                                    <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-green-100 text-green-800">
-                                                        +{record.freeWomen} volných
+                                                    <span className="inline-flex items-center px-2.5 py-1 rounded text-xs font-medium bg-green-100 text-green-800">
+                                                        Volná místa: {record.freeWomen}
                                                     </span>
                                                 ) : womenIsWaiting ? (
-                                                    <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-red-100 text-red-800">
-                                                        -{record.waitingWomen} čeká
+                                                    <span className="inline-flex items-center px-2.5 py-1 rounded text-xs font-medium bg-red-100 text-red-800">
+                                                        Čeká: {record.waitingWomen} dam
                                                     </span>
                                                 ) : (
-                                                    <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-600">
-                                                        0 volných
+                                                    <span className="inline-flex items-center px-2.5 py-1 rounded text-xs font-medium bg-gray-100 text-gray-600">
+                                                        Obsazeno (0 volných / 0 čeká)
                                                     </span>
                                                 )}
                                             </td>
                                             <td className="p-4 whitespace-nowrap">
                                                 {menIsFree ? (
-                                                    <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-green-100 text-green-800">
-                                                        +{record.freeMen} volných
+                                                    <span className="inline-flex items-center px-2.5 py-1 rounded text-xs font-medium bg-green-100 text-green-800">
+                                                        Volná místa: {record.freeMen}
                                                     </span>
                                                 ) : menIsWaiting ? (
-                                                    <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-red-100 text-red-800">
-                                                        -{record.waitingMen} čeká
+                                                    <span className="inline-flex items-center px-2.5 py-1 rounded text-xs font-medium bg-red-100 text-red-800">
+                                                        Čeká: {record.waitingMen} pánů
                                                     </span>
                                                 ) : (
-                                                    <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-600">
-                                                        0 volných
+                                                    <span className="inline-flex items-center px-2.5 py-1 rounded text-xs font-medium bg-gray-100 text-gray-600">
+                                                        Obsazeno (0 volných / 0 čeká)
                                                     </span>
                                                 )}
-                                            </td>
-                                            <td className="p-4 whitespace-nowrap text-xs text-gray-600">
-                                                {record.freeWomen} / {record.freeMen}
-                                            </td>
-                                            <td className="p-4 whitespace-nowrap text-xs text-gray-600">
-                                                {record.waitingWomen} / {record.waitingMen}
                                             </td>
                                         </tr>
                                     )
@@ -181,7 +188,7 @@ export default function ThermaliumRecordSummary({ records }: ThermaliumRecordSum
                 </>
             ) : (
                 <div className="py-12 text-center text-sm text-gray-400">
-                    Zatím nejsou k dispozici žádné záznamy. Data se automaticky ukládají každých 15 minut.
+                    Zatím nejsou k dispozici žádné dnešní záznamy. Data se automaticky ukládají každých 15 minut.
                 </div>
             )}
         </div>
