@@ -14,7 +14,7 @@ import PropertyCardContent from "./PropertyCardContent.tsx"
 
 interface TaskCardProps {
     task: Task | null
-    trip: Trip | null
+    trip?: Trip | null
     onTaskTitleAndDescriptionUpdated?: (taskId: string, newTitle: string, newDescription?: string) => Promise<Task>
     onTaskPriorityUpdated?: (taskId: string, newPriority: TaskPriority) => Promise<Task>
     onTaskRemoved?: (taskId: string) => Promise<void>
@@ -44,13 +44,13 @@ export default function TaskCard({ task, trip, onTaskTitleAndDescriptionUpdated,
         }
     }
 
-    const properties = trip && task && ({
-        [t("task.label.trip")]: getTripFullName(trip),
+    const properties = task && trip !== null ? ({
+        ...(trip && { [t("task.label.trip")]: getTripFullName(trip) }),
         [t("task.label.description")]: task.description,
         [t("task.label.deadline")]: task.deadline && formatTimestamp(task.deadline, t("general.format.date.year.included"), deviceTimezone)
-    })
+    }) : null
 
-    if (!task || !trip) {
+    if (!task || trip === null) {
         return (
             <LoadingCard />
         )
@@ -59,11 +59,17 @@ export default function TaskCard({ task, trip, onTaskTitleAndDescriptionUpdated,
     return (
         <Card>
             <div className="flex justify-start items-center">
-                <AppLink
-                    to={trip}
-                    className="text-lg font-semibold hover:underline">
-                    {task.title}
-                </AppLink>
+                {trip ? (
+                    <AppLink
+                        to={trip}
+                        className="text-lg font-semibold hover:underline">
+                        {task.title}
+                    </AppLink>
+                ) : (
+                    <span className="text-lg font-semibold">
+                        {task.title}
+                    </span>
+                )}
                 {!!(onTaskTitleAndDescriptionUpdated || onTaskPriorityUpdated || onTaskRemoved) && (
                     <ul className="flex justify-end gap-1 ml-auto">
                         {onTaskPriorityUpdated && (

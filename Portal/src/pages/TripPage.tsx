@@ -8,6 +8,7 @@ import NoteGroupCardGrid from "../components/NoteGroupCardGrid.jsx"
 import PageHeader from "../components/PageHeader"
 import PlaceTileGrid from "../components/PlaceTileGrid"
 import StatisticsPanel from "../components/StatisticsPanel"
+import TaskCardBoard from "../components/TaskCardBoard.tsx"
 import TripCalendar from "../components/TripCalendar.tsx"
 import TripNavigation from "../components/TripNavigation"
 import { useAuth } from "../contexts/AuthContext"
@@ -49,7 +50,8 @@ export default function TripPage() {
 
     const { trip, removeTrip, moveTrip, loadTrip, updateTripName, removeTripHighlight, updateTripMainHighlight,
         createTripExpense, updateTripExpenseDescription, updateTripExpenseValue, updateTripNoteContent,
-        removeTripExpense, createTripNote, removeTripNote, updateTripHighlightTier, refreshTripHighlights } = useTrip(tripId)
+        removeTripExpense, createTripNote, removeTripNote, updateTripHighlightTier, refreshTripHighlights,
+        updateTripTaskTitle, updateTripTaskPriority, removeTripTask } = useTrip(tripId)
     const onlineAgents = useOnlineAgents()
     const { trips: candidateTrips } = useCandidateTrips()
     const { trips: regularTrips } = useRegularTrips()
@@ -81,6 +83,8 @@ export default function TripPage() {
         .then(({ batchId }) => refreshPlaceAlbum(placeId, albumId, { batchId }))
         .then(_ => listPlaceAlbumPhotos(placeId, albumId))
         .then(photos => photos.find(photo => photo.id === photoId)!)
+
+    const tripTasks = trip?.tasks?.filter(task => task.actionable) ?? []
 
     return hasRole(UserRole.TripRead) && (
         <>
@@ -143,6 +147,13 @@ export default function TripPage() {
                     onNoteCreated={hasRole(UserRole.TripNoteEdit) ? createTripNote : undefined}
                     onNoteContentUpdated={hasRole(UserRole.TripNoteEdit) ? updateTripNoteContent : undefined}
                     onNoteRemoved={hasRole(UserRole.TripNoteEdit) ? removeTripNote : undefined} />
+            )}
+            {hasRole(UserRole.TripTaskRead) && trip && tripTasks.length > 0 && (
+                <TaskCardBoard
+                    tasks={tripTasks}
+                    onTaskTitleAndDescriptionUpdated={hasRole(UserRole.TripTaskEdit) ? ((taskId, title, description) => updateTripTaskTitle(trip.id, taskId, title, description)) : undefined}
+                    onTaskPriorityUpdated={hasRole(UserRole.TripTaskEdit) ? ((taskId, priority) => updateTripTaskPriority(trip.id, taskId, priority)) : undefined}
+                    onTaskRemoved={hasRole(UserRole.TripTaskEdit) ? ((taskId) => removeTripTask(trip.id, taskId)) : undefined} />
             )}
             <TripNavigation
                 trip={trip}

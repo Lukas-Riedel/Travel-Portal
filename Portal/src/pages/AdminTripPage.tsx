@@ -1,5 +1,6 @@
 import ExpenseSummary from "../components/ExpenseSummary.tsx"
 import NoteGroupCardGrid from "../components/NoteGroupCardGrid.tsx"
+import TaskCardBoard from "../components/TaskCardBoard.tsx"
 import TripSummary from "../components/TripSummary.tsx"
 import { useAuth } from "../contexts/AuthContext.tsx"
 import { useEvents } from "../hooks/useEvents.ts"
@@ -20,12 +21,15 @@ export default function AdminTripPage() {
     const { publishPhotosUploadingTriggeredEvent } = useEvents()
 
     const { trip: upcomingOrCurrentTrip, createTripNote, removeTripNote, createTripExpense, updateTripNoteContent,
-        updateTripExpenseDescription, updateTripExpenseValue, removeTripExpense } = useUpcomingOrCurrentTrip()
+        updateTripExpenseDescription, updateTripExpenseValue, removeTripExpense,
+        updateTripTaskTitle, updateTripTaskPriority, removeTripTask } = useUpcomingOrCurrentTrip()
     const { places: tripPlaces } = useRegularPlaces({ tripId: upcomingOrCurrentTrip?.id, include: [PlaceIncludedEntity.Categories, PlaceIncludedEntity.Dates, PlaceIncludedEntity.Notes] })
     const lastSeenBridgeXDevice = useLastSeenBridgeXDevice()
     const onlineAgents = useOnlineAgents()
     const { subscriptions } = useSubscriptions()
     const { vouchers, updateVoucherValue, removeVoucher } = useVouchers()
+
+    const upcomingOrCurrentTripTasks = upcomingOrCurrentTrip?.tasks?.filter(task => task.actionable) ?? []
 
     return hasRole(UserRole.TripRead) && hasRole(UserRole.PortalFutureRead) && (
         <>
@@ -58,6 +62,13 @@ export default function AdminTripPage() {
                     onExpenseRemoved={hasRole(UserRole.TripExpenseEdit) ? removeTripExpense : undefined}
                     onVoucherValueUpdated={hasRole(UserRole.VoucherEdit) ? updateVoucherValue : undefined}
                     onVoucherRemoved={hasRole(UserRole.VoucherEdit) ? removeVoucher : undefined} />
+            )}
+            {hasRole(UserRole.TripTaskRead) && upcomingOrCurrentTrip && upcomingOrCurrentTripTasks.length > 0 && (
+                <TaskCardBoard
+                    tasks={upcomingOrCurrentTripTasks}
+                    onTaskTitleAndDescriptionUpdated={hasRole(UserRole.TripTaskEdit) ? ((taskId, title, description) => updateTripTaskTitle(upcomingOrCurrentTrip.id, taskId, title, description)) : undefined}
+                    onTaskPriorityUpdated={hasRole(UserRole.TripTaskEdit) ? ((taskId, priority) => updateTripTaskPriority(upcomingOrCurrentTrip.id, taskId, priority)) : undefined}
+                    onTaskRemoved={hasRole(UserRole.TripTaskEdit) ? ((taskId) => removeTripTask(upcomingOrCurrentTrip.id, taskId)) : undefined} />
             )}
         </>
     )

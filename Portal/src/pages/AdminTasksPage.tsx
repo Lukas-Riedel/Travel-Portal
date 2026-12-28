@@ -36,7 +36,7 @@ export default function AdminTasksPage() {
     return hasRole(UserRole.TripTaskEdit) && (
         <>
             <TaskCardBoard
-                tasksWithTrips={tasksWithTrips}
+                tasks={tasksWithTrips}
                 onTaskTitleAndDescriptionUpdated={updateTripTaskTitle}
                 onTaskPriorityUpdated={updateTripTaskPriority}
                 onTaskRemoved={removeTripTask} />

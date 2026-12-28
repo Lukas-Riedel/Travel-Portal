@@ -6,11 +6,24 @@ import { type Task, TaskPriority } from "../types/CoreSwaggerTypes.ts"
 import CardGrid from "./CardGrid.tsx"
 import TaskCard from "./TaskCard.tsx"
 
-interface TaskCardBoardProps {
-    tasksWithTrips: { task: Task, trip: Trip }[] | null
-    onTaskTitleAndDescriptionUpdated?: (tripId: string, taskId: string, newTitle: string, newDescription?: string) => Promise<Task>
-    onTaskPriorityUpdated?: (tripId: string, taskId: string, newPriority: TaskPriority) => Promise<Task>
-    onTaskRemoved?: (tripId: string, taskId: string) => Promise<void>
+type TaskTitleAndDescriptionUpdater = (taskId: string, newTitle: string, newDescription?: string) => Promise<Task>
+type TaskPriorityUpdater = (taskId: string, newPriority: TaskPriority) => Promise<Task>
+type TaskRemover = (taskId: string) => Promise<void>
+
+type WithTripId<F> = F extends (...args: infer A) => infer R ? (tripId: string, ...args: A) => R : never
+
+interface TaskCardBoardWithTripsProps {
+    tasks: { task: Task, trip: Trip }[] | null
+    onTaskTitleAndDescriptionUpdated?: WithTripId<TaskTitleAndDescriptionUpdater>
+    onTaskPriorityUpdated?: WithTripId<TaskPriorityUpdater>
+    onTaskRemoved?: WithTripId<TaskRemover>
+}
+
+interface TaskCardBoardTasksProps {
+    tasks: Task[]
+    onTaskTitleAndDescriptionUpdated?: TaskTitleAndDescriptionUpdater
+    onTaskPriorityUpdated?: TaskPriorityUpdater
+    onTaskRemoved?: TaskRemover
 }
 
 const PRIORITY_THEME: Record<TaskPriority, { color: string; icon: React.ComponentType<{ className?: string, size?: number }> }> = {
@@ -29,10 +42,14 @@ const PRIORITY_ORDER: TaskPriority[] = [
     TaskPriority.Lowest
 ]
 
-export default function TaskCardBoard({ tasksWithTrips, onTaskTitleAndDescriptionUpdated, onTaskPriorityUpdated, onTaskRemoved }: TaskCardBoardProps) {
+const toTaskWithOptionalTrip = (item: Task | { task: Task, trip: Trip }): { task: Task, trip?: Trip } => "task" in item ? item : { task: item }
+
+export default function TaskCardBoard(props: TaskCardBoardWithTripsProps): React.ReactElement
+export default function TaskCardBoard(props: TaskCardBoardTasksProps): React.ReactElement
+export default function TaskCardBoard({ tasks, onTaskTitleAndDescriptionUpdated, onTaskPriorityUpdated, onTaskRemoved }: TaskCardBoardWithTripsProps | TaskCardBoardTasksProps) {
     const { t } = useTranslation()
 
-    const sortedTasks = tasksWithTrips ? [...tasksWithTrips].sort((a, b) => {
+    const sortedTasks = (tasks ?? []).map(toTaskWithOptionalTrip).sort((a, b) => {
         if (!a.task.deadline) {
             return 1
         }
@@ -40,7 +57,7 @@ export default function TaskCardBoard({ tasksWithTrips, onTaskTitleAndDescriptio
             return -1
         }
         return new Date(a.task.deadline).getTime() - new Date(b.task.deadline).getTime()
-    }) : []
+    })
 
     const groups = Object.groupBy(sortedTasks, item => item.task.priority)
 
@@ -71,12 +88,18 @@ export default function TaskCardBoard({ tasksWithTrips, onTaskTitleAndDescriptio
                             className="mb-6">
                             {priorityTasks.map(({ task, trip }) => (
                                 <TaskCard
-                                    key={task.id ?? `${trip.id}:${task.description}:${task.deadline}`}
+                                    key={task.id ?? `${trip?.id}:${task.description}:${task.deadline}`}
                                     task={task}
                                     trip={trip}
-                                    onTaskTitleAndDescriptionUpdated={task.id && onTaskTitleAndDescriptionUpdated ? ((taskId, newTitle, newDescription) => onTaskTitleAndDescriptionUpdated(trip.id, taskId, newTitle, newDescription)) : undefined}
-                                    onTaskPriorityUpdated={task.id && onTaskPriorityUpdated ? ((taskId, newPriority) => onTaskPriorityUpdated(trip.id, taskId, newPriority)) : undefined}
-                                    onTaskRemoved={task.id && onTaskRemoved ? ((taskId) => onTaskRemoved(trip.id, taskId)) : undefined} />
+                                    onTaskTitleAndDescriptionUpdated={task.id && onTaskTitleAndDescriptionUpdated ? ((taskId, newTitle, newDescription) => trip
+                                        ? (onTaskTitleAndDescriptionUpdated as WithTripId<TaskTitleAndDescriptionUpdater>)(trip.id, taskId, newTitle, newDescription)
+                                        : (onTaskTitleAndDescriptionUpdated as TaskTitleAndDescriptionUpdater)(taskId, newTitle, newDescription)) : undefined}
+                                    onTaskPriorityUpdated={task.id && onTaskPriorityUpdated ? ((taskId, newPriority) => trip
+                                        ? (onTaskPriorityUpdated as WithTripId<TaskPriorityUpdater>)(trip.id, taskId, newPriority)
+                                        : (onTaskPriorityUpdated as TaskPriorityUpdater)(taskId, newPriority)) : undefined}
+                                    onTaskRemoved={task.id && onTaskRemoved ? ((taskId) => trip
+                                        ? (onTaskRemoved as WithTripId<TaskRemover>)(trip.id, taskId)
+                                        : (onTaskRemoved as TaskRemover)(taskId)) : undefined} />
                             ))}
                         </CardGrid>
                     </div>
