@@ -1,22 +1,27 @@
-import { ArrowDown, ArrowUp, ChevronDown, ChevronUp, Minus } from "lucide-react"
+import { ArrowDown, ArrowUp, ChevronDown, ChevronUp, Minus, Plus } from "lucide-react"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 import { toast } from "sonner"
 
+import { usePredefinedUserInput } from "../hooks/usePredefinedUserInput.ts"
 import type { Trip } from "../types/CoreSwaggerTypes.ts"
 import { type Task, TaskPriority } from "../types/CoreSwaggerTypes.ts"
 import { cn } from "../utils/formattingUtils.ts"
+import { isTodayOrFutureDay } from "../utils/timeUtils.ts"
 import CardGrid from "./CardGrid.tsx"
 import TaskCard from "./TaskCard.tsx"
 
 type TaskTitleAndDescriptionUpdater = (taskId: string, newTitle: string, newDescription?: string) => Promise<Task>
 type TaskPriorityUpdater = (taskId: string, newPriority: TaskPriority) => Promise<Task>
 type TaskRemover = (taskId: string) => Promise<void>
+type TaskCreator = (tripId: string, title: string, priority: TaskPriority, deadline: number, notificationInterval?: number, description?: string) => Promise<Task>
 
 type WithTripId<F> = F extends (...args: infer A) => infer R ? (tripId: string, ...args: A) => R : never
 
 interface TaskCardBoardWithTripsProps {
     tasks: { task: Task, trip: Trip }[] | null
+    onTaskCreated?: TaskCreator
+    availableTrips?: Trip[]
     onTaskTitleAndDescriptionUpdated?: WithTripId<TaskTitleAndDescriptionUpdater>
     onTaskPriorityUpdated?: WithTripId<TaskPriorityUpdater>
     onTaskRemoved?: WithTripId<TaskRemover>
@@ -24,6 +29,8 @@ interface TaskCardBoardWithTripsProps {
 
 interface TaskCardBoardTasksProps {
     tasks: Task[]
+    onTaskCreated?: TaskCreator
+    availableTrips?: Trip[]
     onTaskTitleAndDescriptionUpdated?: TaskTitleAndDescriptionUpdater
     onTaskPriorityUpdated?: TaskPriorityUpdater
     onTaskRemoved?: TaskRemover
@@ -49,14 +56,27 @@ const toTaskWithOptionalTrip = (item: Task | { task: Task, trip: Trip }): { task
 
 export default function TaskCardBoard(props: TaskCardBoardWithTripsProps): React.ReactElement
 export default function TaskCardBoard(props: TaskCardBoardTasksProps): React.ReactElement
-export default function TaskCardBoard({ tasks, onTaskTitleAndDescriptionUpdated, onTaskPriorityUpdated, onTaskRemoved }: TaskCardBoardWithTripsProps | TaskCardBoardTasksProps) {
+export default function TaskCardBoard({ tasks, onTaskCreated, availableTrips, onTaskTitleAndDescriptionUpdated, onTaskPriorityUpdated, onTaskRemoved }: TaskCardBoardWithTripsProps | TaskCardBoardTasksProps) {
     const { t } = useTranslation()
+    const { showCreateTripTaskToast } = usePredefinedUserInput()
     const [draggedTask, setDraggedTask] = useState<{ task: Task, trip?: Trip } | null>(null)
     const [dragOverPriority, setDragOverPriority] = useState<TaskPriority | null>(null)
 
-    const updateTaskPriority = (trip: Trip | undefined, taskId: string, newPriority: TaskPriority) => trip
+    const onTaskPriorityUpdatedImpl = (trip: Trip | undefined, taskId: string, newPriority: TaskPriority) => trip
         ? (onTaskPriorityUpdated as WithTripId<TaskPriorityUpdater>)(trip.id, taskId, newPriority)
         : (onTaskPriorityUpdated as TaskPriorityUpdater)(taskId, newPriority)
+
+    const handleTaskCreated = (taskPriority: TaskPriority) => {
+        if (onTaskCreated) {
+            showCreateTripTaskToast(availableTrips ?? [], taskPriority, (tripId, title, priority, deadline, notificationInterval, description) => {
+                if (!isTodayOrFutureDay(deadline)) {
+                    return Promise.reject("Deadline must be in the future.")
+                }
+
+                return onTaskCreated(tripId, title, priority, deadline.getTime() / 1000, notificationInterval, description)
+            })
+        }
+    }
 
     const handleDragEnded = () => {
         setDraggedTask(null)
@@ -65,7 +85,7 @@ export default function TaskCardBoard({ tasks, onTaskTitleAndDescriptionUpdated,
 
     const handleDropped = (priority: TaskPriority) => {
         if (draggedTask?.task.id && draggedTask.task.priority !== priority) {
-            toast.promise(updateTaskPriority(draggedTask.trip, draggedTask.task.id, priority), {
+            toast.promise(onTaskPriorityUpdatedImpl(draggedTask.trip, draggedTask.task.id, priority), {
                 loading: t("general.prompt.loading"),
                 success: t("task.prompt.update.priority.confirmed"),
                 error: t("task.prompt.update.priority.failed")
@@ -121,6 +141,13 @@ export default function TaskCardBoard({ tasks, onTaskTitleAndDescriptionUpdated,
                             <span className="ml-auto text-xs bg-gray-200/60 dark:bg-gray-800 text-gray-600 dark:text-gray-400 font-medium px-2 py-0.5 rounded-full">
                                 {priorityTasks.length}
                             </span>
+                            {onTaskCreated && (
+                                <button
+                                    onClick={() => handleTaskCreated(priority)}
+                                    className="btn-ghost-success">
+                                    <Plus size={16} />
+                                </button>
+                            )}
                         </div>
                         <CardGrid
                             rowSize={1}
@@ -142,7 +169,7 @@ export default function TaskCardBoard({ tasks, onTaskTitleAndDescriptionUpdated,
                                         onTaskTitleAndDescriptionUpdated={task.id && onTaskTitleAndDescriptionUpdated ? ((taskId, newTitle, newDescription) => trip
                                             ? (onTaskTitleAndDescriptionUpdated as WithTripId<TaskTitleAndDescriptionUpdater>)(trip.id, taskId, newTitle, newDescription)
                                             : (onTaskTitleAndDescriptionUpdated as TaskTitleAndDescriptionUpdater)(taskId, newTitle, newDescription)) : undefined}
-                                        onTaskPriorityUpdated={task.id && onTaskPriorityUpdated ? ((taskId, newPriority) => updateTaskPriority(trip, taskId, newPriority)) : undefined}
+                                        onTaskPriorityUpdated={task.id && onTaskPriorityUpdated ? ((taskId, newPriority) => onTaskPriorityUpdatedImpl(trip, taskId, newPriority)) : undefined}
                                         onTaskRemoved={task.id && onTaskRemoved ? ((taskId) => trip
                                             ? (onTaskRemoved as WithTripId<TaskRemover>)(trip.id, taskId)
                                             : (onTaskRemoved as TaskRemover)(taskId)) : undefined} />

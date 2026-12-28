@@ -1495,7 +1495,7 @@ export const usePredefinedUserInput = (): UsePredefinedUserInputResult => {
             t("day.prompt.copy.failed")
         )
 
-    const showCreateTripTaskToast = (trips: Trip[], createTripTask: (tripId: string, title: string, priority: TaskPriority, deadline: Date, notificationInterval?: number, description?: string) => Promise<Task>) =>
+    const showCreateTripTaskToast = (trips: Trip[], priority: TaskPriority, createTripTask: (tripId: string, title: string, priority: TaskPriority, deadline: Date, notificationInterval?: number, description?: string) => Promise<Task>) =>
         showFormToast(
             t("task.prompt.create.message"),
             [
@@ -1506,7 +1506,8 @@ export const usePredefinedUserInput = (): UsePredefinedUserInputResult => {
                     options: trips.map(trip => ({
                         id: trip.id,
                         name: getTripFullName(trip)
-                    }))
+                    })),
+                    disabled: trips.length === 1
                 },
                 {
                     type: "text",
@@ -1521,15 +1522,6 @@ export const usePredefinedUserInput = (): UsePredefinedUserInputResult => {
                     maxLength: 400
                 },
                 {
-                    type: "select",
-                    label: t("task.label.priority"),
-                    required: true,
-                    options: Object.values(TaskPriority).map(priority => ({
-                        id: priority,
-                        name: t(`task.priority.${priority}`)
-                    }))
-                },
-                {
                     type: "datetime-local",
                     label: t("task.label.deadline"),
                     required: true
@@ -1541,8 +1533,8 @@ export const usePredefinedUserInput = (): UsePredefinedUserInputResult => {
                     options: [3600, 21600, 43200, 86400, 259200, 604800].map(interval => ({ id: `${interval}`, name: formatDuration(interval) })),
                 },
             ] as const,
-            (tripId: string, title: string, description: string | undefined, priority: string, deadline: string, notificationInterval: string) =>
-                createTripTask(tripId, title, priority as TaskPriority, new Date(deadline), notificationInterval ? parseInt(notificationInterval) : undefined, description),
+            (tripId: string, title: string, description: string | undefined, deadline: string, notificationInterval: string) =>
+                createTripTask(tripId, title, priority, new Date(deadline), notificationInterval ? parseInt(notificationInterval) : undefined, description),
             t("task.prompt.create.confirmed"),
             t("task.prompt.create.failed")
         )

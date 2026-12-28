@@ -22,7 +22,7 @@ export default function AdminTripPage() {
 
     const { trip: upcomingOrCurrentTrip, createTripNote, removeTripNote, createTripExpense, updateTripNoteContent,
         updateTripExpenseDescription, updateTripExpenseValue, removeTripExpense,
-        updateTripTaskTitle, updateTripTaskPriority, removeTripTask } = useUpcomingOrCurrentTrip()
+        updateTripTaskTitle, updateTripTaskPriority, removeTripTask, createTripTask } = useUpcomingOrCurrentTrip()
     const { places: tripPlaces } = useRegularPlaces({ tripId: upcomingOrCurrentTrip?.id, include: [PlaceIncludedEntity.Categories, PlaceIncludedEntity.Dates, PlaceIncludedEntity.Notes] })
     const lastSeenBridgeXDevice = useLastSeenBridgeXDevice()
     const onlineAgents = useOnlineAgents()
@@ -66,6 +66,8 @@ export default function AdminTripPage() {
             {hasRole(UserRole.TripTaskRead) && upcomingOrCurrentTrip && upcomingOrCurrentTripTasks.length > 0 && (
                 <TaskCardBoard
                     tasks={upcomingOrCurrentTripTasks}
+                    availableTrips={[upcomingOrCurrentTrip]}
+                    onTaskCreated={hasRole(UserRole.TripTaskEdit) ? createTripTask : undefined}
                     onTaskTitleAndDescriptionUpdated={hasRole(UserRole.TripTaskEdit) ? ((taskId, title, description) => updateTripTaskTitle(upcomingOrCurrentTrip.id, taskId, title, description)) : undefined}
                     onTaskPriorityUpdated={hasRole(UserRole.TripTaskEdit) ? ((taskId, priority) => updateTripTaskPriority(upcomingOrCurrentTrip.id, taskId, priority)) : undefined}
                     onTaskRemoved={hasRole(UserRole.TripTaskEdit) ? ((taskId) => removeTripTask(upcomingOrCurrentTrip.id, taskId)) : undefined} />

@@ -51,7 +51,7 @@ export default function TripPage() {
     const { trip, removeTrip, moveTrip, loadTrip, updateTripName, removeTripHighlight, updateTripMainHighlight,
         createTripExpense, updateTripExpenseDescription, updateTripExpenseValue, updateTripNoteContent,
         removeTripExpense, createTripNote, removeTripNote, updateTripHighlightTier, refreshTripHighlights,
-        updateTripTaskTitle, updateTripTaskPriority, removeTripTask } = useTrip(tripId)
+        updateTripTaskTitle, updateTripTaskPriority, removeTripTask, createTripTask } = useTrip(tripId)
     const onlineAgents = useOnlineAgents()
     const { trips: candidateTrips } = useCandidateTrips()
     const { trips: regularTrips } = useRegularTrips()
@@ -151,6 +151,8 @@ export default function TripPage() {
             {hasRole(UserRole.TripTaskRead) && trip && tripTasks.length > 0 && (
                 <TaskCardBoard
                     tasks={tripTasks}
+                    availableTrips={[trip]}
+                    onTaskCreated={hasRole(UserRole.TripTaskEdit) ? createTripTask : undefined}
                     onTaskTitleAndDescriptionUpdated={hasRole(UserRole.TripTaskEdit) ? ((taskId, title, description) => updateTripTaskTitle(trip.id, taskId, title, description)) : undefined}
                     onTaskPriorityUpdated={hasRole(UserRole.TripTaskEdit) ? ((taskId, priority) => updateTripTaskPriority(trip.id, taskId, priority)) : undefined}
                     onTaskRemoved={hasRole(UserRole.TripTaskEdit) ? ((taskId) => removeTripTask(trip.id, taskId)) : undefined} />
