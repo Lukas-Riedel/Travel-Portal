@@ -48,10 +48,7 @@ export default function TaskCardBoard({ tasksWithTrips, onTaskTitleAndDescriptio
         <div
             className="grid grid-cols-1 md:grid-cols-5 gap-4 text-sm w-full my-6 items-start">
             {PRIORITY_ORDER.map(priority => {
-                if (!groups[priority]) {
-                    return null
-                }
-
+                const priorityTasks = groups[priority] ?? []
                 const { color, icon: Icon } = PRIORITY_THEME[priority]
                 return (
                     <div
@@ -66,13 +63,13 @@ export default function TaskCardBoard({ tasksWithTrips, onTaskTitleAndDescriptio
                                 {t(`task.priority.${priority}`)}
                             </h2>
                             <span className="ml-auto text-xs bg-gray-200/60 dark:bg-gray-800 text-gray-600 dark:text-gray-400 font-medium px-2 py-0.5 rounded-full">
-                                {groups[priority].length}
+                                {priorityTasks.length}
                             </span>
                         </div>
                         <CardGrid
                             rowSize={1}
                             className="mb-6">
-                            {groups[priority].map(({ task, trip }) => (
+                            {priorityTasks.map(({ task, trip }) => (
                                 <TaskCard
                                     key={task.id ?? `${trip.id}:${task.description}:${task.deadline}`}
                                     task={task}
