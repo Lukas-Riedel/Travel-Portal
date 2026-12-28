@@ -115,7 +115,9 @@ export const usePredefinedUserInput = (): UsePredefinedUserInputResult => {
                     }))
                 }
             ] as const,
-            switchLanguage
+            switchLanguage,
+            t("general.prompt.language.confirmed"),
+            t("general.prompt.language.failed")
         )
 
     const showCreateLifestyleIntakeToast = (createLifestyleEvent: (content: string, timestamp: Date, calories?: number) => Promise<LifestyleEvent>) =>

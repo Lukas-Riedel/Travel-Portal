@@ -53,7 +53,9 @@
                 "failed": "Při odhlašování došlo k chybě"
             },
             "language": {
-                "message": "Vyber jazyk:"
+                "message": "Vyber jazyk:",
+                "confirmed": "Jazyk byl změněn",
+                "failed": "Při změně jazyka došlo k chybě"
             },
             "confirm": "Ano",
             "confirmed": "Akce byla úspěšně provedena",
