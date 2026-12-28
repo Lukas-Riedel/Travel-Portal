@@ -14,7 +14,8 @@
             "trip": "Trip",
             "year": "Year",
             "category": "Category",
-            "entity": "Entity"
+            "entity": "Entity",
+            "showMore": "Show more ({{count}})"
         },
         "format": {
             "time": "h:mm a",

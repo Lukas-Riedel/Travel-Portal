@@ -151,6 +151,7 @@ export default function TaskCardBoard({ tasks, onTaskCreated, availableTrips, on
                         </div>
                         <CardGrid
                             rowSize={1}
+                            limit={3}
                             className="mb-6">
                             {priorityTasks.map(({ task, trip }) => (
                                 <div

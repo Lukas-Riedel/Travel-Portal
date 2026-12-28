@@ -1,5 +1,6 @@
 import { ArrowLeft, ArrowRight } from "lucide-react"
 import { Children, useCallback, useEffect, useRef, useState } from "react"
+import { useTranslation } from "react-i18next"
 
 import { cn } from "../utils/formattingUtils.ts"
 import LoadingCard from "./LoadingCard.tsx"
@@ -8,10 +9,12 @@ interface CardGridProps {
     children?: React.ReactNode
     rowSize: number
     columnSize?: number
+    limit?: number
     className?: string
 }
 
-export default function CardGrid({ children, rowSize, columnSize, className = "my-6" }: CardGridProps) {
+export default function CardGrid({ children, rowSize, columnSize, limit, className = "my-6" }: CardGridProps) {
+    const { t } = useTranslation()
     // TODO: Rewrite to CSS.
     const getRealRowSize = useCallback((width: number) => {
         if (width < 640) {
@@ -29,6 +32,7 @@ export default function CardGrid({ children, rowSize, columnSize, className = "m
     const [gridTemplateColumns, setGridTemplateColumns] = useState(rowSize)
     const gridRef = useRef<HTMLDivElement | null>(null)
     const [currentPage, setCurrentPage] = useState(1)
+    const [expanded, setExpanded] = useState(false)
 
     useEffect(() => {
         const gridElement = gridRef.current
@@ -47,6 +51,7 @@ export default function CardGrid({ children, rowSize, columnSize, className = "m
 
     const childrenArray = Children.toArray(children)
     const totalPages = columnSize ? Math.ceil(childrenArray.length / (rowSize * columnSize)) : 1
+    const hiddenCount = limit !== undefined && !columnSize && !expanded ? Math.max(0, childrenArray.length - limit) : 0
 
     useEffect(() => {
         setCurrentPage(1)
@@ -58,10 +63,17 @@ export default function CardGrid({ children, rowSize, columnSize, className = "m
                 ref={gridRef}
                 className={cn("grid gap-4 text-sm w-full", className)}
                 style={{ gridTemplateColumns: `repeat(${gridTemplateColumns}, minmax(0, 1fr))` }}>
-                {(columnSize && childrenArray.length > 0 ? childrenArray.slice((currentPage - 1) * rowSize * columnSize, currentPage * rowSize * columnSize) : children) || Array.from({ length: gridTemplateColumns }, (_, index) => (
+                {(columnSize && childrenArray.length > 0 ? childrenArray.slice((currentPage - 1) * rowSize * columnSize, currentPage * rowSize * columnSize) : hiddenCount > 0 ? childrenArray.slice(0, limit) : children) || Array.from({ length: gridTemplateColumns }, (_, index) => (
                     <LoadingCard key={index} />
                 ))}
             </div>
+            {hiddenCount > 0 && (
+                <button
+                    onClick={() => setExpanded(true)}
+                    className="w-full py-1.5 rounded text-sm font-medium text-gray-700 hover:bg-gray-100 transition-colors">
+                    {t("general.label.showMore", { count: hiddenCount })}
+                </button>
+            )}
             {columnSize && totalPages > 1 && (
                 <div className="flex justify-center items-stretch gap-1 mt-4 flex-wrap">
                     <button
