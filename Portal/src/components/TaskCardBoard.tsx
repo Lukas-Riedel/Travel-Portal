@@ -108,8 +108,7 @@ export default function TaskCardBoard({ tasks, onTaskCreated, availableTrips, on
     const groups = Object.groupBy(sortedTasks, item => item.task.priority)
 
     return (
-        <div
-            className="grid grid-cols-1 md:grid-cols-5 gap-4 text-sm w-full my-6">
+        <div className="grid grid-cols-1 md:grid-cols-5 gap-4 text-sm w-full my-6">
             {PRIORITY_ORDER.map(priority => {
                 const priorityTasks = groups[priority] ?? []
                 const { color, icon: Icon } = PRIORITY_THEME[priority]

@@ -68,7 +68,7 @@ export default function CardGrid({ children, rowSize, columnSize, limit, classNa
             {hiddenCount > 0 && (
                 <button
                     onClick={() => setExpanded(true)}
-                    className="btn-chip flex justify-center w-full">
+                    className="btn-expand">
                     <ChevronDown size={14} />
                 </button>
             )}
