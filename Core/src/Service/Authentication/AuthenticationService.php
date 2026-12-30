@@ -27,6 +27,9 @@
         private const USER_ROLES_CACHE_KEY_FORMAT = "AuthenticationService:UserRoles:%s";
         private const USER_ROLES_CACHE_TTL = 300;
 
+        private const USERS_WITH_ROLE_CACHE_KEY_FORMAT = "AuthenticationService:UsersWithRole:%s";
+        private const USERS_WITH_ROLE_CACHE_TTL = 300;
+
         private readonly HttpClient $httpClient;
         private readonly CacheClient $distributedCacheClient;
 
@@ -45,11 +48,27 @@
         }
 
         public function getUserIdsWithRole(UserRole $role) : array {
+            return array_column($this->fetchUsersWithRole($role), "id");
+        }
+
+        public function getUsersWithRole(UserRole $role) : array {
+            $cacheKey = sprintf(self::USERS_WITH_ROLE_CACHE_KEY_FORMAT, $role->value);
+
+            $users = $this->distributedCacheClient->get($cacheKey);
+            if ($users === null) {
+                $users = $this->fetchUsersWithRole($role);
+                $this->distributedCacheClient->set($cacheKey, $users, self::USERS_WITH_ROLE_CACHE_TTL);
+            }
+
+            return array_map(fn($user) => new User($user["id"], $user["name"]), $users);
+        }
+
+        private function fetchUsersWithRole(UserRole $role) : array {
             $response = $this->httpClient->executeRequest(HttpMethod::GET, $this->getIamBaseUrl() . sprintf(self::USERS_WITH_ROLE_API_ENDPOINT_PATH_FORMAT, $role->value),
                 array("Authorization: Bearer " . $this->getServiceAccessToken()));
                 
             if (!is_array($response)) {
-                throw new \RuntimeException("The response with user identifiers is not an array. Response: " . json_encode($response));
+                throw new \RuntimeException("The response with users is not an array. Response: " . json_encode($response));
             }
 
             return $response;

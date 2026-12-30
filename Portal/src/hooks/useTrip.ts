@@ -1,5 +1,6 @@
 import {
     createTripExpense,
+    createTripExpenseDebtor,
     createTripHighlight,
     createTripNote,
     createTripTask,
@@ -41,7 +42,12 @@ export const useTrip = (tripId?: string): UseTripResult => {
         updateTripMainHighlight: (highlightId: string) => updateTripMainHighlight(tripId!, highlightId).then(revalidateResponse),
         updateTripHighlightTier: (highlightId: string, tier: HighlightTier) =>
             updateHighlightTier(highlightId, tier).then(revalidateResponse),
-        createTripExpense: (type: ExpenseType, description: string, value: number, currency: ExpenseCurrency, subscriptionId?: string) => createTripExpense(tripId!, type, description, value, currency, subscriptionId).then(revalidateResponse),
+        createTripExpense: (type: ExpenseType, description: string, value: number, currency: ExpenseCurrency, subscriptionId?: string, debtorIds?: string[]) => createTripExpense(tripId!, type, description, value, currency, subscriptionId)
+            .then(async expense => {
+                await Promise.all((debtorIds ?? []).map(debtorId => createTripExpenseDebtor(tripId!, expense.id, debtorId)))
+                return expense
+            })
+            .then(revalidateResponse),
         removeTripExpense: (expenseId: string) => removeTripExpense(tripId!, expenseId).then(revalidateResponse),
         updateTripExpenseDescription: (expenseId: string, description: string) => updateTripExpenseDescription(tripId!, expenseId, description).then(revalidateResponse),
         updateTripExpenseValue: (expenseId: string, value: number, currency: ExpenseCurrency) => updateTripExpenseValue(tripId!, expenseId, value, currency).then(revalidateResponse),

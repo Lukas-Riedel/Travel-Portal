@@ -10,5 +10,6 @@ export enum AdminMenuTabName {
     Regions = "regions",
     Documents = "documents",
     Vouchers = "vouchers",
-    Tasks = "tasks"
+    Tasks = "tasks",
+    Debts = "debts"
 }

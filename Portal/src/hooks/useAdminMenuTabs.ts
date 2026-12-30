@@ -2,6 +2,7 @@ import {
     Backpack,
     CircleDollarSign,
     FileText,
+    HandCoins,
     ListChecks,
     MapIcon,
     MapPin,
@@ -108,6 +109,13 @@ export function useAdminMenuTabs(): UseAdminMenuTabsResult {
             icon: ListChecks,
             to: getAdminNavigationTarget(AdminMenuTabName.Tasks),
             enabled: hasRole(UserRole.TripTaskEdit)
+        },
+        {
+            name: AdminMenuTabName.Debts,
+            label: t("menu.tab.label.debts"),
+            icon: HandCoins,
+            to: getAdminNavigationTarget(AdminMenuTabName.Debts),
+            enabled: hasRole(UserRole.TripExpenseDebtEdit)
         }
     ]
 }

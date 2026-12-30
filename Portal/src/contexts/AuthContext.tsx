@@ -82,6 +82,7 @@ export const AuthProvider = ({ children, initialAuth, defaultUsername }: AuthPro
         <AuthContext.Provider value={{
             hasRole,
             isLoggedIn,
+            userId: isLoggedIn ? decodedAccessToken?.sub : undefined,
             username: isLoggedIn ? username ?? undefined : undefined,
             login,
             logout: async () => setAuth(await logoutFromServer())

@@ -13,6 +13,22 @@ export const getIamResponseWithRefresh = async (refreshToken) =>
         refreshToken,
     }).then(extractData)
 
+export const getIamResponseWithClientCredentials = async (clientId, clientSecret) =>
+    iamClient.post("token", {
+        clientId,
+        clientSecret,
+    }).then(extractData)
+
+export const listUsersWithRole = async (role, accessToken) =>
+    iamClient.get("users", {
+        params: {
+            role,
+        },
+        headers: {
+            Authorization: `Bearer ${accessToken}`,
+        },
+    }).then(extractData)
+
 export const getUserRoles = async (userId, accessToken) =>
     iamClient.get(`users/${encodeURIComponent(userId)}/roles`, {
         headers: {

@@ -732,6 +732,16 @@ export const updateTripExpenseValue = async (tripId: string, expenseId: string, 
 export const removeTripExpense = async (tripId: string, expenseId: string): Promise<void> =>
     coreClient.delete(`trips/${tripId}/expenses/${expenseId}`)
 
+export const createTripExpenseDebtor = async (tripId: string, expenseId: string, userId: string): Promise<Expense> =>
+    coreClient.post<Expense>(`trips/${tripId}/expenses/${expenseId}/debtors`,
+        {
+            userId
+        }
+    ).then(extractData)
+
+export const removeTripExpenseDebtor = async (tripId: string, expenseId: string, userId: string): Promise<void> =>
+    coreClient.delete(`trips/${tripId}/expenses/${expenseId}/debtors/${userId}`)
+
 export const logFlight = async (flight: string, from: string, to: string, scheduledDeparture: number,
     scheduledArrival?: number, actualDeparture?: number, actualArrival?: number, fromCode?: string, toCode?: string, aircraft?: string, registration?: string): Promise<Flight> =>
     coreClient.post<Flight>("flights?type=" + FlightType.Logged,

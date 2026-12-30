@@ -34,6 +34,7 @@ import {
     type TimeTrackingEvent,
     type TimeTrackingEventType,
     type Trip,
+    type User,
     type Voucher
 } from "../types/CoreSwaggerTypes.ts"
 import type { Highlightable } from "../types/Highlightable.ts"
@@ -311,7 +312,7 @@ export const usePredefinedUserInput = (): UsePredefinedUserInputResult => {
             t("album.prompt.update.cover.failed")
         )
 
-    const showCreateExpenseToast = (subscriptions: Subscription[], vouchers: Voucher[], createExpense: (subscriptionId?: string) => Promise<Expense>, updateVoucherValue?: (voucherId: string, value: number) => Promise<Voucher>, removeVoucher?: (voucherId: string) => Promise<void>) =>
+    const showCreateExpenseToast = (subscriptions: Subscription[], vouchers: Voucher[], debtorCandidates: User[], createExpense: (subscriptionId?: string, debtorIds?: string[]) => Promise<Expense>, updateVoucherValue?: (voucherId: string, value: number) => Promise<Voucher>, removeVoucher?: (voucherId: string) => Promise<void>) =>
         showFormToast(
             t("expense.prompt.create.message"),
             [
@@ -334,9 +335,19 @@ export const usePredefinedUserInput = (): UsePredefinedUserInputResult => {
                             ? t("voucher.format.expirable", { issuer: voucher.issuer, value: voucher.value, currency: voucher.currency, expiration: format(fromUnixTime(voucher.expiration), t("general.format.date.year.included")) })
                             : t("voucher.format.nonexpirable", { issuer: voucher.issuer, value: voucher.value, currency: voucher.currency }),
                     }))
-                }
+                },
+                debtorCandidates.length > 0 ? {
+                    type: "select",
+                    required: false,
+                    label: t("expense.prompt.create.label.debtors"),
+                    multiple: true,
+                    options: debtorCandidates.map(debtor => ({
+                        id: debtor.id,
+                        name: debtor.name
+                    }))
+                } : undefined
             ],
-            (subscriptionId: string | undefined, voucherId: string | undefined) => createExpense(subscriptionId)
+            (subscriptionId: string | undefined, voucherId: string | undefined, debtorIds: string | string[] | undefined) => createExpense(subscriptionId, [debtorIds ?? []].flat().filter(Boolean))
                 .then(async expense => {
                     if (voucherId) {
                         const voucher = vouchers.find(voucher => voucher.id === voucherId)
@@ -408,6 +419,14 @@ export const usePredefinedUserInput = (): UsePredefinedUserInputResult => {
             removeExpense,
             t("expense.prompt.remove.confirmed"),
             t("expense.prompt.remove.failed")
+        )
+
+    const showSettleDebtsToast = (settleDebts: () => Promise<void>) =>
+        showConfirmToast(
+            t("debt.prompt.settle.message"),
+            settleDebts,
+            t("debt.prompt.settle.confirmed"),
+            t("debt.prompt.settle.failed")
         )
 
     const showCreateNoteToast = (createNote: (() => Promise<Note>) | ((content: string) => Promise<Note>)) =>
@@ -1682,6 +1701,7 @@ export const usePredefinedUserInput = (): UsePredefinedUserInputResult => {
         showUpdateExpenseValueToast,
         showUpdateExpenseDescriptionToast,
         showRemoveExpenseToast,
+        showSettleDebtsToast,
         showCreateNoteToast,
         showRemoveNoteToast,
         showCreateAirlineToast,

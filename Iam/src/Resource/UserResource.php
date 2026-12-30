@@ -31,7 +31,7 @@
             
             $role = $this->requireQueryParameter($request, "role");
 
-            return $this->userService->getUserIdsWithRole(UserRole::from($role));
+            return $this->userService->getUsersWithRole(UserRole::from($role));
         }
 
         public function listUserRoles(Request $request, Response $response, array $routeArguments) : mixed {

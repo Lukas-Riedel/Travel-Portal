@@ -2,16 +2,21 @@
     namespace Core\Service\Expense;
 
     use Common\Client\Encryption\EncryptionClient;
+    use Common\Service\Authentication\UserRole;
     use Core\Client\Database\DatabaseClient;
+    use Core\Service\Authentication\AuthenticationService;
+    use Core\Service\Authentication\User;
 
     class ExpenseMapper {
 
         private readonly DatabaseClient $databaseClient;
         private readonly EncryptionClient $encryptionClient;
+        private readonly AuthenticationService $authenticationService;
 
-        public function __construct(DatabaseClient $databaseClient, EncryptionClient $encryptionClient) {
+        public function __construct(DatabaseClient $databaseClient, EncryptionClient $encryptionClient, AuthenticationService $authenticationService) {
             $this->databaseClient = $databaseClient;
             $this->encryptionClient = $encryptionClient;
+            $this->authenticationService = $authenticationService;
         }
 
         public function selectAllVouchers() : array {
@@ -69,7 +74,8 @@
                     
                     return new Expense($expenseRow["id"], $expenseRow["description"], $expenseRow["value"], ExpenseCurrency::from($expenseRow["currency"]),
                         $expenseRow["exchange_rate"], ExpenseType::from($expenseRow["type"]), $mainCurrencyValue,
-                        $expenseRow["subscription_id"] === null ? null : $this->selectSubscription($expenseRow["subscription_id"]));
+                        $expenseRow["subscription_id"] === null ? null : $this->selectSubscription($expenseRow["subscription_id"]),
+                        $this->selectDebtors($expenseRow["id"]));
                 });
         }
 
@@ -96,7 +102,67 @@
 
             return new Expense($expenseRow["id"], $expenseRow["description"], $expenseRow["value"],
                 ExpenseCurrency::from($expenseRow["currency"]), $expenseRow["exchange_rate"], ExpenseType::from($expenseRow["type"]),
-                $mainCurrencyValue, $expenseRow["subscription_id"] === null ? null : $this->selectSubscription($expenseRow["subscription_id"]));
+                $mainCurrencyValue, $expenseRow["subscription_id"] === null ? null : $this->selectSubscription($expenseRow["subscription_id"]),
+                $this->selectDebtors($expenseId));
+        }
+
+        public function selectDebtors(string $expenseId) : array {
+            $sql = <<<'SQL'
+                SELECT user_id
+                FROM expense_debtor
+                WHERE expense_id = ?
+            SQL;
+
+            $userIds = $this->databaseClient
+                ->statementBuilder($sql)
+                ->withParameters($expenseId)
+                ->getResultSetForColumn("user_id");
+
+            if (count($userIds) === 0) {
+                return array();
+            }
+
+            $userNames = array();
+            foreach ($this->authenticationService->getUsersWithRole(UserRole::TripExpenseDebtRead) as $user) {
+                $userNames[$user->getId()] = $user->getName();
+            }
+
+            $debtors = array_map(fn($userId) => new User($userId, $userNames[$userId] ?? $userId), $userIds);
+            usort($debtors, fn($a, $b) => strcmp($a->getName(), $b->getName()));
+            return $debtors;
+        }
+
+        public function insertDebtor(string $expenseId, string $userId) : void {
+            $sql = <<<'SQL'
+                INSERT INTO expense_debtor (
+                    expense_id,
+                    user_id
+                )
+                VALUES (
+                    ?,
+                    ?
+                )
+                ON CONFLICT DO NOTHING
+            SQL;
+
+            $this->databaseClient
+                ->statementBuilder($sql)
+                ->withParameters($expenseId, $userId)
+                ->execute();
+        }
+
+        public function deleteDebtor(string $expenseId, string $userId) : int {
+            $sql = <<<'SQL'
+                DELETE
+                FROM expense_debtor
+                WHERE expense_id = ?
+                    AND user_id = ?
+            SQL;
+
+            return $this->databaseClient
+                ->statementBuilder($sql)
+                ->withParameters($expenseId, $userId)
+                ->execute();
         }
 
         public function selectSubscription(string $subscriptionId) : ?Subscription {

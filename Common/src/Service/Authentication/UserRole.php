@@ -61,6 +61,8 @@
         case TripEdit = "trip.edit";
         case TripExpenseRead = "trip.expense.read";
         case TripExpenseEdit = "trip.expense.edit";
+        case TripExpenseDebtRead = "trip.expense.debt.read";
+        case TripExpenseDebtEdit = "trip.expense.debt.edit";
         case TripNoteRead = "trip.note.read";
         case TripNoteEdit = "trip.note.edit";
         case TripHighlightRead = "trip.highlight.read";

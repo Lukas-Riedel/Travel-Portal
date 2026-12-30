@@ -10,5 +10,6 @@ export enum StaticNavigationTarget {
     Tracker,
     Admin,
     Chat,
-    Lifestyle
+    Lifestyle,
+    Debts
 }

@@ -1,6 +1,8 @@
 import { withAccessToken } from "../lib/serverRequestContext.server.ts"
+import { listUsersWithRole } from "../lib/users.server.ts"
 import { candidatePlacesQuery } from "../queries/candidatePlacesQuery.ts"
 import { candidateTripsQuery } from "../queries/candidateTripsQuery.ts"
+import { debtorCandidatesQuery } from "../queries/debtorCandidatesQuery.ts"
 import { devicesQuery } from "../queries/devicesQuery.ts"
 import { regularPlacesQuery } from "../queries/regularPlacesQuery.ts"
 import { regularTripsQuery } from "../queries/regularTripsQuery.ts"
@@ -31,9 +33,10 @@ export async function loader({ context, params }: LoaderProps): Promise<PageLoad
     const agentDevices = devicesQuery({ type: DeviceType.Agent })
     const subscriptions = subscriptionsQuery()
     const vouchers = vouchersQuery()
+    const debtorCandidates = debtorCandidatesQuery()
 
     return withAccessToken(context.authSession?.accessToken, async () => {
-        const [tripResult, regularPlacesResult, candidatePlacesResult, candidateTripsResult, regularTripsResult, agentDevicesResult, subscriptionsResult, vouchersResult] = await Promise.all([
+        const [tripResult, regularPlacesResult, candidatePlacesResult, candidateTripsResult, regularTripsResult, agentDevicesResult, subscriptionsResult, vouchersResult, debtorCandidatesResult] = await Promise.all([
             hasRole(roles, UserRole.TripRead) ? loadEntity(() => trip.queryFn()) : undefined,
             hasRole(roles, UserRole.PlaceRead) ? loadOptional(() => regularPlaces.queryFn()) : undefined,
             hasRole(roles, UserRole.PlaceRead) ? loadOptional(() => candidatePlaces.queryFn()) : undefined,
@@ -41,7 +44,8 @@ export async function loader({ context, params }: LoaderProps): Promise<PageLoad
             hasRole(roles, UserRole.TripRead) ? loadOptional(() => regularTrips.queryFn()) : undefined,
             hasRole(roles, UserRole.DeviceRead) ? loadOptional(() => agentDevices.queryFn()) : undefined,
             hasRole(roles, UserRole.SubscriptionRead) ? loadOptional(() => subscriptions.queryFn()) : undefined,
-            hasRole(roles, UserRole.VoucherRead) ? loadOptional(() => vouchers.queryFn()) : undefined
+            hasRole(roles, UserRole.VoucherRead) ? loadOptional(() => vouchers.queryFn()) : undefined,
+            hasRole(roles, UserRole.TripExpenseDebtEdit) ? loadOptional(() => listUsersWithRole(UserRole.TripExpenseDebtRead)) : undefined
         ])
 
         return {
@@ -53,7 +57,8 @@ export async function loader({ context, params }: LoaderProps): Promise<PageLoad
                 [getQueryDataKey(regularTrips.queryKey)]: regularTripsResult ?? null,
                 [getQueryDataKey(agentDevices.queryKey)]: agentDevicesResult ?? null,
                 [getQueryDataKey(subscriptions.queryKey)]: subscriptionsResult ?? null,
-                [getQueryDataKey(vouchers.queryKey)]: vouchersResult ?? null
+                [getQueryDataKey(vouchers.queryKey)]: vouchersResult ?? null,
+                [getQueryDataKey(debtorCandidates.queryKey)]: debtorCandidatesResult ?? null
             }
         }
     })

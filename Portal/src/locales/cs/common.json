@@ -578,6 +578,7 @@
             "plan": "Plán",
             "tracker": "Sledování času",
             "lifestyle": "Životní styl",
+            "debts": "Dluhy",
             "admin": "Admin",
             "chat": "Asistent",
             "language": "Jazyk"
@@ -596,6 +597,7 @@
                 "documents": "Dokumenty",
                 "vouchers": "Poukazy",
                 "tasks": "Úkoly",
+                "debts": "Dluhy",
                 "consideredPlaces": "Zvažovaná místa",
                 "visitedPlaces": "Navštívená místa",
                 "consideredTrips": "Návrhy výletů",
@@ -954,7 +956,8 @@
                 "message": "Opravdu chceš vytvořit nový výdaj?",
                 "label": {
                     "subscription": "Předplatné",
-                    "voucher": "Poukaz"
+                    "voucher": "Poukaz",
+                    "debtors": "Dlužníci"
                 },
                 "confirmed": "Výdaj byl úspěšně vytvořen",
                 "failed": "Nepodařilo se vytvořit výdaj"
@@ -979,6 +982,23 @@
                 "message": "Opravdu chceš odstranit tento výdaj?",
                 "confirmed": "Výdaj byl úspěšně odstraněn",
                 "failed": "Nepodařilo se odstranit výdaj"
+            }
+        }
+    },
+    "debt": {
+        "label": {
+            "settle": "Zaplaceno",
+            "download": "Stáhnout QR kód"
+        },
+        "empty": {
+            "title": "Žádné dluhy",
+            "message": "Nikdo nikomu nic nedluží. Podezřele harmonické."
+        },
+        "prompt": {
+            "settle": {
+                "message": "Opravdu chceš odstranit všechny dluhy tohoto uživatele?",
+                "confirmed": "Dluhy byly úspěšně odstraněny",
+                "failed": "Nepodařilo se odstranit dluhy"
             }
         }
     },

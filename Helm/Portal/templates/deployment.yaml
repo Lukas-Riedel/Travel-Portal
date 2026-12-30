@@ -116,6 +116,13 @@ spec:
               value: "{{ .Values.portal.iam.host }}"
             - name: IAM_PORT
               value: "{{ .Values.portal.iam.port }}"
+            - name: PORTAL_CLIENT_ID
+              value: "{{ .Values.portal.iam.client.portal.id }}"
+            - name: PORTAL_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: iam-secret
+                  key: portal-client-secret
             - name: CORE_HOST
               value: "{{ .Values.portal.core.host }}"
             - name: CORE_PORT

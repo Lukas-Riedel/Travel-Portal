@@ -3,6 +3,7 @@ import NoteGroupCardGrid from "../components/NoteGroupCardGrid.tsx"
 import TaskCardBoard from "../components/TaskCardBoard.tsx"
 import TripSummary from "../components/TripSummary.tsx"
 import { useAuth } from "../contexts/AuthContext.tsx"
+import { useDebtorCandidates } from "../hooks/useDebtorCandidates.ts"
 import { useEvents } from "../hooks/useEvents.ts"
 import { useLastSeenBridgeXDevice } from "../hooks/useLastSeenBridgeXDevice.ts"
 import { useOnlineAgents } from "../hooks/useOnlineAgents.ts"
@@ -28,6 +29,7 @@ export default function AdminTripPage() {
     const onlineAgents = useOnlineAgents()
     const { subscriptions } = useSubscriptions()
     const { vouchers, updateVoucherValue, removeVoucher } = useVouchers()
+    const { debtorCandidates } = useDebtorCandidates()
 
     const upcomingOrCurrentTripTasks = upcomingOrCurrentTrip?.tasks?.filter(task => task.actionable) ?? []
 
@@ -56,6 +58,7 @@ export default function AdminTripPage() {
                     expenses={upcomingOrCurrentTrip ? (upcomingOrCurrentTrip.expenses ?? []) : null}
                     subscriptions={subscriptions}
                     vouchers={vouchers}
+                    debtorCandidates={debtorCandidates}
                     onExpenseCreated={hasRole(UserRole.TripExpenseEdit) ? createTripExpense : undefined}
                     onExpenseDescriptionUpdated={hasRole(UserRole.TripExpenseEdit) ? updateTripExpenseDescription : undefined}
                     onExpenseValueUpdated={hasRole(UserRole.TripExpenseEdit) ? updateTripExpenseValue : undefined}

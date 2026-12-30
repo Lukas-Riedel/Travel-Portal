@@ -40,6 +40,10 @@
             new OAS\Property(
                 property: "subscription",
                 schema: new OAS\Schema(description: "The subscription of the expense", ref: "#/components/schemas/Subscription")
+            ),
+            new OAS\Property(
+                property: "debtors",
+                schema: new OAS\Schema(description: "The users who owe the value of the expense", type: "array", items: new OAS\Schema\Items(ref: "#/components/schemas/User"))
             )
         ]
     )]
@@ -53,9 +57,10 @@
         private readonly ExpenseType $type;
         private readonly float $mainCurrencyValue;
         private readonly ?Subscription $subscription;
+        private array $debtors;
 
         public function __construct(?string $id, string $description, float $value, ExpenseCurrency $currency,
-            float $exchangeRate, ExpenseType $type, float $mainCurrencyValue, ?Subscription $subscription) {
+            float $exchangeRate, ExpenseType $type, float $mainCurrencyValue, ?Subscription $subscription, array $debtors) {
             $this->id = $id;
             $this->description = $description;
             $this->value = $value;
@@ -64,6 +69,7 @@
             $this->type = $type;
             $this->mainCurrencyValue = $mainCurrencyValue;
             $this->subscription = $subscription;
+            $this->debtors = $debtors;
         }
 
         public function getId() : string {
@@ -100,6 +106,14 @@
 
         public function getSubscription() : ?Subscription {
             return $this->subscription;
+        }
+
+        public function getDebtors() : array {
+            return $this->debtors;
+        }
+
+        public function setDebtors(array $debtors) : void {
+            $this->debtors = $debtors;
         }
 
         #[\ReturnTypeWillChange]

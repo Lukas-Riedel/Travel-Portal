@@ -26,6 +26,8 @@ portal:
     client:
       app:
         id: travel-portal-app
+      portal:
+        id: travel-portal-portal
   fcm:
     domain:
       auth: travel-blog-free.firebaseapp.com

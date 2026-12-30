@@ -20,7 +20,7 @@ export interface UseTripResult {
     removeTripHighlight: (highlightId: string) => Promise<void>
     updateTripMainHighlight: (highlightId: string) => Promise<Trip>
     updateTripHighlightTier: (highlightId: string, tier: HighlightTier) => Promise<Highlight>
-    createTripExpense: (type: ExpenseType, description: string, value: number, currency: ExpenseCurrency, subscriptionId?: string) => Promise<Expense>
+    createTripExpense: (type: ExpenseType, description: string, value: number, currency: ExpenseCurrency, subscriptionId?: string, debtorIds?: string[]) => Promise<Expense>
     removeTripExpense: (expenseId: string) => Promise<void>
     updateTripExpenseDescription: (expenseId: string, description: string) => Promise<Expense>
     updateTripExpenseValue: (expenseId: string, value: number, currency: ExpenseCurrency) => Promise<Expense>

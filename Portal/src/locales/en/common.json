@@ -551,6 +551,7 @@
             "plan": "Plan",
             "tracker": "Time tracking",
             "lifestyle": "Lifestyle",
+            "debts": "Debts",
             "admin": "Admin",
             "chat": "Assistant",
             "language": "Language"
@@ -569,6 +570,7 @@
                 "documents": "Documents",
                 "vouchers": "Vouchers",
                 "tasks": "Tasks",
+                "debts": "Debts",
                 "consideredPlaces": "Considered places",
                 "visitedPlaces": "Visited places",
                 "consideredTrips": "Trip proposals",
@@ -927,7 +929,8 @@
                 "message": "Do you really want to create a new expense?",
                 "label": {
                     "subscription": "Subscription",
-                    "voucher": "Voucher"
+                    "voucher": "Voucher",
+                    "debtors": "Debtors"
                 },
                 "confirmed": "The expense was created successfully",
                 "failed": "Failed to create the expense"
@@ -952,6 +955,23 @@
                 "message": "Do you really want to remove this expense?",
                 "confirmed": "The expense was removed successfully",
                 "failed": "Failed to remove the expense"
+            }
+        }
+    },
+    "debt": {
+        "label": {
+            "settle": "Paid",
+            "download": "Download QR code"
+        },
+        "empty": {
+            "title": "No debts",
+            "message": "Nobody owes anyone anything. Suspiciously harmonious."
+        },
+        "prompt": {
+            "settle": {
+                "message": "Do you really want to remove all debts of this user?",
+                "confirmed": "The debts were removed successfully",
+                "failed": "Failed to remove the debts"
             }
         }
     },

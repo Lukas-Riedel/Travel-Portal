@@ -15,6 +15,7 @@ iam:
     allowed:
       - travel-portal-core
       - travel-portal-cortex
+      - travel-portal-portal
   url:
     base: https://iam.lriedel.cz
   redis:

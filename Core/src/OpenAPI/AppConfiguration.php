@@ -58,7 +58,8 @@
         description: "The expensify configuration",
         required: ["mainCurrency"],
         properties: [
-            new OAS\Property(property: "mainCurrency", schema: new OAS\Schema(ref: "#/components/schemas/ExpenseCurrency"))
+            new OAS\Property(property: "mainCurrency", schema: new OAS\Schema(ref: "#/components/schemas/ExpenseCurrency")),
+            new OAS\Property(property: "account", schema: new OAS\Schema(type: "string", description: "The IBAN of the account to which debts are paid", example: "CZ6508000000192000145399"))
         ]
     )]
     #[OAS\Schema(

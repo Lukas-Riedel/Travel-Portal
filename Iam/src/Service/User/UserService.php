@@ -38,7 +38,7 @@
             $this->internalAdminIamBaseUrl = $internalAdminIamBaseUrl;
         }
 
-        public function getUserIdsWithRole(UserRole $role) : array {
+        public function getUsersWithRole(UserRole $role) : array {
             $accessToken = $this->getServiceAccessToken();
             $clientId = $this->getClientId($accessToken);
 
@@ -49,7 +49,10 @@
                 throw new \RuntimeException("The response with users is not an array. Response: " . json_encode($response));
             }
 
-            return array_map(fn($user) => $user["id"], $response);
+            return array_map(fn($user) => array(
+                "id" => $user["id"],
+                "name" => trim(($user["firstName"] ?? "") . " " . ($user["lastName"] ?? "")) ?: ($user["username"] ?? $user["id"])
+            ), $response);
         }
 
         public function getUserRoles(string $userId) : array {

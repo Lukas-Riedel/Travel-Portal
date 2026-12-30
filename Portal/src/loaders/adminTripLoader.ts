@@ -1,4 +1,6 @@
 import { getConfiguration, withAccessToken } from "../lib/serverRequestContext.server.ts"
+import { listUsersWithRole } from "../lib/users.server.ts"
+import { debtorCandidatesQuery } from "../queries/debtorCandidatesQuery.ts"
 import { devicesQuery } from "../queries/devicesQuery.ts"
 import { regularPlacesQuery } from "../queries/regularPlacesQuery.ts"
 import { regularTripsQuery } from "../queries/regularTripsQuery.ts"
@@ -10,6 +12,7 @@ import { DeviceType, PlaceIncludedEntity, UserRole } from "../types/CoreSwaggerT
 import type { LoaderContext } from "../types/LoaderContext.ts"
 import type { PageLoaderResult } from "../types/PageLoaderResult.ts"
 import { getLastSeenBridgeXDevice } from "../utils/deviceUtils.ts"
+import { loadOptional } from "../utils/loaderUtils.ts"
 import { getQueryDataKey } from "../utils/queryUtils.ts"
 import { hasRole } from "../utils/roleUtils.ts"
 import { getTripTargetAddress, isUpcomingOrCurrentTrip } from "../utils/tripUtils.ts"
@@ -25,16 +28,18 @@ export async function loader({ context }: LoaderProps): Promise<PageLoaderResult
     const upcomingOrCurrentTripCandidates = regularTripsQuery()
     const subscriptions = subscriptionsQuery()
     const vouchers = vouchersQuery()
+    const debtorCandidates = debtorCandidatesQuery()
 
     const configuration = await getConfiguration(context)
 
     return withAccessToken(context.authSession?.accessToken, async () => {
-        const [agentDevicesResult, bridgeXDevicesResult, upcomingOrCurrentTripCandidatesResult, subscriptionsResult, vouchersResult] = await Promise.all([
+        const [agentDevicesResult, bridgeXDevicesResult, upcomingOrCurrentTripCandidatesResult, subscriptionsResult, vouchersResult, debtorCandidatesResult] = await Promise.all([
             hasRole(roles, UserRole.DeviceRead) ? agentDevices.queryFn() : undefined,
             hasRole(roles, UserRole.DeviceRead) ? bridgeXDevices.queryFn() : undefined,
             hasRole(roles, UserRole.TripRead) ? upcomingOrCurrentTripCandidates.queryFn() : undefined,
             hasRole(roles, UserRole.SubscriptionRead) ? subscriptions.queryFn() : undefined,
-            hasRole(roles, UserRole.VoucherRead) ? vouchers.queryFn() : undefined
+            hasRole(roles, UserRole.VoucherRead) ? vouchers.queryFn() : undefined,
+            hasRole(roles, UserRole.TripExpenseDebtEdit) ? loadOptional(() => listUsersWithRole(UserRole.TripExpenseDebtRead)) : undefined
         ])
 
         const upcomingOrCurrentTripId = upcomingOrCurrentTripCandidatesResult?.find(trip => isUpcomingOrCurrentTrip(trip, configuration?.homeLocation?.timezone))?.id
@@ -57,6 +62,7 @@ export async function loader({ context }: LoaderProps): Promise<PageLoaderResult
                 [getQueryDataKey(upcomingOrCurrentTripCandidates.queryKey)]: upcomingOrCurrentTripCandidatesResult ?? null,
                 [getQueryDataKey(subscriptions.queryKey)]: subscriptionsResult ?? null,
                 [getQueryDataKey(vouchers.queryKey)]: vouchersResult ?? null,
+                [getQueryDataKey(debtorCandidates.queryKey)]: debtorCandidatesResult ?? null,
                 [getQueryDataKey(upcomingOrCurrentTrip.queryKey)]: upcomingOrCurrentTripResult ?? null,
                 [getQueryDataKey(tripPlaces.queryKey)]: tripPlacesResult ?? null,
                 [getQueryDataKey(targetLocation.queryKey)]: targetLocationResult ?? null

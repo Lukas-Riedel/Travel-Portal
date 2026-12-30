@@ -3,12 +3,14 @@
 
     use Common\Client\Cache\CacheClient;
     use Common\Client\Encryption\EncryptionClient;
+    use Common\Service\Authentication\UserRole;
     use Core\Client\Database\DatabaseClient;
     use Core\Client\Database\TransactionManager;
     use Core\Client\ExchangeRate\ExchangeRateClient;
     use Core\Common\CommonConstants;
     use Core\Event\Event;
     use Core\Event\EventPublisher;
+    use Core\Service\Authentication\AuthenticationService;
     use Core\Service\Configuration\ConfigurationService;
 
     class ExpenseService {
@@ -25,11 +27,13 @@
         private readonly ExchangeRateClient $exchangeRateClient;
         private readonly CacheClient $distributedCacheClient;
         private readonly TransactionManager $transactionManager;
+        private readonly AuthenticationService $authenticationService;
 
         public function __construct(DatabaseClient $databaseClient, ConfigurationService $configurationService,
             EventPublisher $eventPublisher, ExchangeRateClient $exchangeRateClient, CacheClient $distributedCacheClient,
-            EncryptionClient $encryptionClient) {
-            $this->expenseMapper = new ExpenseMapper($databaseClient, $encryptionClient);
+            EncryptionClient $encryptionClient, AuthenticationService $authenticationService) {
+            $this->expenseMapper = new ExpenseMapper($databaseClient, $encryptionClient, $authenticationService);
+            $this->authenticationService = $authenticationService;
             $this->configurationService = $configurationService;
             $this->eventPublisher = $eventPublisher;
             $this->exchangeRateClient = $exchangeRateClient;
@@ -42,7 +46,7 @@
 
             // TODO: This is inacurrate, the subscription share is not included in the main currency value.
             $expense = new Expense(null, $description, $value, $currency, $exchangeRate, $type, $exchangeRate * $value, 
-                $subscriptionId === null ? null : $this->expenseMapper->selectSubscription($subscriptionId));
+                $subscriptionId === null ? null : $this->expenseMapper->selectSubscription($subscriptionId), array());
             $this->transactionManager->executeAtomically(function() use(&$expense, &$tripId, &$subscriptionId) {
                 $this->expenseMapper->insertExpense($expense, $tripId, $subscriptionId);
 
@@ -51,6 +55,24 @@
 
             return $expense;
         }
+
+        public function addExpenseDebtor(string $expenseId, string $userId) : ?Expense {
+            if (!in_array($userId, array_map(fn($user) => $user->getId(), $this->authenticationService->getUsersWithRole(UserRole::TripExpenseDebtRead)))) {
+                throw new \InvalidArgumentException("The user '$userId' cannot be a debtor.");
+            }
+
+            if ($this->expenseMapper->selectExpense($expenseId) === null) {
+                return null;
+            }
+
+            $this->expenseMapper->insertDebtor($expenseId, $userId);
+            return $this->expenseMapper->selectExpense($expenseId);
+        }
+
+        public function removeExpenseDebtor(string $expenseId, string $userId) : bool {
+            return $this->expenseMapper->deleteDebtor($expenseId, $userId) > 0;
+        }
+
 
         public function createVoucher(string $code, string $issuer, float $value, ExpenseCurrency $currency, ?int $expiration) : Voucher {
             $voucher = new Voucher(null, $code, $issuer, $value, $currency, $expiration);

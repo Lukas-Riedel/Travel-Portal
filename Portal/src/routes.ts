@@ -29,6 +29,7 @@ export default [
             route("plan/trip/:tripId", "pages/TripPage.tsx", { id: "plan-trip" }),
             route("chat", "pages/ChatPage.tsx"),
             route("lifestyle", "pages/LifestylePage.tsx"),
+            route("debt", "pages/DebtsPage.tsx"),
             layout("layouts/AdminLayout.tsx", [
                 route("admin", "loaders/adminRedirectLoader.ts"),
                 route("admin/trip", "pages/AdminTripPage.tsx"),
@@ -42,7 +43,8 @@ export default [
                 route("admin/regions", "pages/AdminRegionsPage.tsx"),
                 route("admin/documents", "pages/AdminDocumentsPage.tsx"),
                 route("admin/vouchers", "pages/AdminVouchersPage.tsx"),
-                route("admin/tasks", "pages/AdminTasksPage.tsx")
+                route("admin/tasks", "pages/AdminTasksPage.tsx"),
+                route("admin/debts", "pages/AdminDebtsPage.tsx")
             ]),
             layout("layouts/StatisticsLayout.tsx", [
                 route("statistics", "loaders/statisticsRedirectLoader.ts"),

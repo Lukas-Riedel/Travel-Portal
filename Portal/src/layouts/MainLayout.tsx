@@ -4,6 +4,7 @@ import {
     CircleQuestionMark,
     Clock,
     Earth,
+    HandCoins,
     HeartPulse,
     Landmark,
     Languages,
@@ -200,6 +201,13 @@ export default function MainLayout() {
             allowedPrefixes: ["/lifestyle"]
         },
         {
+            label: t("menu.label.debts"),
+            icon: HandCoins,
+            to: StaticNavigationTarget.Debts,
+            isVisible: hasRole(UserRole.TripExpenseDebtRead) && !hasRole(UserRole.TripExpenseDebtEdit),
+            allowedPrefixes: ["/debt"]
+        },
+        {
             label: t("menu.label.chat"),
             icon: MessageCircle,
             to: StaticNavigationTarget.Chat,
@@ -224,12 +232,18 @@ export default function MainLayout() {
 
     const handleUserLoggedIn = () => {
         requestPermissions()
-        showLoginToast((username, password) => login({ username, password }))
+        showLoginToast(async (username, password) => {
+            await login({ username, password })
+            await revalidate()
+        })
     }
 
     const handleUserLoggedOut = () => {
         requestPermissions()
-        showLogoutToast(logout)
+        showLogoutToast(async () => {
+            await logout()
+            await revalidate()
+        })
     }
 
     const getIndexableEntityTypeName = (entity: Indexable, type: IndexableEntityType): string => (entity as CategoryIdentifier).category

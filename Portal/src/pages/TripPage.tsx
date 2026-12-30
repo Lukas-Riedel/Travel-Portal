@@ -15,6 +15,7 @@ import { useAuth } from "../contexts/AuthContext"
 import { useCandidatePlaces } from "../hooks/useCandidatePlaces"
 import { useCandidateTrips } from "../hooks/useCandidateTrips"
 import { useCountryCategoriesMap } from "../hooks/useCountryCategoriesMap.ts"
+import { useDebtorCandidates } from "../hooks/useDebtorCandidates.ts"
 import { useEvents } from "../hooks/useEvents"
 import { useIsDataLanguage } from "../hooks/useIsDataLanguage.ts"
 import { useOnlineAgents } from "../hooks/useOnlineAgents.ts"
@@ -60,6 +61,7 @@ export default function TripPage() {
     const countryCategoriesMap = useCountryCategoriesMap()
     const { subscriptions } = useSubscriptions()
     const { vouchers, updateVoucherValue, removeVoucher } = useVouchers()
+    const { debtorCandidates } = useDebtorCandidates()
 
     const tripPlaces = trip && isTripCandidate(trip) ? candidatePlaces : places
     const tripPlacesWithoutLayover = trip && (tripPlaces?.filter(place => !place.dates?.some(date => date?.layover)) ?? null)
@@ -129,6 +131,7 @@ export default function TripPage() {
                     expenses={trip ? (trip.expenses ?? []) : null}
                     subscriptions={subscriptions}
                     vouchers={vouchers}
+                    debtorCandidates={debtorCandidates}
                     expenseCandidates={trip && isPastTrip(trip) ? [] : [
                         ...(trip?.flights?.map(flight => ({ type: ExpenseType.Flight, description: `${flight.from?.shortName} - ${flight.to?.shortName}` })) ?? []),
                         ...(trip?.stays?.map(stay => ({ type: ExpenseType.Hotel, description: stay.name })) ?? []),

@@ -5,6 +5,7 @@
     use Common\Routing\NotFoundException;
     use Common\Routing\NotUpdatedException;
     use Common\Service\Authentication\UserRole;
+    use Core\Service\Expense\Expense;
     use Core\Service\Expense\ExpenseCurrency;
     use Core\Service\Expense\ExpenseService;
     use Core\Service\Expense\ExpenseType;
@@ -55,6 +56,8 @@
                 $group->post("/{tripId}/expenses", [$resource, "createTripExpense"]);
                 $group->patch("/{tripId}/expenses/{expenseId}", [$resource, "updateTripExpense"]);
                 $group->delete("/{tripId}/expenses/{expenseId}", [$resource, "removeTripExpense"]);
+                $group->post("/{tripId}/expenses/{expenseId}/debtors", [$resource, "createTripExpenseDebtor"]);
+                $group->delete("/{tripId}/expenses/{expenseId}/debtors/{userId}", [$resource, "removeTripExpenseDebtor"]);
                 $group->post("/{tripId}/notes", [$resource, "createTripNote"]);
                 $group->patch("/{tripId}/notes/{noteId}", [$resource, "updateTripNote"]);
                 $group->delete("/{tripId}/notes/{noteId}", [$resource, "removeTripNote"]);
@@ -876,7 +879,7 @@
                 throw new NotFoundException($expenseId);
             }
 
-            return $expense;
+            return $this->filterExpenseDebtors($expense, $request);
         }
 
         #[OAS\Operation\Delete(
@@ -971,6 +974,222 @@
             $wasRemoved = $this->expenseService->removeExpense($expenseId, $tripId);
             if (!$wasRemoved) {
                 throw new NotFoundException($expenseId);                
+            }
+
+            return null;
+        }
+
+        #[OAS\Operation\Post(
+            path: "/trips/{tripId}/expenses/{expenseId}/debtors",
+            summary: "Add a debtor to an expense for a trip with the specified identifier",
+            operationId: "createTripExpenseDebtor",
+            tags: ["Trips"],
+            security: [ new OAS\Security\Requirement(scheme: "bearerAuth") ],
+            requestBody: new OAS\RequestBody(
+                required: true,
+                content: new OAS\MediaType\Json(
+                    type: "object",
+                    required: ["userId"],
+                    properties: [
+                        new OAS\Property(
+                            property: "userId",
+                            schema: new OAS\Schema(type: "string", description: "The identifier of the user who owes the value of the expense", example: "c799fd70-cbc1-4624-992f-a3c740706f8a")
+                        )
+                    ]
+                )
+            ),
+            parameters: [
+                new OAS\Parameter(
+                    name: "tripId",
+                    in: "path",
+                    required: true,
+                    description: "The identifier of the trip",
+                    schema: new OAS\Schema(type: "string"),
+                    example: "80e193aa-8d74-4ff6-af1a-91cc2d6cef8a",
+                ),
+                new OAS\Parameter(
+                    name: "expenseId",
+                    in: "path",
+                    required: true,
+                    description: "The identifier of the expense",
+                    schema: new OAS\Schema(type: "string"),
+                    example: "6846808f-b8d8-409c-bc78-97878b3a4446",
+                )
+            ],
+            responses: [
+                new OAS\Response(
+                    response: 201,
+                    description: "Success. Added a debtor to the expense with the specified identifier.",
+                    content: new OAS\MediaType\Json(ref: "#/components/schemas/Expense")
+                ),
+                new OAS\Response(
+                    response: 400,
+                    description: "Bad Request. The request had invalid syntax or could not be fulfilled.",
+                    content: new OAS\MediaType\Json(
+                        ref: "#/components/schemas/RequestError",
+                        examples: [
+                            new OAS\Example(
+                                example: "Bad Request",
+                                ref: "#/components/examples/BadRequest"
+                            )
+                        ]
+                    )
+                ),
+                new OAS\Response(
+                    response: 401,
+                    description: "Unauthorized. The request required user authentication.",
+                    content: new OAS\MediaType\Json(
+                        ref: "#/components/schemas/RequestError",
+                        examples: [
+                            new OAS\Example(
+                                example: "Unauthorized",
+                                ref: "#/components/examples/Unauthorized"
+                            )
+                        ]
+                    )
+                ),
+                new OAS\Response(
+                    response: 403,
+                    description: "Forbidden. The user did not have access to the requested resource.",
+                    content: new OAS\MediaType\Json(
+                        ref: "#/components/schemas/RequestError",
+                        examples: [
+                            new OAS\Example(
+                                example: "Forbidden",
+                                ref: "#/components/examples/Forbidden"
+                            )
+                        ]
+                    )
+                ),
+                new OAS\Response(
+                    response: 404,
+                    description: "Not Found. The requested resource did not exist.",
+                    content: new OAS\MediaType\Json(
+                        ref: "#/components/schemas/RequestError",
+                        examples: [
+                            new OAS\Example(
+                                example: "Not Found",
+                                ref: "#/components/examples/NotFound"
+                            )
+                        ]
+                    )
+                )
+            ]
+        )]
+        public function createTripExpenseDebtor(Request $request, Response $response, array $routeArguments) : mixed {
+            $this->requireRole($request, UserRole::TripExpenseDebtEdit);
+
+            $expenseId = $this->requirePathArgument($routeArguments, "expenseId");
+            $userId = $this->requireJsonBodyField($request, "userId");
+
+            $expense = $this->expenseService->addExpenseDebtor($expenseId, $userId);
+            if ($expense === null) {
+                throw new NotFoundException($expenseId);
+            }
+
+            return $this->filterExpenseDebtors($expense, $request);
+        }
+
+        #[OAS\Operation\Delete(
+            path: "/trips/{tripId}/expenses/{expenseId}/debtors/{userId}",
+            summary: "Remove a debtor from an expense for a trip with the specified identifier",
+            operationId: "removeTripExpenseDebtor",
+            tags: ["Trips"],
+            security: [ new OAS\Security\Requirement(scheme: "bearerAuth") ],
+            parameters: [
+                new OAS\Parameter(
+                    name: "tripId",
+                    in: "path",
+                    required: true,
+                    description: "The identifier of the trip",
+                    schema: new OAS\Schema(type: "string"),
+                    example: "80e193aa-8d74-4ff6-af1a-91cc2d6cef8a",
+                ),
+                new OAS\Parameter(
+                    name: "expenseId",
+                    in: "path",
+                    required: true,
+                    description: "The identifier of the expense",
+                    schema: new OAS\Schema(type: "string"),
+                    example: "6846808f-b8d8-409c-bc78-97878b3a4446",
+                ),
+                new OAS\Parameter(
+                    name: "userId",
+                    in: "path",
+                    required: true,
+                    description: "The identifier of the debtor",
+                    schema: new OAS\Schema(type: "string"),
+                    example: "c799fd70-cbc1-4624-992f-a3c740706f8a",
+                )
+            ],
+            responses: [
+                new OAS\Response(
+                    response: 204,
+                    description: "Success. Removed the debtor from the expense with the specified identifier."
+                ),
+                new OAS\Response(
+                    response: 400,
+                    description: "Bad Request. The request had invalid syntax or could not be fulfilled.",
+                    content: new OAS\MediaType\Json(
+                        ref: "#/components/schemas/RequestError",
+                        examples: [
+                            new OAS\Example(
+                                example: "Bad Request",
+                                ref: "#/components/examples/BadRequest"
+                            )
+                        ]
+                    )
+                ),
+                new OAS\Response(
+                    response: 401,
+                    description: "Unauthorized. The request required user authentication.",
+                    content: new OAS\MediaType\Json(
+                        ref: "#/components/schemas/RequestError",
+                        examples: [
+                            new OAS\Example(
+                                example: "Unauthorized",
+                                ref: "#/components/examples/Unauthorized"
+                            )
+                        ]
+                    )
+                ),
+                new OAS\Response(
+                    response: 403,
+                    description: "Forbidden. The user did not have access to the requested resource.",
+                    content: new OAS\MediaType\Json(
+                        ref: "#/components/schemas/RequestError",
+                        examples: [
+                            new OAS\Example(
+                                example: "Forbidden",
+                                ref: "#/components/examples/Forbidden"
+                            )
+                        ]
+                    )
+                ),
+                new OAS\Response(
+                    response: 404,
+                    description: "Not Found. The requested resource did not exist.",
+                    content: new OAS\MediaType\Json(
+                        ref: "#/components/schemas/RequestError",
+                        examples: [
+                            new OAS\Example(
+                                example: "Not Found",
+                                ref: "#/components/examples/NotFound"
+                            )
+                        ]
+                    )
+                )
+            ]
+        )]
+        public function removeTripExpenseDebtor(Request $request, Response $response, array $routeArguments) : mixed {
+            $this->requireRole($request, UserRole::TripExpenseDebtEdit);
+
+            $expenseId = $this->requirePathArgument($routeArguments, "expenseId");
+            $userId = $this->requirePathArgument($routeArguments, "userId");
+
+            $wasRemoved = $this->expenseService->removeExpenseDebtor($expenseId, $userId);
+            if (!$wasRemoved) {
+                throw new NotFoundException($userId);
             }
 
             return null;
@@ -1965,9 +2184,30 @@
         }
         
 
+        private function filterExpenseDebtors(Expense $expense, Request $request) : Expense {
+            if ($this->hasRole($request, UserRole::TripExpenseDebtEdit)) {
+                return $expense;
+            }
+
+            if ($this->hasRole($request, UserRole::TripExpenseDebtRead)) {
+                $userId = $this->getUserInfo($request)->getUserId();
+                $expense->setDebtors(array_values(array_filter($expense->getDebtors(), fn($debtor) => $debtor->getId() === $userId)));
+            }
+            else {
+                $expense->setDebtors(array());
+            }
+
+            return $expense;
+        }
+
         private function filterTripPermissions(Trip $trip, Request $request) : Trip {
             if (!$this->hasRole($request, UserRole::TripExpenseRead)) {
                 $trip->resetExpenses();
+            }
+            else {
+                foreach ($trip->getExpenses() as $expense) {
+                    $this->filterExpenseDebtors($expense, $request);
+                }
             }
             if (!$this->hasRole($request, UserRole::TripFlightRead)) {
                 $trip->resetFlights();
