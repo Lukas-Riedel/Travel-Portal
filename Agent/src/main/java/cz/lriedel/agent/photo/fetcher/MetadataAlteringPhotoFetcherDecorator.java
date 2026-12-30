@@ -14,8 +14,6 @@ import org.apache.commons.imaging.formats.tiff.taginfos.TagInfoAscii;
 import org.apache.commons.imaging.formats.tiff.write.TiffOutputDirectory;
 import org.apache.commons.imaging.formats.tiff.write.TiffOutputField;
 import org.apache.commons.imaging.formats.tiff.write.TiffOutputSet;
-import org.springframework.context.annotation.Primary;
-import org.springframework.stereotype.Component;
 
 import java.io.ByteArrayOutputStream;
 import java.nio.file.Path;
@@ -23,8 +21,6 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
 @Slf4j
-@Primary
-@Component
 public class MetadataAlteringPhotoFetcherDecorator implements PhotoFetcher {
 
     private static final int TAG_OFFSET_TIME = 0x9010;

@@ -1,40 +1,42 @@
 package cz.lriedel.agent.photo.fetcher;
 
-import cz.lriedel.agent.MozJpegService;
+import cz.lriedel.agent.photo.compression.JpegCompressionService;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
-import org.springframework.stereotype.Component;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.UUID;
 
 @Slf4j
-@Component
-@ConditionalOnMissingBean(StandardPhotoFetcher.class)
 class CompressingPhotoFetcher implements PhotoFetcher {
 
-    private final MozJpegService mozJpegService;
+    private final PhotoFetcher photoFetcher;
+    private final JpegCompressionService jpegCompressionService;
     private final float outputQuality;
 
-    CompressingPhotoFetcher(MozJpegService mozJpegService, @Value("${agent.photo.compression.rate}") float outputQuality) {
-        this.mozJpegService = mozJpegService;
+    CompressingPhotoFetcher(PhotoFetcher photoFetcher, JpegCompressionService jpegCompressionService, float outputQuality) {
+        this.photoFetcher = photoFetcher;
+        this.jpegCompressionService = jpegCompressionService;
         this.outputQuality = outputQuality;
     }
 
     @SneakyThrows
     @Override
     public byte[] fetch(Path path) {
+        byte[] data = photoFetcher.fetch(path);
+
+        Path tempInput = Files.createTempFile(UUID.randomUUID().toString(), null);
         Path tempOutputWithoutMetadata = Files.createTempFile(UUID.randomUUID().toString(), null);
 
         try {
-            mozJpegService.compress(path, tempOutputWithoutMetadata, (int) (100 * outputQuality));
+            Files.write(tempInput, data);
+            jpegCompressionService.compress(tempInput, tempOutputWithoutMetadata, (int) (100 * outputQuality));
 
             return Files.readAllBytes(tempOutputWithoutMetadata);
         }
         finally {
+            Files.deleteIfExists(tempInput);
             Files.deleteIfExists(tempOutputWithoutMetadata);
         }
     }
