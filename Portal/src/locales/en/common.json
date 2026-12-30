@@ -346,13 +346,12 @@
                 "label": {
                     "name": "Name"
                 }
-            }
-        },
-        "photo": {
-            "replaced": {
-                "name": "Replaced photo to be removed",
+            },
+            "trash": {
+                "name": "Album with photos to be deleted",
                 "label": {
-                    "timestamp": "Capture time"
+                    "name": "Name",
+                    "photos": "Number of photos"
                 }
             }
         },
@@ -1071,11 +1070,6 @@
                 },
                 "confirmed": "Flagging the photo will start soon",
                 "failed": "An error occurred while flagging the photo"
-            },
-            "remove": {
-                "message": "Do you really want to remove this photo?",
-                "confirmed": "The photo was removed successfully",
-                "failed": "Failed to remove the photo"
             },
             "synchronize": {
                 "message": "Enter the path to the folder to synchronize automatically:",

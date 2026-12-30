@@ -165,10 +165,7 @@ export default function HighlightCarousel({ highlights, place, onlineAgents, onP
             return
         }
 
-        showReplacePhotoToast(onlineAgents, (path, agentId, sendNotification) => onPhotoReplaced(agentId, place.id, currentHighlightAlbumId, place.name, highlight.photo.id, path, sendNotification)
-            .then(() => {
-                window.open(highlight.photo.permalink, "_blank")
-            }))
+        showReplacePhotoToast(onlineAgents, (path, agentId, sendNotification) => onPhotoReplaced(agentId, place.id, currentHighlightAlbumId, place.name, highlight.photo.id, path, sendNotification))
     }
 
     const handlePhotoFlagged = () => {
@@ -187,11 +184,7 @@ export default function HighlightCarousel({ highlights, place, onlineAgents, onP
         }
 
         showUpdateHighlightToast(() => getCroppedImg(currentHighlightReferencePhotoUrl, croppedAreaPixels, rotation)
-            .then(base64Data => onPhotoCorrected(place.id, currentHighlightAlbumId, uuidv4() + JPG_FILE_SUFFIX, base64Data, highlight.photo.id))
-            .then(result => {
-                window.open(highlight.photo.permalink, "_blank")
-                return result
-            }))
+            .then(base64Data => onPhotoCorrected(place.id, currentHighlightAlbumId, uuidv4() + JPG_FILE_SUFFIX, base64Data, highlight.photo.id)))
             .finally(() => {
                 setCrop({ x: DEFAULT_X_POSITION, y: DEFAULT_Y_POSITION })
                 setZoom(DEFAULT_ZOOM)

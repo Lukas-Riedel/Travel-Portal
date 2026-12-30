@@ -494,14 +494,6 @@ export const usePredefinedUserInput = (): UsePredefinedUserInputResult => {
             t("airline.prompt.remove.failed")
         )
 
-    const showRemovePhotoToast = (removePhoto: () => Promise<void>) =>
-        showConfirmToast(
-            t("photo.prompt.remove.message"),
-            removePhoto,
-            t("photo.prompt.remove.confirmed"),
-            t("photo.prompt.remove.failed")
-        )
-
     const showLogFlightToast = (logFlight: (actualDeparture?: Date, actualArrival?: Date, fromCode?: string, toCode?: string, aircraft?: string, registration?: string) => Promise<Flight>) =>
         showFormToast(
             t("flight.prompt.log.message"),
@@ -1683,7 +1675,6 @@ export const usePredefinedUserInput = (): UsePredefinedUserInputResult => {
         showCreateAirlineToast,
         showUpdateAirlineToast,
         showRemoveAirlineToast,
-        showRemovePhotoToast,
         showLogFlightToast,
         showCreateHighlightToast,
         showUpdateMainHighlightToast,

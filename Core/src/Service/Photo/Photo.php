@@ -108,11 +108,6 @@
         public function getTimestamp() : ?int {
             return $this->timestamp;
         }
-    
-        public function withReplacedId(string $newId) : Photo {
-            return new Photo($newId, $this->urlProvider, $this->permalink, $this->camera, $this->focalLength,
-                $this->aperture, $this->shutterSpeed, $this->iso, $this->timestamp);
-        }
 
         #[\ReturnTypeWillChange]
         public function jsonSerialize() : mixed {

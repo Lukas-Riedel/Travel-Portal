@@ -33,10 +33,7 @@ export default function AlbumPhotoTile({ place, album, photo, photoPosition, onP
     const handlePhotoReplaced = () => {
         if (onlineAgents && place && album && photo && onPhotoReplaced) {
             showReplacePhotoToast(onlineAgents,
-                (path, agentId, sendNotification) => onPhotoReplaced(agentId, place.id, album.id, place.name, photo.id, path, sendNotification)
-                    .then(() => {
-                        window.open(photo.permalink, "_blank")
-                    }))
+                (path, agentId, sendNotification) => onPhotoReplaced(agentId, place.id, album.id, place.name, photo.id, path, sendNotification))
         }
     }
 

@@ -11,7 +11,7 @@
 
         private const ALBUM_WITHOUT_PLACE_ISSUE_NAME = "ALBUM_WITHOUT_PLACE";
         private const EMPTY_ALBUM_ISSUE_NAME = "EMPTY_ALBUM";
-        private const REPLACED_PHOTO_ISSUE_NAME = "REPLACED_PHOTO";
+        private const NON_EMPTY_TRASH_ALBUM_ISSUE_NAME = "NON_EMPTY_TRASH_ALBUM";
 
         private readonly PhotoService $photoService;
         private readonly PlaceService $placeService;
@@ -42,9 +42,9 @@
                 $dataConsistencyIssues[] = new DataConsistencyIssue(self::EMPTY_ALBUM_ISSUE_NAME, $emptyAlbum->getId(), $emptyAlbum, time());
             }
 
-            $replacedPhotos = $this->photoService->getReplacedPhotos();
-            foreach ($replacedPhotos as &$replacedPhoto) {
-                $dataConsistencyIssues[] = new DataConsistencyIssue(self::REPLACED_PHOTO_ISSUE_NAME, $replacedPhoto->getId(), $replacedPhoto, time());
+            $trashAlbum = $this->photoService->getTrashAlbum();
+            if ($trashAlbum !== null && $trashAlbum->getImagesCount() > 0) {
+                $dataConsistencyIssues[] = new DataConsistencyIssue(self::NON_EMPTY_TRASH_ALBUM_ISSUE_NAME, $trashAlbum->getId(), $trashAlbum, time());
             }
 
             return $dataConsistencyIssues;

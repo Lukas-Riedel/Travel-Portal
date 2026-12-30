@@ -17,6 +17,8 @@
         private const GET_ALBUMS_URL = "https://photoslibrary.googleapis.com/v1/albums";
         private const UPDATE_ALBUM_URL_FORMAT = "https://photoslibrary.googleapis.com/v1/albums/%s?updateMask=%s";
         private const GET_ALBUM_URL_FORMAT = "https://photoslibrary.googleapis.com/v1/albums/%s";
+        private const BATCH_ADD_MEDIA_ITEMS_URL_FORMAT = "https://photoslibrary.googleapis.com/v1/albums/%s:batchAddMediaItems";
+        private const BATCH_REMOVE_MEDIA_ITEMS_URL_FORMAT = "https://photoslibrary.googleapis.com/v1/albums/%s:batchRemoveMediaItems";
         private const GET_MEDIA_ITEM_URL_FORMAT = "https://photoslibrary.googleapis.com/v1/mediaItems/%s";
         private const GET_MEDIA_ITEMS_URL = "https://photoslibrary.googleapis.com/v1/mediaItems:search";
         private const BATCH_CREATE_MEDIA_ITEMS_URL = "https://photoslibrary.googleapis.com/v1/mediaItems:batchCreate";
@@ -585,6 +587,26 @@
             return $apiResponse;
         }
         
+        public function addPhotosToAlbum(string $externalAlbumId, array $externalPhotoIds) : bool {
+            $apiResponse = $this->executeRequest(HttpMethod::POST, sprintf(self::BATCH_ADD_MEDIA_ITEMS_URL_FORMAT, $externalAlbumId), array(), array("mediaItemIds" => $externalPhotoIds));
+
+            if (isset($apiResponse["error"])) {
+                throw new \RuntimeException("Photos could not be added to the album. Reason: " . $apiResponse["error"]["message"]);
+            }
+
+            return true;
+        }
+
+        public function removePhotosFromAlbum(string $externalAlbumId, array $externalPhotoIds) : bool {
+            $apiResponse = $this->executeRequest(HttpMethod::POST, sprintf(self::BATCH_REMOVE_MEDIA_ITEMS_URL_FORMAT, $externalAlbumId), array(), array("mediaItemIds" => $externalPhotoIds));
+
+            if (isset($apiResponse["error"])) {
+                throw new \RuntimeException("Photos could not be removed from the album. Reason: " . $apiResponse["error"]["message"]);
+            }
+
+            return true;
+        }
+
         public function uploadPhoto(string $data) : string {
             $headers = array(
                 "X-Goog-Upload-Content-Type" => "image/jpeg",

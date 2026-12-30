@@ -373,13 +373,12 @@
                 "label": {
                     "name": "Název"
                 }
-            }
-        },
-        "photo": {
-            "replaced": {
-                "name": "Nahrazená fotka k odstranění",
+            },
+            "trash": {
+                "name": "Album s fotkami k odstranění",
                 "label": {
-                    "timestamp": "Čas pořízení"
+                    "name": "Název",
+                    "photos": "Počet fotek"
                 }
             }
         },
@@ -1098,11 +1097,6 @@
                 },
                 "confirmed": "Označení fotky bude brzy zahájeno",
                 "failed": "Při označování fotky došlo k chybě"
-            },
-            "remove": {
-                "message": "Opravdu chceš odstranit tuto fotku?",
-                "confirmed": "Fotka byla úspěšně odstraněna",
-                "failed": "Nepodařilo se odstranit fotku"
             },
             "synchronize": {
                 "message": "Zadej cestu ke složce k automatické synchronizaci:",

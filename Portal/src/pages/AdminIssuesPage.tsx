@@ -1,8 +1,6 @@
 import {
     createGeographicalExtensionRegion,
-    listRegularPlaces,
     logFlight,
-    refreshPlaceAlbum,
     removeCandidatePlace,
     replaceFitness,
     updateCategoryMetadata,
@@ -15,7 +13,7 @@ import { useAirports } from "../hooks/useAirports.ts"
 import { useDataConsistencyIssues } from "../hooks/useDataConsistencyIssues.ts"
 import { useEvents } from "../hooks/useEvents.ts"
 import { useIsDataLanguage } from "../hooks/useIsDataLanguage.ts"
-import { PlaceIncludedEntity, UserRole } from "../types/CoreSwaggerTypes.ts"
+import { UserRole } from "../types/CoreSwaggerTypes.ts"
 import { PageTitleType } from "../types/PageTitleType.ts"
 
 export { loader } from "../loaders/adminIssuesLoader.ts"
@@ -41,8 +39,6 @@ export default function AdminIssuesPage() {
             onAirlineLogoChanged={updateAirlineLogo}
             onAirportNameChanged={isDataLanguage ? updateAirportLongName : undefined}
             onAllAlbumsInvalidated={publishAllAlbumsInvalidatedEvent}
-            onPhotoInvalidated={photoId => listRegularPlaces({ photoId: photoId, include: [PlaceIncludedEntity.Dates] })
-                .then(places => (Promise.all(places.flatMap(place => (place.dates ?? []).flatMap(date => date.album ? [refreshPlaceAlbum(place.id, date.album.id)] : []))), undefined))}
             onGeographicalExtensionCategoryAdded={isDataLanguage ? createGeographicalExtensionRegion : undefined}
             onPlaceRemoved={removeCandidatePlace}
             onFlightLogged={isDataLanguage ? logFlight : undefined}

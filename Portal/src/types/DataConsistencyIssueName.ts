@@ -4,7 +4,7 @@ export enum DataConsistencyIssueName {
     CountryWithIncompleteMetadata = "COUNTRY_WITH_INCOMPLETE_METADATA",
     AlbumWithoutPlace = "ALBUM_WITHOUT_PLACE",
     EmptyAlbum = "EMPTY_ALBUM",
-    ReplacedPhoto = "REPLACED_PHOTO",
+    NonEmptyTrashAlbum = "NON_EMPTY_TRASH_ALBUM",
     AirlineCodeWithoutAirline = "AIRLINE_CODE_WITHOUT_AIRLINE",
     PlaceWithoutAdministrativeCategory = "PLACE_WITHOUT_ADMINISTRATIVE_CATEGORY",
     PlaceWithoutCountry = "PLACE_WITHOUT_COUNTRY",

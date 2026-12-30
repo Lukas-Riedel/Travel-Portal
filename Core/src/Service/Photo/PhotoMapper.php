@@ -18,18 +18,16 @@
             $this->indoorPhotoIsoThreshold = $indoorPhotoIsoThreshold;
         }
 
-        public function selectReplacedPhotos() : array {
+        public function selectTrashAlbumId() : ?string {
             $sql = <<<'SQL'
                 SELECT id
-                FROM photo_identifier
-                WHERE replaced
+                FROM album_identifier
+                WHERE trash
             SQL;
 
             return $this->databaseClient
                 ->statementBuilder($sql)
-                ->getMappedResultSetForColumn("id", function($photoId) {
-                    return $this->doSelectPhoto($photoId, fn() => null);
-                });
+                ->getFirstColumn("id");
         }
 
         public function selectAllAlbums() : array {
@@ -108,8 +106,7 @@
                 FROM photo_identifier pi
                 INNER JOIN photo p
                     ON pi.id = p.id
-                WHERE NOT pi.replaced
-                    AND pi.embedding IS NOT NULL
+                WHERE pi.embedding IS NOT NULL
                     AND p.album_id = ?
             SQL;
 
@@ -481,16 +478,33 @@
                 ->execute() === 1;
         }
 
-        public function insertPhotoId(string $externalId, bool $replaced, array $embedding) : bool {    
+        public function insertTrashAlbumId(string $externalId) : bool {
+            $sql = <<<'SQL'
+                INSERT INTO album_identifier (
+                    external_id,
+                    trash
+                )
+                VALUES (
+                    ?,
+                    true
+                )
+                ON CONFLICT DO NOTHING
+            SQL;
+
+            return $this->databaseClient
+                ->statementBuilder($sql)
+                ->withParameters($externalId)
+                ->execute() === 1;
+        }
+
+        public function insertPhotoId(string $externalId, array $embedding) : bool {
             $sql = <<<'SQL'
                 INSERT INTO photo_identifier (
                     external_id,
-                    replaced,
                     reviewed,
                     embedding
                 )
                 VALUES (
-                    ?,
                     ?,
                     NULL,
                     ?
@@ -500,7 +514,7 @@
 
             return $this->databaseClient
                 ->statementBuilder($sql)
-                ->withParameters($externalId, $replaced ? "true" : "false", "[" . implode(",", $embedding) . "]")
+                ->withParameters($externalId, "[" . implode(",", $embedding) . "]")
                 ->execute() === 1;
         }
 
@@ -593,11 +607,24 @@
             $sql = <<<'SQL'
                 DELETE
                 FROM album_identifier ai
-                WHERE NOT EXISTS (
-                    SELECT 1
-                    FROM album a
-                    WHERE a.id = ai.id
-                )
+                WHERE NOT ai.trash
+                    AND NOT EXISTS (
+                        SELECT 1
+                        FROM album a
+                        WHERE a.id = ai.id
+                    )
+            SQL;
+
+            return $this->databaseClient
+                ->statementBuilder($sql)
+                ->execute();
+        }
+
+        public function deleteTrashAlbumIdentifier() : int {
+            $sql = <<<'SQL'
+                DELETE
+                FROM album_identifier
+                WHERE trash
             SQL;
 
             return $this->databaseClient

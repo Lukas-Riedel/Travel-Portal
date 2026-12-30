@@ -23,7 +23,6 @@ import {
     type Fitness,
     type Flight,
     type GeographicalRegion,
-    type Photo,
     type TimeBasedFitnessCollection,
     type YearIdentifier
 } from "../types/CoreSwaggerTypes.ts"
@@ -42,7 +41,6 @@ interface DataConsistencyIssueCardProps {
     onAirportNameChanged?: (airportId: string, longName: string) => Promise<Airport>
     onAirlineLogoChanged?: (airportId: string, country: string) => Promise<Airline>
     onAllAlbumsInvalidated?: () => Promise<void>
-    onPhotoInvalidated?: (photoId: string) => Promise<void>
     onGeographicalExtensionCategoryAdded?: (name: string, country: string, category: string, latitude: number, longitude: number) => Promise<GeographicalRegion>
     onPlaceRemoved?: (placeId: string) => Promise<void>
     onFlightLogged?: (flight: string, from: string, to: string, scheduledDeparture: number, scheduledArrival?: number, actualDeparture?: number, actualArrival?: number, fromCode?: string, toCode?: string, aircraft?: string, registration?: string) => Promise<Flight>
@@ -62,7 +60,7 @@ interface DataConsistencyIssueHandler<T> {
 }
 
 export default function DataConsistencyIssueCard({ dataConsistencyIssue, airlines, onAirlineCodeAssigned, onFitnessReplaced, onAirportNameChanged, onAirlineLogoChanged,
-    onAllAlbumsInvalidated, onPhotoInvalidated, onGeographicalExtensionCategoryAdded, onPlaceRemoved, onFlightLogged, onCategoryMetadataChanged, onAirportCountryChanged,
+    onAllAlbumsInvalidated, onGeographicalExtensionCategoryAdded, onPlaceRemoved, onFlightLogged, onCategoryMetadataChanged, onAirportCountryChanged,
     onPlaceCountryChanged }: DataConsistencyIssueCardProps) {
     const { t } = useTranslation()
 
@@ -70,7 +68,7 @@ export default function DataConsistencyIssueCard({ dataConsistencyIssue, airline
     const { configuration } = useConfiguration()
     const navigate = useAppNavigate()
     const { formatDuration, formatEvents, formatKilometers, formatSteps } = useFormatters()
-    const { showRemoveAlbumToast, showLogFlightToast, showRemovePhotoToast, showUpdatePlaceCountryToast, showUpdateAirportNameToast, showAssignCategoryToast, showRemovePlaceToast,
+    const { showRemoveAlbumToast, showLogFlightToast, showUpdatePlaceCountryToast, showUpdateAirportNameToast, showAssignCategoryToast, showRemovePlaceToast,
         showUpdateAirportCountryToast, showUpdateAirlineLogoToast, showReplaceFitnessToast, showUpdateCategoryToast, showAssignAirlineCodeToast } = usePredefinedUserInput()
 
     const openGoogleCalendar = (timestamp: number) => window.open(getGoogleCalendarLink(fromUnixTime(timestamp)), "_blank")
@@ -101,12 +99,8 @@ export default function DataConsistencyIssueCard({ dataConsistencyIssue, airline
         }
     }
 
-    const handlePhotoRemoved = (photo: Photo) => {
-        window.open(photo.permalink, "_blank")
-
-        if (onPhotoInvalidated) {
-            showRemovePhotoToast(() => onPhotoInvalidated(photo.id))
-        }
+    const handleTrashAlbumOpened = (album: Album) => {
+        window.open(album.permalink, "_blank")
     }
 
     const handleAirlineCodeAssigned = (code: string) => {
@@ -216,15 +210,16 @@ export default function DataConsistencyIssueCard({ dataConsistencyIssue, airline
             ),
             resolve: handleAlbumRemoved
         },
-        [DataConsistencyIssueName.ReplacedPhoto]: {
-            name: t("issue.photo.replaced.name"),
+        [DataConsistencyIssueName.NonEmptyTrashAlbum]: {
+            name: t("issue.album.trash.name"),
             isResolvable: true,
-            getProperties: (photo: Photo) => (
+            getProperties: (album: Album) => (
                 {
-                    [t("issue.photo.replaced.label.timestamp")]: photo.timestamp ? formatTimestamp(photo.timestamp, t("general.format.datetime.year.included"), deviceTimezone) : ""
+                    [t("issue.album.trash.label.name")]: album.name,
+                    [t("issue.album.trash.label.photos")]: album.imagesCount
                 }
             ),
-            resolve: handlePhotoRemoved
+            resolve: handleTrashAlbumOpened
         },
         [DataConsistencyIssueName.AirlineCodeWithoutAirline]: {
             name: t("issue.airline.code.unassigned.name"),

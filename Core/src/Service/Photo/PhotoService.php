@@ -9,6 +9,7 @@
     use Core\Client\Database\TransactionManager;
     use Core\Client\Embedding\EmbeddingClient;
     use Core\Client\Google\GoogleClient;
+    use Core\Client\Translation\TranslationClient;
     use Core\Common\CommonConstants;
     use Core\Event\Event;
     use Core\Event\EventPublisher;
@@ -34,6 +35,11 @@
         private const UPDATE_ALBUM_LOCK_FORMAT = "PhotoService:Lock:UpdateAlbum:%s";
         private const UPDATE_ALBUM_LOCK_TTL = 120;
 
+        private const TRASH_ALBUM_NAME = "Trash bin";
+        private const TRASH_ALBUM_NAME_LANGUAGE = "en";
+        private const TRASH_ALBUM_LOCK_KEY = "PhotoService:Lock:TrashAlbum";
+        private const TRASH_ALBUM_LOCK_TTL = 30;
+
         private readonly PhotoMapper $photoMapper;
         private readonly EmbeddingClient $embeddingClient;
         private readonly GoogleClient $googleClient;        
@@ -42,6 +48,7 @@
         private readonly CacheClient $distributedCacheClient;
         private readonly HttpClient $httpClient;
         private readonly TransactionManager $transactionManager;
+        private readonly TranslationClient $translationClient;
 
         private readonly string $coreBaseUrl;
         private readonly string $albumThumbnailBucket;
@@ -49,11 +56,12 @@
         private readonly int $thumbnailHeight;
         private readonly int $embeddingWidth;
         private readonly int $embeddingHeight;
+        private readonly string $defaultLanguage;
 
         public function __construct(DatabaseClient $databaseClient, EmbeddingClient $embeddingClient, GoogleClient $googleClient,
             EventPublisher $eventPublisher, CloudStorageClient $cloudStorageClient, CacheClient $distributedCacheClient,
-            HttpClient $httpClient, string $coreBaseUrl, string $albumThumbnailBucket, int $thumbnailWidth, int $thumbnailHeight,
-            int $embeddingWidth, int $embeddingHeight, int $indoorPhotoIsoThreshold) {
+            HttpClient $httpClient, TranslationClient $translationClient, string $coreBaseUrl, string $albumThumbnailBucket, int $thumbnailWidth,
+            int $thumbnailHeight, int $embeddingWidth, int $embeddingHeight, int $indoorPhotoIsoThreshold, string $defaultLanguage) {
             $this->photoMapper = new PhotoMapper($databaseClient, $googleClient, $indoorPhotoIsoThreshold);
             $this->embeddingClient = $embeddingClient;
             $this->googleClient = $googleClient;
@@ -62,20 +70,35 @@
             $this->distributedCacheClient = $distributedCacheClient;
             $this->transactionManager = $databaseClient;
             $this->httpClient = $httpClient;
+            $this->translationClient = $translationClient;
             $this->coreBaseUrl = $coreBaseUrl;
             $this->albumThumbnailBucket = $albumThumbnailBucket;
             $this->thumbnailWidth = $thumbnailWidth;
             $this->thumbnailHeight = $thumbnailHeight;
             $this->embeddingWidth = $embeddingWidth;
             $this->embeddingHeight = $embeddingHeight;
+            $this->defaultLanguage = $defaultLanguage;
         }
 
         public function getAllAlbums() : array {
             return $this->photoMapper->selectAllAlbums();            
         }
 
-        public function getReplacedPhotos() : array {
-            return $this->photoMapper->selectReplacedPhotos();
+        public function getTrashAlbum() : ?Album {
+            $trashAlbumId = $this->photoMapper->selectTrashAlbumId();
+            if ($trashAlbumId === null) {
+                return null;
+            }
+
+            try {
+                $album = $this->googleClient->getAlbum($this->photoMapper->selectAlbumExternalId($trashAlbumId));
+            }
+            catch (\Throwable $e) {
+                // The album no longer exists in Google Photos.
+                return null;
+            }
+
+            return new Album($trashAlbumId, $album["title"], null, null, $album["productUrl"], intval($album["mediaItemsCount"] ?? 0), 0, false, null, null);
         }
 
         public function getPhotoEmbeddings(string $albumId) : array {
@@ -215,7 +238,7 @@
             while (isset($response["mediaItems"] )) {
                 foreach ($response["mediaItems"] as &$mediaItem) {
                     $photos[] = new Photo(
-                        $this->getOrCreatePhotoId($mediaItem["id"], false, $mediaItem["baseUrl"]), 
+                        $this->getOrCreatePhotoId($mediaItem["id"], $mediaItem["baseUrl"]),
                         fn() => $this->getGooglePhotoProxyUrl($mediaItem["baseUrl"]),
                         $mediaItem["productUrl"],
                         implode(" ", array_filter(array($mediaItem["mediaMetadata"]["photo"]["cameraMake"] ?? null, $mediaItem["mediaMetadata"]["photo"]["cameraModel"] ?? null))) ?: null,
@@ -297,6 +320,7 @@
             $existingKeysMap = array_flip($existingObjectKeys);
 
             $albums = array();
+            $trashAlbumExternalId = $this->getTrashAlbumExternalId();
         
             // Fetch albums.
             $response = $this->getAlbumsResponse($albumId);
@@ -306,6 +330,10 @@
 
             while ($response !== null && isset($response["albums"])) {
                 foreach ($response["albums"] as &$album) {
+                    if ($album["id"] === $trashAlbumExternalId) {
+                        continue;
+                    }
+
                     $mainPhotoId = null;
                     $mainImageUrl = null;
 
@@ -321,7 +349,7 @@
                         $objectKeys[] = $objectKey;
                         $mainImageUrl = $this->cloudStorageClient->getPath($this->albumThumbnailBucket, $objectKey);
                         
-                        $mainPhotoId = $this->getOrCreatePhotoId($album["coverPhotoMediaItemId"], false, $album["coverPhotoBaseUrl"]);
+                        $mainPhotoId = $this->getOrCreatePhotoId($album["coverPhotoMediaItemId"], $album["coverPhotoBaseUrl"]);
                     }
         
                     $imagesCount = 0;
@@ -329,7 +357,7 @@
                         $imagesCount = intval($album["mediaItemsCount"]);
                     }
 
-                    $currentAlbumId = $this->getOrCreateAlbumId($album["id"]);        
+                    $currentAlbumId = $this->getOrCreateAlbumId($album["id"]);
                     $albums[] = new Album($currentAlbumId, $album["title"], $mainPhotoId === null ? null : new Photo($mainPhotoId,
                         fn() => $this->getGooglePhotoProxyUrl($album["coverPhotoBaseUrl"]), null, null, null, null, null, null, null),
                         $mainImageUrl, $album["productUrl"], $imagesCount, 0, false, null, null);                         
@@ -392,7 +420,8 @@
             }
                    
             // Process pending photos with relative position.
-            $pendingPhotos = $this->photoMapper->selectPendingPhotosWithRelativePosition($albumId, $batchId);            
+            $pendingPhotos = $this->photoMapper->selectPendingPhotosWithRelativePosition($albumId, $batchId);
+            $trashAlbumExternalId = count($pendingPhotos) > 0 ? $this->getOrCreateTrashAlbumExternalId() : null;
             foreach ($pendingPhotos as &$pendingPhoto) {
                 $newPhoto = array(
                     "uploadToken" => $pendingPhoto->getUploadToken(),
@@ -400,21 +429,21 @@
                 );
 
                 $oldPhotoExternalId = $this->photoMapper->selectPhotoExternalId($pendingPhoto->getReplacedPhotoId());
-                $oldPhotoEmbedding = $this->getPhotoEmbedding($pendingPhoto->getReplacedPhotoId())?->getEmbedding();
                 $albumExternalId = $this->photoMapper->selectAlbumExternalId($albumId);
 
-                $this->transactionManager->executeAtomically(function() use(&$albumId, &$albumExternalId, &$oldPhotoEmbedding, &$newPhoto, &$oldPhotoExternalId, &$pendingPhoto) {
+                $this->transactionManager->executeAtomically(function() use(&$albumId, &$albumExternalId, &$trashAlbumExternalId, &$newPhoto, &$oldPhotoExternalId, &$pendingPhoto) {
                     $this->photoMapper->deletePendingPhoto($pendingPhoto->getId());
                     $createdPhoto = $this->createGooglePhotos($albumId, array($newPhoto), $pendingPhoto->getReplacedPhotoId())["newMediaItemResults"][0]["mediaItem"];
-
+                    // TODO: Update the photo permalink as well (it is bound to the album and the original photo).
                     $this->photoMapper->updatePhotoExternalId($pendingPhoto->getReplacedPhotoId(), $createdPhoto["id"]);
                     $this->photoMapper->updatePhotoEmbedding($pendingPhoto->getReplacedPhotoId(), $this->distributedCacheClient->get($this->getPhotoEmbeddingCacheKey($createdPhoto["id"])));                
                     if ($this->getAlbum($albumId)?->getMainPhoto()?->getId() == $pendingPhoto->getReplacedPhotoId()) {
                         $this->googleClient->updateAlbumMainPhoto($albumExternalId, $createdPhoto["id"]);
                     }
                     
-                    $oldPhotoNewId = $this->getOrCreatePhotoId($oldPhotoExternalId, true, $oldPhotoEmbedding);
-                    $this->photoMapper->insertPhoto($this->getPhoto($pendingPhoto->getReplacedPhotoId())->withReplacedId($oldPhotoNewId), $albumId);
+                    // Move the replaced photo to the trash album (photos cannot be deleted via API).
+                    $this->googleClient->addPhotosToAlbum($trashAlbumExternalId, array($oldPhotoExternalId));
+                    $this->googleClient->removePhotosFromAlbum($albumExternalId, array($oldPhotoExternalId));
 
                     $this->eventPublisher->publish(Event::PhotoInvalidated($pendingPhoto->getReplacedPhotoId()));
                 });
@@ -444,7 +473,40 @@
             return $this->photoMapper->selectAlbumId($externalId);
         }
     
-        private function getOrCreatePhotoId(string $externalId, bool $replaced, string | array $baseUrlOrEmbedding) : string {
+        private function getTrashAlbumExternalId() : ?string {
+            $trashAlbumId = $this->photoMapper->selectTrashAlbumId();
+            return $trashAlbumId === null ? null : $this->photoMapper->selectAlbumExternalId($trashAlbumId);
+        }
+
+        private function getOrCreateTrashAlbumExternalId() : string {
+            $trashAlbumExternalId = null;
+
+            // The lock prevents concurrent creation of multiple trash albums.
+            $this->distributedCacheClient->lock(self::TRASH_ALBUM_LOCK_KEY, self::TRASH_ALBUM_LOCK_TTL, function() use(&$trashAlbumExternalId) {
+                $trashAlbumExternalId = $this->getTrashAlbumExternalId();
+                if ($trashAlbumExternalId !== null) {
+                    try {
+                        $this->googleClient->getAlbum($trashAlbumExternalId);
+                    }
+                    catch (\Throwable $e) {
+                        // The album no longer exists in Google Photos.
+                        $this->photoMapper->deleteTrashAlbumIdentifier();
+                        $trashAlbumExternalId = null;
+                    }
+                }
+
+                if ($trashAlbumExternalId === null) {
+                    $trashAlbumName = $this->defaultLanguage === self::TRASH_ALBUM_NAME_LANGUAGE ? self::TRASH_ALBUM_NAME
+                        : ($this->translationClient->translate(self::TRASH_ALBUM_NAME, self::TRASH_ALBUM_NAME_LANGUAGE, $this->defaultLanguage) ?? self::TRASH_ALBUM_NAME);
+                    $trashAlbumExternalId = $this->googleClient->createAlbum($trashAlbumName);
+                    $this->photoMapper->insertTrashAlbumId($trashAlbumExternalId);
+                }
+            });
+
+            return $trashAlbumExternalId;
+        }
+
+        private function getOrCreatePhotoId(string $externalId, string | array $baseUrlOrEmbedding) : string {
             $photoId = $this->photoMapper->selectPhotoId($externalId);
             if ($photoId !== null) {                
                 return $photoId;
@@ -455,7 +517,7 @@
                 $embedding = is_string($baseUrlOrEmbedding) ? $this->fetchPhotoEmbeddingFromBaseUrl($baseUrlOrEmbedding) : $baseUrlOrEmbedding;
             }
 
-            $this->photoMapper->insertPhotoId($externalId, $replaced, $embedding);
+            $this->photoMapper->insertPhotoId($externalId, $embedding);
 
             return $this->photoMapper->selectPhotoId($externalId);
         }

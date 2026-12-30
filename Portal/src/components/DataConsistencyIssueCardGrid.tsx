@@ -22,7 +22,6 @@ interface DataConsistencyIssueCardGridProps {
     onAirportNameChanged?: (airportId: string, longName: string) => Promise<Airport>
     onAirlineLogoChanged?: (airportId: string, country: string) => Promise<Airline>
     onAllAlbumsInvalidated?: () => Promise<void>
-    onPhotoInvalidated?: (photoId: string) => Promise<void>
     onGeographicalExtensionCategoryAdded?: (name: string, country: string, category: string, latitude: number, longitude: number) => Promise<GeographicalRegion>
     onPlaceRemoved?: (placeId: string) => Promise<void>
     onFlightLogged?: (flight: string, from: string, to: string, scheduledDeparture: number, scheduledArrival?: number, actualDeparture?: number, actualArrival?: number, fromCode?: string, toCode?: string, aircraft?: string, registration?: string) => Promise<Flight>
@@ -32,7 +31,7 @@ interface DataConsistencyIssueCardGridProps {
 }
 
 export default function DataConsistencyIssueCardGrid({ dataConsistencyIssues, airlines, rowSize, columnSize, onAirlineCodeAssigned, onFitnessReplaced, onAirportNameChanged, onAirlineLogoChanged,
-    onAllAlbumsInvalidated, onPhotoInvalidated, onGeographicalExtensionCategoryAdded, onPlaceRemoved, onFlightLogged, onCategoryMetadataChanged, onAirportCountryChanged,
+    onAllAlbumsInvalidated, onGeographicalExtensionCategoryAdded, onPlaceRemoved, onFlightLogged, onCategoryMetadataChanged, onAirportCountryChanged,
     onPlaceCountryChanged }: DataConsistencyIssueCardGridProps) {
     return (
         <CardGrid
@@ -48,7 +47,6 @@ export default function DataConsistencyIssueCardGrid({ dataConsistencyIssues, ai
                     onAirportNameChanged={onAirportNameChanged}
                     onAirlineLogoChanged={onAirlineLogoChanged}
                     onAllAlbumsInvalidated={onAllAlbumsInvalidated}
-                    onPhotoInvalidated={onPhotoInvalidated}
                     onGeographicalExtensionCategoryAdded={onGeographicalExtensionCategoryAdded}
                     onPlaceRemoved={onPlaceRemoved}
                     onFlightLogged={onFlightLogged}
