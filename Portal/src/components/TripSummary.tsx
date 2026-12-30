@@ -53,7 +53,7 @@ interface TripSummaryProps {
     displayWarnings?: boolean
     onNoteAdded?: (content: string) => Promise<Note>
     onNoteRemoved?: (noteId: string) => Promise<void>
-    onPhotosAdded?: (agentId: string, placeId: string, placeName: string, path: string, sendNotification: boolean, albumId?: string, timestamp?: number, mainPhotoPosition?: number) => Promise<void>
+    onPhotosAdded?: (agentId: string, placeId: string, placeName: string, path: string, sendNotification: boolean, replaceExisting: boolean, albumId?: string, timestamp?: number, mainPhotoPosition?: number) => Promise<void>
 }
 
 export default function TripSummary({ trip, places, onlineAgents, lastSeenBridgeXDevice, displayDeviceData, displayWarnings, onNoteAdded, onNoteRemoved, onPhotosAdded }: TripSummaryProps) {

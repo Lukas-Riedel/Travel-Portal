@@ -36,6 +36,7 @@ public class CoreClient {
     private static final String REFRESH_PLACE_ALBUM_ENDPOINT_PATH = "/places/{placeId}/albums/{albumId}/refresh";
     private static final String CREATE_PLACE_ALBUM_PHOTO_ENDPOINT_PATH = "/places/{placeId}/albums/{albumId}/photos";
     private static final String GET_PLACE_ALBUM_PHOTOS_ENDPOINT_PATH = "/places/{placeId}/albums/{albumId}/photos";
+    private static final String REMOVE_PLACE_ALBUM_PHOTO_ENDPOINT_PATH = "/places/{placeId}/albums/{albumId}/photos/{photoId}";
 
     private static final ParameterizedTypeReference<List<Place>> PLACES_LIST_TYPE_REFERENCE = new ParameterizedTypeReference<>() {};
     private static final ParameterizedTypeReference<List<Photo>> PHOTOS_LIST_TYPE_REFERENCE = new ParameterizedTypeReference<>() {};
@@ -94,15 +95,23 @@ public class CoreClient {
                 .retrieve().requiredBody(PendingPhoto.class);
     }
 
-    public PendingPhoto uploadPhoto(String placeId, String albumId, String fileName, String batchId, int expectedBatchSize, int batchPosition, byte[] data) {
+    public PendingPhoto uploadPhoto(String placeId, String albumId, String fileName, String batchId, int expectedBatchSize, int batchPosition,
+            @Nullable String replacedPhotoId, byte[] data) {
         PhotoPrototype photoPrototype = PhotoPrototype.builder().fileName(fileName).batchId(batchId).expectedBatchSize(expectedBatchSize)
-                .batchPosition(batchPosition).data(Base64.getEncoder().encodeToString(data)).build();
+                .batchPosition(batchPosition).replacedPhotoId(replacedPhotoId).data(Base64.getEncoder().encodeToString(data)).build();
 
         URI uri = uriBuilderFactory.builder().path(CREATE_PLACE_ALBUM_PHOTO_ENDPOINT_PATH).build(placeId, albumId);
 
         HttpEntity<String> request = httpEntityProvider.getHttpEntity(photoPrototype);
         return restClient.post().uri(uri).headers(headers -> headers(request, headers)).body(request.getBody())
                 .retrieve().requiredBody(PendingPhoto.class);
+    }
+
+    public void removePhoto(String placeId, String albumId, String photoId) {
+        URI uri = uriBuilderFactory.builder().path(REMOVE_PLACE_ALBUM_PHOTO_ENDPOINT_PATH).build(placeId, albumId, photoId);
+
+        restClient.delete().uri(uri).headers(headers -> headers(httpEntityProvider.getEmptyHttpEntity(), headers))
+                .retrieve().toBodilessEntity();
     }
 
     public List<Photo> getPhotos(String placeId, String albumId) {

@@ -63,6 +63,7 @@
                 $group->post("/{placeId}/albums/{albumId}/refresh", [$resource, "refreshPlaceAlbum"]);
                 $group->post("/{placeId}/albums/{albumId}/photos", [$resource, "createPlaceAlbumPhoto"]);
                 $group->get("/{placeId}/albums/{albumId}/photos", [$resource, "listPlaceAlbumPhotos"]);
+                $group->delete("/{placeId}/albums/{albumId}/photos/{photoId}", [$resource, "removePlaceAlbumPhoto"]);
             });
         }
         
@@ -1935,7 +1936,7 @@
                         ),
                         new OAS\Property(
                             property: "replacedPhotoId",
-                            schema: new OAS\Schema(type: "string", description: "The ID of the photo being replaced", example: "87122d18-1ab1-4d2a-8340-858b94dbb76e")
+                            schema: new OAS\Schema(type: "string", description: "The ID of the photo being replaced. May be combined with the batch fields to replace a photo as a part of a batch.", example: "87122d18-1ab1-4d2a-8340-858b94dbb76e")
                         ),
                         new OAS\Property(
                             property: "data",
@@ -2025,7 +2026,7 @@
             }
 
             if ($batchId !== null && $expectedBatchSize !== null && $batchPosition !== null) {
-                return $this->photoService->uploadPhoto($fileName, $albumId, $batchId, $expectedBatchSize, $batchPosition, $data);
+                return $this->photoService->uploadPhoto($fileName, $albumId, $batchId, $expectedBatchSize, $batchPosition, $data, $replacedPhotoId);
             }
             if ($replacedPhotoId !== null) {
                 return $this->photoService->replacePhoto($fileName, $albumId, $replacedPhotoId, $data);
@@ -2132,6 +2133,120 @@
             }
 
             return $this->photoService->getPhotosForAlbum($albumId);
+        }
+
+        #[OAS\Operation\Delete(
+            path: "/places/{placeId}/albums/{albumId}/photos/{photoId}",
+            summary: "Remove a photo for an album for a place with the specified identifier",
+            operationId: "removePlaceAlbumPhoto",
+            tags: ["Places"],
+            security: [ new OAS\Security\Requirement(scheme: "bearerAuth") ],
+            parameters: [
+                new OAS\Parameter(
+                    name: "placeId",
+                    in: "path",
+                    required: true,
+                    description: "The identifier of the place",
+                    schema: new OAS\Schema(type: "string"),
+                    example: "80e193aa-8d74-4ff6-af1a-91cc2d6cef8a",
+                ),
+                new OAS\Parameter(
+                    name: "albumId",
+                    in: "path",
+                    required: true,
+                    description: "The identifier of the album",
+                    schema: new OAS\Schema(type: "string"),
+                    example: "95d623f3-5891-4de6-ba8b-fe3d8ba45e8d",
+                ),
+                new OAS\Parameter(
+                    name: "photoId",
+                    in: "path",
+                    required: true,
+                    description: "The identifier of the photo",
+                    schema: new OAS\Schema(type: "string"),
+                    example: "87122d18-1ab1-4d2a-8340-858b94dbb76e",
+                )
+            ],
+            responses: [
+                new OAS\Response(
+                    response: 204,
+                    description: "Success. Removed a photo for an album for a place with the specified identifier."
+                ),
+                new OAS\Response(
+                    response: 400,
+                    description: "Bad Request. The request had invalid syntax or could not be fulfilled.",
+                    content: new OAS\MediaType\Json(
+                        ref: "#/components/schemas/RequestError",
+                        examples: [
+                            new OAS\Example(
+                                example: "Bad Request",
+                                ref: "#/components/examples/BadRequest"
+                            )
+                        ]
+                    )
+                ),
+                new OAS\Response(
+                    response: 401,
+                    description: "Unauthorized. The request required user authentication.",
+                    content: new OAS\MediaType\Json(
+                        ref: "#/components/schemas/RequestError",
+                        examples: [
+                            new OAS\Example(
+                                example: "Unauthorized",
+                                ref: "#/components/examples/Unauthorized"
+                            )
+                        ]
+                    )
+                ),
+                new OAS\Response(
+                    response: 403,
+                    description: "Forbidden. The user did not have access to the requested resource.",
+                    content: new OAS\MediaType\Json(
+                        ref: "#/components/schemas/RequestError",
+                        examples: [
+                            new OAS\Example(
+                                example: "Forbidden",
+                                ref: "#/components/examples/Forbidden"
+                            )
+                        ]
+                    )
+                ),
+                new OAS\Response(
+                    response: 404,
+                    description: "Not Found. The requested resource did not exist.",
+                    content: new OAS\MediaType\Json(
+                        ref: "#/components/schemas/RequestError",
+                        examples: [
+                            new OAS\Example(
+                                example: "Not Found",
+                                ref: "#/components/examples/NotFound"
+                            )
+                        ]
+                    )
+                )
+            ]
+        )]
+        public function removePlaceAlbumPhoto(Request $request, Response $response, array $routeArguments) : mixed {
+            $this->requireRole($request, UserRole::PlaceAlbumEdit);
+
+            $placeId = $this->requirePathArgument($routeArguments, "placeId");
+            $albumId = $this->requirePathArgument($routeArguments, "albumId");
+            $photoId = $this->requirePathArgument($routeArguments, "photoId");
+
+            $place = $this->doGetPlace($placeId);
+            $album = $place->findAlbum($albumId);
+
+            if ($album === null) {
+                throw new NotFoundException($albumId);
+            }
+
+            if ($this->photoService->getAlbumForPhotoId($photoId)?->getId() !== $albumId) {
+                throw new NotFoundException($photoId);
+            }
+
+            $this->photoService->trashPhoto($albumId, $photoId);
+
+            return null;
         }
 
         private function doGetPlace(string $placeId, ?int $nearbyPlaces = null) : Place {            

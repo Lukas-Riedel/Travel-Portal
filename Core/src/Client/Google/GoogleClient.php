@@ -554,7 +554,7 @@
             return $apiResponse;
         }
 
-        public function createPhotos(string $externalAlbumId, array $newPhotos, ?string $externalReplacedPhotoId = null) : array {
+        public function createPhotos(string $externalAlbumId, array $newPhotos, ?string $externalPrecedingPhotoId = null, bool $atStart = false) : array {
             $newMediaItems = array();
             foreach ($newPhotos as &$newPhoto) {
                 $newMediaItems[] = array(
@@ -571,10 +571,15 @@
                 "newMediaItems" => $newMediaItems
             );
                 
-            if ($externalReplacedPhotoId !== null) {
+            if ($externalPrecedingPhotoId !== null) {
                 $payload["albumPosition"] = array(
                     "position" => "AFTER_MEDIA_ITEM",
-                    "relativeMediaItemId" => $externalReplacedPhotoId
+                    "relativeMediaItemId" => $externalPrecedingPhotoId
+                );
+            }
+            else if ($atStart) {
+                $payload["albumPosition"] = array(
+                    "position" => "FIRST_IN_ALBUM"
                 );
             }
             

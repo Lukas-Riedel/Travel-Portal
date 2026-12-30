@@ -12,7 +12,7 @@ import PlaceMap from "./PlaceMap.jsx"
 interface PlaceContentProps {
     place: Place | null
     onlineAgents: UseDevicesResults
-    onPhotosAdded?: (agentId: string, placeId: string, placeName: string, path: string, sendNotification: boolean, albumId?: string, timestamp?: number, mainPhotoPosition?: number) => Promise<void>
+    onPhotosAdded?: (agentId: string, placeId: string, placeName: string, path: string, sendNotification: boolean, replaceExisting: boolean, albumId?: string, timestamp?: number, mainPhotoPosition?: number) => Promise<void>
     onExcerptChanged?: (excerpt: string) => Promise<Place>
     onAddressChanged?: (address: string) => Promise<Place>
     onExcerptRefreshed?: () => Promise<Place>
@@ -42,14 +42,14 @@ export default function PlaceContent({ place, onlineAgents, onPhotosAdded, onExc
 
     const handlePhotosAdded = () => {
         if (onlineAgents && onPhotosAdded && place) {
-            showUploadPhotosToast(onlineAgents, (date, path, agentId, sendNotification, mainPhotoPosition) => {
+            showUploadPhotosToast(onlineAgents, (date, path, agentId, sendNotification, replaceExisting, mainPhotoPosition) => {
                 const placeDate = getPlaceDate(place, parseISO(date))
                 const timestamp = Math.floor(getTime(parseISO(date)) / 1000)
                 if (!isPlacePermanent(place) && !placeDate) {
                     return Promise.reject("Unable to upload photos for the regular place for the date that does not exist.")
                 }
 
-                return onPhotosAdded(agentId, place.id, place.name, path, sendNotification, placeDate?.album?.id, timestamp, mainPhotoPosition)
+                return onPhotosAdded(agentId, place.id, place.name, path, sendNotification, replaceExisting, placeDate?.album?.id, timestamp, mainPhotoPosition)
             })
         }
     }

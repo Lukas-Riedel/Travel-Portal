@@ -1,33 +1,5 @@
 package cz.lriedel.agent.photo;
 
-import com.drew.imaging.ImageMetadataReader;
-import com.drew.metadata.Directory;
-import com.drew.metadata.Metadata;
-import com.drew.metadata.exif.ExifSubIFDDirectory;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import cz.lriedel.agent.AgentContextDataProvider;
-import cz.lriedel.agent.client.CoreClient;
-import cz.lriedel.agent.model.api.Album;
-import cz.lriedel.agent.model.api.PendingPhoto;
-import cz.lriedel.agent.model.api.Photo;
-import cz.lriedel.agent.model.api.Place;
-import cz.lriedel.agent.persistance.Configuration;
-import cz.lriedel.agent.persistance.ConfigurationRepository;
-import cz.lriedel.agent.persistance.FlaggedPhoto;
-import cz.lriedel.agent.persistance.FlaggedPhotoRepository;
-import cz.lriedel.agent.persistance.UploadedPhoto;
-import cz.lriedel.agent.persistance.UploadedPhotoRepository;
-import cz.lriedel.agent.photo.fetcher.PhotoFetcher;
-import lombok.SneakyThrows;
-import lombok.Synchronized;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.lang.Nullable;
-import org.springframework.retry.support.RetryTemplate;
-import org.springframework.scheduling.annotation.Scheduled;
-import org.springframework.stereotype.Service;
-
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -39,6 +11,7 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Base64;
+import static java.util.Comparator.comparing;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.LinkedList;
@@ -58,17 +31,45 @@ import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.function.Predicate;
+import static java.util.stream.Collectors.toCollection;
+import static java.util.stream.Collectors.toSet;
 import java.util.stream.Stream;
 
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.lang.Nullable;
+import org.springframework.retry.support.RetryTemplate;
+import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.stereotype.Service;
+
+import com.drew.imaging.ImageMetadataReader;
+import com.drew.metadata.Directory;
+import com.drew.metadata.Metadata;
 import static com.drew.metadata.exif.ExifDirectoryBase.TAG_DATETIME_ORIGINAL;
 import static com.drew.metadata.exif.ExifDirectoryBase.TAG_EXPOSURE_TIME;
 import static com.drew.metadata.exif.ExifDirectoryBase.TAG_FNUMBER;
 import static com.drew.metadata.exif.ExifDirectoryBase.TAG_ISO_EQUIVALENT;
-import static cz.lriedel.agent.persistance.ConfigurationRepository.SYNCHRONIZED_FOLDERS_CONFIGURATION_KEY;
+import com.drew.metadata.exif.ExifSubIFDDirectory;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import cz.lriedel.agent.AgentContextDataProvider;
+import cz.lriedel.agent.client.CoreClient;
+import cz.lriedel.agent.model.api.Album;
+import cz.lriedel.agent.model.api.PendingPhoto;
+import cz.lriedel.agent.model.api.Photo;
+import cz.lriedel.agent.model.api.Place;
+import cz.lriedel.agent.persistance.Configuration;
+import cz.lriedel.agent.persistance.ConfigurationRepository;
 import static cz.lriedel.agent.persistance.ConfigurationRepository.DEFAULT_PHOTO_FOLDER_CONFIGURATION_KEY;
-import static java.util.Comparator.comparing;
-import static java.util.stream.Collectors.toCollection;
-import static java.util.stream.Collectors.toSet;
+import static cz.lriedel.agent.persistance.ConfigurationRepository.SYNCHRONIZED_FOLDERS_CONFIGURATION_KEY;
+import cz.lriedel.agent.persistance.FlaggedPhoto;
+import cz.lriedel.agent.persistance.FlaggedPhotoRepository;
+import cz.lriedel.agent.persistance.UploadedPhoto;
+import cz.lriedel.agent.persistance.UploadedPhotoRepository;
+import cz.lriedel.agent.photo.fetcher.PhotoFetcher;
+import lombok.SneakyThrows;
+import lombok.Synchronized;
+import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @Service
@@ -261,7 +262,7 @@ public class PhotoService implements AgentContextDataProvider {
                             }
 
                             String batchId = uploadPhotos(place.getId(), album.getId(), albumFolder,
-                                    path -> !uploadedPaths.contains(path.toString().toLowerCase()) && isPathCreated(path), null);
+                                    path -> !uploadedPaths.contains(path.toString().toLowerCase()) && isPathCreated(path), null, Map.of());
                             if (!asyncUploadingEnabled && batchId != null) {
                                 String albumId = album.getId();
                                 retryTemplate.execute(context -> {
@@ -339,15 +340,21 @@ public class PhotoService implements AgentContextDataProvider {
 
     @SneakyThrows
     private List<PhotoMetadata> findPhotosInFolder(Path folder, Photo photo) {
-        List<PhotoMetadata> photoMetadata;
+        return findMatchingPhotos(readPhotosMetadata(folder), photo);
+    }
+
+    @SneakyThrows
+    private List<PhotoMetadata> readPhotosMetadata(Path folder) {
         try (Stream<Path> stream = Files.list(folder)) {
-            photoMetadata = stream
+            return stream
                     .filter(Files::isRegularFile)
                     .map(this::getPhotoMetadata)
                     .filter(Objects::nonNull)
                     .toList();
         }
+    }
 
+    private List<PhotoMetadata> findMatchingPhotos(List<PhotoMetadata> photoMetadata, Photo photo) {
         long timestamp = photo.getTimestamp();
         List<PhotoMetadata> exactMatches = photoMetadata.stream()
                 .filter(metadata -> Math.abs(metadata.creationSeconds() - timestamp) <= 1)
@@ -364,8 +371,8 @@ public class PhotoService implements AgentContextDataProvider {
                 .toList();
 
         if (!minuteMatches.isEmpty()) {
-            log.warn("No photo with the exact timestamp '{}' found in '{}'. Found {} photo(s) taken within the same minute with the same exposure settings.",
-                    timestamp, folder, minuteMatches.size());
+            log.warn("No photo with the exact timestamp '{}' found. Found {} photo(s) taken within the same minute with the same exposure settings.",
+                    timestamp, minuteMatches.size());
         }
 
         return minuteMatches;
@@ -421,14 +428,27 @@ public class PhotoService implements AgentContextDataProvider {
         });
     }
 
-    public String uploadPhotos(String placeId, @Nullable Instant timestamp, @Nullable String albumId, @Nullable Integer mainPhotoPosition, Path path) {
+    public String uploadPhotos(String placeId, @Nullable Instant timestamp, @Nullable String albumId, @Nullable Integer mainPhotoPosition, Path path,
+            boolean replaceExisting) {
+        ReplacementPlan replacementPlan = ReplacementPlan.EMPTY;
         if (albumId == null) {
             log.info("Album for place {} does not exist. Creating a new album...", placeId);
             albumId = coreClient.createAlbum(placeId, Objects.requireNonNull(timestamp)).getId();
         }
+        else if (replaceExisting) {
+            replacementPlan = getReplacementPlan(coreClient.getPhotos(placeId, albumId), path);
+        }
+
+        for (String photoId : replacementPlan.photoIdsToTrash()) {
+            String effectiveAlbumId = albumId;
+            retryTemplate.execute(context -> {
+                coreClient.removePhoto(placeId, effectiveAlbumId, photoId);
+                return null;
+            });
+        }
 
         log.info("Starting photos uploading for album {}...", albumId);
-        String batchId = uploadPhotos(placeId, albumId, path, whatever -> true, mainPhotoPosition);
+        String batchId = uploadPhotos(placeId, albumId, path, whatever -> true, mainPhotoPosition, replacementPlan.replacedPhotoIds());
 
         if (!asyncUploadingEnabled) {
             log.info("Uploading has finished. Refreshing the album...");
@@ -440,6 +460,36 @@ public class PhotoService implements AgentContextDataProvider {
         }
 
         return coreClient.getPhotos(placeId, albumId).get(mainPhotoPosition != null ? mainPhotoPosition - 1 : 0).getUrl().toString();
+    }
+
+    private ReplacementPlan getReplacementPlan(List<Photo> existingPhotos, Path folder) {
+        List<PhotoMetadata> files = readPhotosMetadata(folder);
+
+        Map<String, List<PhotoMetadata>> matchesByPhotoId = new HashMap<>();
+        Map<Path, Integer> matchedPhotosCountByPath = new HashMap<>();
+        for (Photo photo : existingPhotos) {
+            List<PhotoMetadata> matches = findMatchingPhotos(files, photo);
+            matchesByPhotoId.put(photo.getId(), matches);
+            matches.forEach(match -> matchedPhotosCountByPath.merge(match.path(), 1, Integer::sum));
+        }
+
+        // Only unambiguous pairs are replaced. Any other existing photo (including all ambiguous candidates) is moved to the trash
+        // and the matching files are uploaded as new photos.
+        Map<Path, String> replacedPhotoIds = new HashMap<>();
+        List<String> photoIdsToTrash = new ArrayList<>();
+        for (Photo photo : existingPhotos) {
+            List<PhotoMetadata> matches = matchesByPhotoId.get(photo.getId());
+            if (matches.size() == 1 && matchedPhotosCountByPath.get(matches.get(0).path()) == 1) {
+                replacedPhotoIds.put(matches.get(0).path(), photo.getId());
+            }
+            else {
+                photoIdsToTrash.add(photo.getId());
+            }
+        }
+
+        log.info("Replacing {} photo(s), moving {} photo(s) to the trash and uploading {} new photo(s).",
+                replacedPhotoIds.size(), photoIdsToTrash.size(), files.size() - replacedPhotoIds.size());
+        return new ReplacementPlan(replacedPhotoIds, photoIdsToTrash);
     }
 
     private static Date getPhotoCreationTime(Path path) {
@@ -463,10 +513,11 @@ public class PhotoService implements AgentContextDataProvider {
 
     @Nullable
     @SneakyThrows
-    private String uploadPhotos(String placeId, String albumId, Path path, Predicate<Path> pathFilter, @Nullable Integer albumMainPhotoPosition) {
+    private String uploadPhotos(String placeId, String albumId, Path path, Predicate<Path> pathFilter, @Nullable Integer albumMainPhotoPosition,
+            Map<Path, String> replacedPhotoIds) {
         try (Stream<Path> paths = Files.list(path)) {
             String batchId = UUID.randomUUID().toString();
-            boolean anyUploaded = uploadPhotos(placeId, albumId, batchId, paths.filter(pathFilter), albumMainPhotoPosition);
+            boolean anyUploaded = uploadPhotos(placeId, albumId, batchId, paths.filter(pathFilter), albumMainPhotoPosition, replacedPhotoIds);
 
             // TODO: When no photos are uploaded, the future always times out.
             if (asyncUploadingEnabled) {
@@ -501,7 +552,8 @@ public class PhotoService implements AgentContextDataProvider {
     }
 
     @SneakyThrows
-    private boolean uploadPhotos(String placeId, String albumId, String batchId, Stream<Path> paths, @Nullable Integer albumMainPhotoPosition) {
+    private boolean uploadPhotos(String placeId, String albumId, String batchId, Stream<Path> paths, @Nullable Integer albumMainPhotoPosition,
+            Map<Path, String> replacedPhotoIds) {
         Queue<Path> queue = paths.sorted(comparing(PhotoService::getPhotoCreationTime)).collect(toCollection(LinkedList::new));
 
         int expectedBatchSize = queue.size();
@@ -516,7 +568,8 @@ public class PhotoService implements AgentContextDataProvider {
                 int submittedPosition = position++;
 
                 futures.add(
-                    executorService.submit(() -> uploadPhoto(placeId, albumId, batchId, expectedBatchSize, submittedPosition, submittedPath, albumMainPhotoPosition)));
+                    executorService.submit(() -> uploadPhoto(placeId, albumId, batchId, expectedBatchSize, submittedPosition, submittedPath, albumMainPhotoPosition,
+                            replacedPhotoIds.get(submittedPath))));
             }
 
             double sum = 0;
@@ -540,11 +593,11 @@ public class PhotoService implements AgentContextDataProvider {
 
     @SneakyThrows
     private double uploadPhoto(String placeId, String albumId, String batchId, int expectedBatchSize, int batchPosition,
-            Path path, @Nullable Integer albumMainPhotoPosition) {
+            Path path, @Nullable Integer albumMainPhotoPosition, @Nullable String replacedPhotoId) {
         long start = System.currentTimeMillis();
         byte[] data = photoFetcher.fetch(path);
         retryTemplate.execute(context -> {
-            doUploadPhoto(placeId, albumId, getPhotoName(), batchId, expectedBatchSize, batchPosition, data, albumMainPhotoPosition);
+            doUploadPhoto(placeId, albumId, getPhotoName(), batchId, expectedBatchSize, batchPosition, data, albumMainPhotoPosition, replacedPhotoId);
             return null;
         });
         long uploadDuration = (System.currentTimeMillis() - start) / 1000;
@@ -554,7 +607,7 @@ public class PhotoService implements AgentContextDataProvider {
     }
 
     private void doUploadPhoto(String placeId, String albumId, String fileName, String batchId, int expectedBatchSize, int batchPosition,
-            byte[] data, @Nullable Integer albumMainPhotoPosition) {
+            byte[] data, @Nullable Integer albumMainPhotoPosition, @Nullable String replacedPhotoId) {
         if (asyncUploadingEnabled) {
             Map<String, Object> args = new HashMap<>();
             args.put("agentId", agentIdentifier);
@@ -564,12 +617,13 @@ public class PhotoService implements AgentContextDataProvider {
             args.put("expectedBatchSize", expectedBatchSize);
             args.put("batchPosition", batchPosition);
             args.put("albumMainPhotoPosition", albumMainPhotoPosition);
+            args.put("replacedPhotoId", replacedPhotoId);
             args.put("data", Base64.getEncoder().encodeToString(data));
 
             coreClient.createEvent(PHOTO_UPLOADING_TRIGGERED_EVENT_NAME, args);
         }
         else {
-            coreClient.uploadPhoto(placeId, albumId, fileName, batchId, expectedBatchSize, batchPosition, data);
+            coreClient.uploadPhoto(placeId, albumId, fileName, batchId, expectedBatchSize, batchPosition, replacedPhotoId, data);
         }
     }
 
@@ -635,4 +689,9 @@ public class PhotoService implements AgentContextDataProvider {
     private record ReplacementCandidate(Path path, FlaggedPhoto flaggedPhoto, List<FlaggedPhoto> matches) {}
 
     private record PhotoLocation(String placeId, String albumId) {}
+
+    private record ReplacementPlan(Map<Path, String> replacedPhotoIds, List<String> photoIdsToTrash) {
+
+        private static final ReplacementPlan EMPTY = new ReplacementPlan(Map.of(), List.of());
+    }
 }

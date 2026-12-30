@@ -95,7 +95,7 @@ export interface UsePredefinedUserInputResult {
     showRemoveHighlightToast: (removeHighlight: () => Promise<void>) => Promise<boolean>
     showAssignLabelToast: (createLabel: () => Promise<Label>) => Promise<boolean>
     showUnassignLabelToast: (removeLabel: () => Promise<void>) => Promise<boolean>
-    showUploadPhotosToast: (agents: Device[], uploadPhotos: ((path: string, agentId: string, sendNotification: boolean, mainPhotoPosition?: number) => Promise<void>) | ((date: string, path: string, agentId: string, sendNotification: boolean, mainPhotoPosition?: number) => Promise<void>), sendNotification?: boolean, defaultPath?: string) => Promise<boolean>
+    showUploadPhotosToast: (agents: Device[], uploadPhotos: ((path: string, agentId: string, sendNotification: boolean, replaceExisting: boolean, mainPhotoPosition?: number) => Promise<void>) | ((date: string, path: string, agentId: string, sendNotification: boolean, replaceExisting: boolean, mainPhotoPosition?: number) => Promise<void>), displayReplaceExisting?: boolean, sendNotification?: boolean, defaultPath?: string) => Promise<boolean>
     showUpdateHighlightTierToast: (updateHighlightTier: (tier: HighlightTier) => Promise<Highlight>, highlightTier?: HighlightTier, timestamp?: number, focalLength?: number) => Promise<boolean>
     showOverwriteGeographicalRegionToast: (region: GeographicalRegion, overwriteGeographicalRegion: (radius: number, geoJson: GeoJSON) => Promise<GeographicalRegion>) => Promise<boolean>
     showOverwriteCompositeRegionToast: (region: CompositeRegion, overwriteCompositeRegion: (includedCategoryNames: string[], excludedCategoryNames: string[]) => Promise<CompositeRegion>) => Promise<boolean>

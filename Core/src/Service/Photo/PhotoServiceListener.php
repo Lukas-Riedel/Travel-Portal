@@ -39,7 +39,7 @@
         }
 
         public function onPhotoUploadingTriggered(mixed $message) : void {
-            $this->photoService->uploadPhoto($message["fileName"], $message["albumId"], $message["batchId"], $message["expectedBatchSize"], $message["batchPosition"], $message["data"]);
+            $this->photoService->uploadPhoto($message["fileName"], $message["albumId"], $message["batchId"], $message["expectedBatchSize"], $message["batchPosition"], $message["data"], $message["replacedPhotoId"] ?? null);
 
             $this->distributedCacheClient->lock(sprintf(self::UPLOADING_COMPLETING_LOCK_FORMAT, $message["albumId"]), self::UPLOADING_COMPLETING_LOCK_TTL, function() use(&$message) {
                 if ($this->photoService->getPendingPhotosCount($message["albumId"], $message["batchId"]) === $message["expectedBatchSize"]) {

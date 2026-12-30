@@ -38,7 +38,7 @@ class EventListener {
     @RabbitHandler
     public String onPhotosUploadingTriggered(PhotosUploadingTriggeredEventArgs args) {
         log.info("Received a request to upload photos...");
-        return photoService.uploadPhotos(args.placeId(), args.timestamp(), args.albumId(), args.mainPhotoPosition(), args.path());
+        return photoService.uploadPhotos(args.placeId(), args.timestamp(), args.albumId(), args.mainPhotoPosition(), args.path(), args.replaceExisting());
     }
 
     @RabbitHandler

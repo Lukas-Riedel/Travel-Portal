@@ -1075,6 +1075,7 @@
                     "date": "Datum",
                     "path": "Cesta",
                     "position": "Pozice hlavní fotky",
+                    "replaceExisting": "Nahradit obsah alba",
                     "agent": "Agent",
                     "notification": "Poslat notifikaci"
                 },
@@ -1085,7 +1086,8 @@
                 "message": "Zadej cestu k nové fotce:",
                 "label": {
                     "path": "Cesta",
-                    "agent": "Agent"
+                    "agent": "Agent",
+                    "notification": "Poslat notifikaci"
                 },
                 "confirmed": "Nahrazování fotky bude brzy zahájeno",
                 "failed": "Při nahrazování fotky došlo k chybě"
@@ -1093,7 +1095,8 @@
             "flag": {
                 "message": "Vyber agenta pro označení fotky:",
                 "label": {
-                    "agent": "Agent"
+                    "agent": "Agent",
+                    "notification": "Poslat notifikaci"
                 },
                 "confirmed": "Označení fotky bude brzy zahájeno",
                 "failed": "Při označování fotky došlo k chybě"

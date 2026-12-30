@@ -730,7 +730,7 @@ export const usePredefinedUserInput = (): UsePredefinedUserInputResult => {
                 },
                 {
                     type: "checkbox",
-                    label: t("photo.prompt.upload.label.notification"),
+                    label: t("photo.prompt.replace.label.notification"),
                     required: false,
                     defaultValue: true
                 }
@@ -755,7 +755,7 @@ export const usePredefinedUserInput = (): UsePredefinedUserInputResult => {
                 },
                 {
                     type: "checkbox",
-                    label: t("photo.prompt.upload.label.notification"),
+                    label: t("photo.prompt.flag.label.notification"),
                     required: false,
                     defaultValue: true
                 }
@@ -891,8 +891,8 @@ export const usePredefinedUserInput = (): UsePredefinedUserInputResult => {
             t("highlight.prompt.select.failed")
         )
 
-    const showUploadPhotosToast = (agents: Device[], uploadPhotos: ((path: string, agentId: string, sendNotification: boolean, mainPhotoPosition?: number) => Promise<void>) | ((date: string, path: string, agentId: string, sendNotification: boolean, mainPhotoPosition?: number) => Promise<void>), sendNotification?: boolean, defaultPath?: string) =>
-        uploadPhotos.length === 4
+    const showUploadPhotosToast = (agents: Device[], uploadPhotos: ((path: string, agentId: string, sendNotification: boolean, replaceExisting: boolean, mainPhotoPosition?: number) => Promise<void>) | ((date: string, path: string, agentId: string, sendNotification: boolean, replaceExisting: boolean, mainPhotoPosition?: number) => Promise<void>), displayReplaceExisting?: boolean, sendNotification?: boolean, defaultPath?: string) =>
+        uploadPhotos.length === 5
             ? showFormToast(
                 t("photo.prompt.upload.message"),
                 [
@@ -928,9 +928,15 @@ export const usePredefinedUserInput = (): UsePredefinedUserInputResult => {
                         label: t("photo.prompt.upload.label.notification"),
                         required: false,
                         defaultValue: sendNotification !== undefined ? sendNotification : true
-                    }
+                    },
+                    (displayReplaceExisting ?? true) ? {
+                        type: "checkbox",
+                        label: t("photo.prompt.upload.label.replaceExisting"),
+                        required: false,
+                        defaultValue: false
+                    } : undefined
                 ],
-                (path: string, agentId: string, mainPhotoPosition: string | undefined, sendNotification: boolean) => (uploadPhotos as (path: string, agentId: string, sendNotification?: boolean, mainPhotoPosition?: number) => Promise<void>)(path, agentId, sendNotification, mainPhotoPosition ? Number(mainPhotoPosition) : undefined),
+                (path: string, agentId: string, mainPhotoPosition: string | undefined, sendNotification: boolean, replaceExisting?: boolean) => (uploadPhotos as (path: string, agentId: string, sendNotification: boolean, replaceExisting: boolean, mainPhotoPosition?: number) => Promise<void>)(path, agentId, sendNotification, replaceExisting ?? false, mainPhotoPosition ? Number(mainPhotoPosition) : undefined),
                 t("photo.prompt.upload.confirmed"),
                 t("photo.prompt.upload.failed")
             )
@@ -974,9 +980,15 @@ export const usePredefinedUserInput = (): UsePredefinedUserInputResult => {
                         label: t("photo.prompt.upload.label.notification"),
                         required: false,
                         defaultValue: sendNotification !== undefined ? sendNotification : true
-                    }
+                    },
+                    (displayReplaceExisting ?? true) ? {
+                        type: "checkbox",
+                        label: t("photo.prompt.upload.label.replaceExisting"),
+                        required: false,
+                        defaultValue: false
+                    } : undefined
                 ],
-                (date: string, path: string, agentId: string, mainPhotoPosition: string | undefined, sendNotification: boolean) => (uploadPhotos as (date: string, path: string, agentId: string, sendNotification: boolean, mainPhotoPosition?: number) => Promise<void>)(date, path, agentId, sendNotification, mainPhotoPosition ? Number(mainPhotoPosition) : undefined),
+                (date: string, path: string, agentId: string, mainPhotoPosition: string | undefined, sendNotification: boolean, replaceExisting?: boolean) => (uploadPhotos as (date: string, path: string, agentId: string, sendNotification: boolean, replaceExisting: boolean, mainPhotoPosition?: number) => Promise<void>)(date, path, agentId, sendNotification, replaceExisting ?? false, mainPhotoPosition ? Number(mainPhotoPosition) : undefined),
                 t("photo.prompt.upload.confirmed"),
                 t("photo.prompt.upload.failed")
             )

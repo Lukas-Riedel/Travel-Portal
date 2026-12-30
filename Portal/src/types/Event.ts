@@ -7,7 +7,7 @@ interface EventBase {
 
 interface PhotosUploadingTriggeredEvent extends EventBase {
     name: EventType.PhotosUploadingTriggered
-    args: { agentId: string; placeId: string; placeName: string; path: string; sendNotification: boolean; albumId?: string; timestamp?: number; mainPhotoPosition?: number; result?: string }
+    args: { agentId: string; placeId: string; placeName: string; path: string; sendNotification: boolean; albumId?: string; timestamp?: number; mainPhotoPosition?: number; replaceExisting: boolean; result?: string }
 }
 
 interface PhotoReplacingTriggeredEvent extends EventBase {

@@ -288,13 +288,13 @@
             return $wasUpdated;
         }
 
-        public function uploadPhoto(string $fileName, string $albumId, string $batchId, int $expectedBatchSize, int $batchPosition, string $data) : PendingPhoto {
+        public function uploadPhoto(string $fileName, string $albumId, string $batchId, int $expectedBatchSize, int $batchPosition, string $data, ?string $replacedPhotoId = null) : PendingPhoto {
             $uploadToken = $this->googleClient->uploadPhoto($data);
             $embedding = $this->fetchPhotoEmbeddingFromData($data);
 
             $this->distributedCacheClient->set($this->getPendingPhotoEmbeddingCacheKey($uploadToken), $embedding, self::PENDING_PHOTO_EMBEDDING_CACHE_TTL);
 
-            $pendingPhoto = new PendingPhoto(null, $albumId, $fileName, $batchId, $expectedBatchSize, $batchPosition, null, $uploadToken);
+            $pendingPhoto = new PendingPhoto(null, $albumId, $fileName, $batchId, $expectedBatchSize, $batchPosition, $replacedPhotoId, $uploadToken);
             $this->photoMapper->insertPendingPhoto($pendingPhoto, self::PENDING_PHOTOS_EXPIRATION_INTERVAL);
             return $pendingPhoto;
         }
@@ -308,6 +308,17 @@
             $pendingPhoto = new PendingPhoto(null, $albumId, $fileName, $replacedPhotoId, 1, 1, $replacedPhotoId, $uploadToken);
             $this->photoMapper->insertPendingPhoto($pendingPhoto, self::PENDING_PHOTOS_EXPIRATION_INTERVAL);
             return $pendingPhoto;
+        }
+
+        public function trashPhoto(string $albumId, string $photoId) : void {
+            $albumExternalId = $this->photoMapper->selectAlbumExternalId($albumId);
+            $photoExternalId = $this->photoMapper->selectPhotoExternalId($photoId);
+            $trashAlbumExternalId = $this->getOrCreateTrashAlbumExternalId();
+
+            // Photos cannot be deleted via API. Move the photo to the trash album instead.
+            // The database is cleaned up when the album photos are refreshed.
+            $this->googleClient->addPhotosToAlbum($trashAlbumExternalId, array($photoExternalId));
+            $this->googleClient->removePhotosFromAlbum($albumExternalId, array($photoExternalId));
         }
 
         public function removePendingPhotosForAlbum(string $albumId) : void {
@@ -399,45 +410,68 @@
             return $objectKeys;
         }
         
-        private function createPendingPhotos(string $albumId, string $batchId) : void {            
+        private function createPendingPhotos(string $albumId, string $batchId) : void {
+            // The new photos in a batch replacing photos are inserted one by one after the photo preceding them in the batch
+            // (either a photo being replaced or another new photo). Otherwise they would end up at the end of the album.
+            $replacingPhotos = $this->photoMapper->selectPendingPhotosWithRelativePosition($albumId, $batchId);
+            if (count($replacingPhotos) > 0) {
+                $externalPhotoIds = array();
+                foreach ($replacingPhotos as &$replacingPhoto) {
+                    $externalPhotoIds[$replacingPhoto->getBatchPosition()] = $this->photoMapper->selectPhotoExternalId($replacingPhoto->getReplacedPhotoId());
+                }
+
+                $newPendingPhotos = $this->photoMapper->selectPendingPhotosWithFixedPosition($albumId, $batchId, PHP_INT_MAX);
+                foreach ($newPendingPhotos as &$newPendingPhoto) {
+                    $newPhoto = array(
+                        "uploadToken" => $newPendingPhoto->getUploadToken(),
+                        "fileName" => $newPendingPhoto->getFileName()
+                    );
+
+                    $this->transactionManager->executeAtomically(function() use(&$albumId, &$externalPhotoIds, &$newPhoto, &$newPendingPhoto) {
+                        $this->photoMapper->deletePendingPhoto($newPendingPhoto->getId());
+                        $externalPhotoIds[$newPendingPhoto->getBatchPosition()] = $this->createGooglePhotos($albumId, array($newPhoto), null,
+                            $externalPhotoIds[$newPendingPhoto->getBatchPosition() - 1] ?? null, $newPendingPhoto->getBatchPosition() === 1)["newMediaItemResults"][0]["mediaItem"]["id"];
+                    });
+                }
+            }
+
             // Process pending photos with fixed position.
-            $pendingPhotos = $this->photoMapper->selectPendingPhotosWithFixedPosition($albumId, $batchId, self::CREATE_PENDING_PHOTOS_BATCH_SIZE);        
-            while (count($pendingPhotos) > 0) {
-                $this->transactionManager->executeAtomically(function() use(&$albumId, &$pendingPhotos) {
+            $newPendingPhotos = $this->photoMapper->selectPendingPhotosWithFixedPosition($albumId, $batchId, self::CREATE_PENDING_PHOTOS_BATCH_SIZE);        
+            while (count($newPendingPhotos) > 0) {
+                $this->transactionManager->executeAtomically(function() use(&$albumId, &$newPendingPhotos) {
                     $newPhotos = array();
-                    foreach ($pendingPhotos as &$pendingPhoto) {
+                    foreach ($newPendingPhotos as &$newPendingPhoto) {
                         $newPhotos[] = array(
-                            "uploadToken" => $pendingPhoto->getUploadToken(),
-                            "fileName" => $pendingPhoto->getFileName()
+                            "uploadToken" => $newPendingPhoto->getUploadToken(),
+                            "fileName" => $newPendingPhoto->getFileName()
                         );
-                        $this->photoMapper->deletePendingPhoto($pendingPhoto->getId());
+                        $this->photoMapper->deletePendingPhoto($newPendingPhoto->getId());
                     }
 
                     $this->createGooglePhotos($albumId, $newPhotos, null);                      
                 });
 
-                $pendingPhotos = $this->photoMapper->selectPendingPhotosWithFixedPosition($albumId, $batchId, self::CREATE_PENDING_PHOTOS_BATCH_SIZE);
+                $newPendingPhotos = $this->photoMapper->selectPendingPhotosWithFixedPosition($albumId, $batchId, self::CREATE_PENDING_PHOTOS_BATCH_SIZE);
             }
                    
             // Process pending photos with relative position.
-            $pendingPhotos = $this->photoMapper->selectPendingPhotosWithRelativePosition($albumId, $batchId);
-            $trashAlbumExternalId = count($pendingPhotos) > 0 ? $this->getOrCreateTrashAlbumExternalId() : null;
-            foreach ($pendingPhotos as &$pendingPhoto) {
+            $trashAlbumExternalId = count($replacingPhotos) > 0 ? $this->getOrCreateTrashAlbumExternalId() : null;
+            foreach ($replacingPhotos as &$replacingPhoto) {
                 $newPhoto = array(
-                    "uploadToken" => $pendingPhoto->getUploadToken(),
-                    "fileName" => $pendingPhoto->getFileName()
+                    "uploadToken" => $replacingPhoto->getUploadToken(),
+                    "fileName" => $replacingPhoto->getFileName()
                 );
 
-                $oldPhotoExternalId = $this->photoMapper->selectPhotoExternalId($pendingPhoto->getReplacedPhotoId());
+                $oldPhotoExternalId = $this->photoMapper->selectPhotoExternalId($replacingPhoto->getReplacedPhotoId());
                 $albumExternalId = $this->photoMapper->selectAlbumExternalId($albumId);
 
-                $this->transactionManager->executeAtomically(function() use(&$albumId, &$albumExternalId, &$trashAlbumExternalId, &$newPhoto, &$oldPhotoExternalId, &$pendingPhoto) {
-                    $this->photoMapper->deletePendingPhoto($pendingPhoto->getId());
-                    $createdPhoto = $this->createGooglePhotos($albumId, array($newPhoto), $pendingPhoto->getReplacedPhotoId())["newMediaItemResults"][0]["mediaItem"];
+                $this->transactionManager->executeAtomically(function() use(&$albumId, &$albumExternalId, &$trashAlbumExternalId, &$newPhoto, &$oldPhotoExternalId, &$replacingPhoto) {
+                    $this->photoMapper->deletePendingPhoto($replacingPhoto->getId());
+                    $createdPhoto = $this->createGooglePhotos($albumId, array($newPhoto), $replacingPhoto->getReplacedPhotoId())["newMediaItemResults"][0]["mediaItem"];
                     // TODO: Update the photo permalink as well (it is bound to the album and the original photo).
-                    $this->photoMapper->updatePhotoExternalId($pendingPhoto->getReplacedPhotoId(), $createdPhoto["id"]);
-                    $this->photoMapper->updatePhotoEmbedding($pendingPhoto->getReplacedPhotoId(), $this->distributedCacheClient->get($this->getPhotoEmbeddingCacheKey($createdPhoto["id"])));                
-                    if ($this->getAlbum($albumId)?->getMainPhoto()?->getId() == $pendingPhoto->getReplacedPhotoId()) {
+                    $this->photoMapper->updatePhotoExternalId($replacingPhoto->getReplacedPhotoId(), $createdPhoto["id"]);
+                    $this->photoMapper->updatePhotoEmbedding($replacingPhoto->getReplacedPhotoId(), $this->distributedCacheClient->get($this->getPhotoEmbeddingCacheKey($createdPhoto["id"])));
+                    if ($this->getAlbum($albumId)?->getMainPhoto()?->getId() == $replacingPhoto->getReplacedPhotoId()) {
                         $this->googleClient->updateAlbumMainPhoto($albumExternalId, $createdPhoto["id"]);
                     }
                     
@@ -445,7 +479,7 @@
                     $this->googleClient->addPhotosToAlbum($trashAlbumExternalId, array($oldPhotoExternalId));
                     $this->googleClient->removePhotosFromAlbum($albumExternalId, array($oldPhotoExternalId));
 
-                    $this->eventPublisher->publish(Event::PhotoInvalidated($pendingPhoto->getReplacedPhotoId()));
+                    $this->eventPublisher->publish(Event::PhotoInvalidated($replacingPhoto->getReplacedPhotoId()));
                 });
             }
         }
@@ -570,7 +604,7 @@
             return $this->googleClient->getPhotos($externalAlbumId, $pageToken);            
         }
 
-        private function createGooglePhotos(string $albumId, array $newPhotos, ?string $replacedPhotoId) : array {
+        private function createGooglePhotos(string $albumId, array $newPhotos, ?string $replacedPhotoId, ?string $externalPrecedingPhotoId = null, bool $atStart = false) : array {
             $externalAlbumId = $this->photoMapper->selectAlbumExternalId($albumId);
             if ($externalAlbumId === null) {
                 throw new \InvalidArgumentException("An album with the identifier " . $albumId . " does not exist.");
@@ -584,7 +618,7 @@
                 }
             }  
             
-            $createdPhotos = $this->googleClient->createPhotos($externalAlbumId, $newPhotos, $externalReplacedPhotoId);
+            $createdPhotos = $this->googleClient->createPhotos($externalAlbumId, $newPhotos, $externalReplacedPhotoId ?? $externalPrecedingPhotoId, $atStart);
 
             foreach ($createdPhotos["newMediaItemResults"] as &$createdPhoto) {
                 if (isset($createdPhoto["status"]["message"]) && $createdPhoto["status"]["message"] !== "Success") {

@@ -24,7 +24,7 @@ interface TripCalendarProps {
     displayWarnings?: boolean
     onTripMoved?: (start: number) => Promise<Trip>
     onTripLoaded?: (tripId: string) => Promise<Trip>
-    onPhotosAdded?: (agentId: string, placeId: string, placeName: string, path: string, sendNotification: boolean, albumId?: string, timestamp?: number, mainPhotoPosition?: number) => Promise<void>
+    onPhotosAdded?: (agentId: string, placeId: string, placeName: string, path: string, sendNotification: boolean, replaceExisting: boolean, albumId?: string, timestamp?: number, mainPhotoPosition?: number) => Promise<void>
     onNoteAdded?: (content: string) => Promise<Note>
     onNoteRemoved?: (noteId: string) => Promise<void>
 }

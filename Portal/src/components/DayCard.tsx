@@ -71,7 +71,7 @@ interface DayCardProps {
     timezone?: string
     displayWarnings?: boolean
     noteSelector?: (prefix: string) => Note[]
-    onPhotosAdded?: (agentId: string, placeId: string, placeName: string, path: string, sendNotification: boolean, albumId?: string, timestamp?: number, mainPhotoPosition?: number) => Promise<void>
+    onPhotosAdded?: (agentId: string, placeId: string, placeName: string, path: string, sendNotification: boolean, replaceExisting: boolean, albumId?: string, timestamp?: number, mainPhotoPosition?: number) => Promise<void>
     onNoteRemoved?: (noteId: string) => Promise<void>
     onNoteAdded?: (content: string) => Promise<Note>
 }
@@ -166,8 +166,8 @@ export default function DayCard({ day, events, onlineAgents, stay, carRentals, f
 
     const handlePhotosAdded = (placeId: string, placeName: string, albumId?: string, placeTimezone?: string, timestamp?: number, sendNotification?: boolean, trip?: TripIdentifier) => {
         if (onPhotosAdded && onlineAgents) {
-            showUploadPhotosToast(onlineAgents, (path: string, agentId: string, sendNotification: boolean, mainPhotoPosition?: number) =>
-                onPhotosAdded(agentId, placeId, placeName, path, sendNotification, albumId, timestamp, mainPhotoPosition), sendNotification, trip && timestamp ? `${trip.year}/${trip.name} ${trip.year}/${placeName} ${formatTimestamp(timestamp, t("general.format.date.year.included"), placeTimezone ?? deviceTimezone)}` : undefined)
+            showUploadPhotosToast(onlineAgents, (path: string, agentId: string, sendNotification: boolean, replaceExisting: boolean, mainPhotoPosition?: number) =>
+                onPhotosAdded(agentId, placeId, placeName, path, sendNotification, replaceExisting, albumId, timestamp, mainPhotoPosition), !!albumId, sendNotification, trip && timestamp ? `${trip.year}/${trip.name} ${trip.year}/${placeName} ${formatTimestamp(timestamp, t("general.format.date.year.included"), placeTimezone ?? deviceTimezone)}` : undefined)
         }
     }
 

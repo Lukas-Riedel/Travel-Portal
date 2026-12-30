@@ -1048,6 +1048,7 @@
                     "date": "Date",
                     "path": "Path",
                     "position": "Cover photo position",
+                    "replaceExisting": "Replace album content",
                     "agent": "Agent",
                     "notification": "Send a notification"
                 },
@@ -1058,7 +1059,8 @@
                 "message": "Enter the path to the new photo:",
                 "label": {
                     "path": "Path",
-                    "agent": "Agent"
+                    "agent": "Agent",
+                    "notification": "Send a notification"
                 },
                 "confirmed": "Replacing the photo will start soon",
                 "failed": "An error occurred while replacing the photo"
@@ -1066,7 +1068,8 @@
             "flag": {
                 "message": "Select the agent to flag the photo:",
                 "label": {
-                    "agent": "Agent"
+                    "agent": "Agent",
+                    "notification": "Send a notification"
                 },
                 "confirmed": "Flagging the photo will start soon",
                 "failed": "An error occurred while flagging the photo"
