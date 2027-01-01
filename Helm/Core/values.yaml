@@ -8,6 +8,10 @@ core:
     type: ClusterIP
     port: 8080
     host: api.lriedel.cz
+  credentials:
+    default:
+      username: guest
+      password: guest
   url:
     base: https://api.lriedel.cz
     s3:

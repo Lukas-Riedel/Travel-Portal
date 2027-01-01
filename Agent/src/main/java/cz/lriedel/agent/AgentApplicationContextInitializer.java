@@ -31,10 +31,8 @@ public class AgentApplicationContextInitializer implements ApplicationContextIni
     private static final String SERVICE_CORE_URL_PROPERTY_PLACEHOLDER = "service.core.url";
     private static final String AGENT_CLIENT_ID_PROPERTY_PLACEHOLDER = "agent.client.id";
     private static final String AGENT_CLIENT_SECRET_PROPERTY_PLACEHOLDER = "agent.client.secret";
-
-    // TODO: Do not hardcode this.
-    private static final String DEFAULT_USERNAME = "guest";
-    private static final String DEFAULT_PASSWORD = "guest";
+    private static final String AGENT_DEFAULT_USERNAME_PROPERTY_PLACEHOLDER = "agent.core.default.username";
+    private static final String AGENT_DEFAULT_PASSWORD_PROPERTY_PLACEHOLDER = "agent.core.default.password";
 
     private static final String AGENT_CONFIGURATION_KEY = "agent";
 
@@ -56,16 +54,22 @@ public class AgentApplicationContextInitializer implements ApplicationContextIni
 
         RestClient iamRestClient = RestClient.builder().baseUrl(iamUrl)
                 .defaultHeader(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE).build();
-        IamClient iamClient = new IamClient(iamRestClient, objectMapper);
+        IamClient iamClient = new IamClient(iamRestClient, objectMapper, loggingContext);
 
         MutablePropertySources sources = environment.getPropertySources();
         sources.addAfter(StandardEnvironment.SYSTEM_ENVIRONMENT_PROPERTY_SOURCE_NAME,
-                createPropertySource(USER_CONFIGURATION_PROPERTY_SOURCE, coreUrl,
-                        () -> iamClient.createUserToken(DEFAULT_USERNAME, DEFAULT_PASSWORD).getAccessToken(),
-                        properties -> (Map<String, Object>) properties.get(AGENT_CONFIGURATION_KEY)));
-        sources.addAfter(StandardEnvironment.SYSTEM_ENVIRONMENT_PROPERTY_SOURCE_NAME,
                 createPropertySource(INTERNAL_CONFIGURATION_PROPERTY_SOURCE, coreUrl,
                         () -> iamClient.createClientToken(agentClientId, agentClientSecret).getAccessToken(), UnaryOperator.identity()));
+
+        String defaultUsername = Objects.requireNonNull(environment.getProperty(AGENT_DEFAULT_USERNAME_PROPERTY_PLACEHOLDER),
+                "The Agent Default Username cannot be null.");
+        String defaultPassword = Objects.requireNonNull(environment.getProperty(AGENT_DEFAULT_PASSWORD_PROPERTY_PLACEHOLDER),
+                "The Agent Default Password cannot be null.");
+
+        sources.addAfter(StandardEnvironment.SYSTEM_ENVIRONMENT_PROPERTY_SOURCE_NAME,
+                createPropertySource(USER_CONFIGURATION_PROPERTY_SOURCE, coreUrl,
+                        () -> iamClient.createUserToken(defaultUsername, defaultPassword).getAccessToken(),
+                        properties -> (Map<String, Object>) properties.get(AGENT_CONFIGURATION_KEY)));
     }
 
     private PropertySource<?> createPropertySource(String name, String coreBaseUrl, Supplier<String> tokenSupplier,

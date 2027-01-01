@@ -18,9 +18,12 @@
         private readonly string $rabbitMqVhost;
         private readonly string $rabbitMqUser;
         private readonly string $rabbitMqPassword;
+        private readonly string $defaultUsername;
+        private readonly string $defaultPassword;
 
         public function __construct(DatabaseClient $databaseClient, EventPublisher $eventPublisher,
-            string $rabbitMqHost, string $rabbitMqPort, string $rabbitMqVhost, string $rabbitMqUser, string $rabbitMqPassword) {
+            string $rabbitMqHost, string $rabbitMqPort, string $rabbitMqVhost, string $rabbitMqUser, string $rabbitMqPassword,
+            string $defaultUsername, string $defaultPassword) {
             $this->configurationMapper = new ConfigurationMapper($databaseClient);
             $this->eventPublisher = $eventPublisher;
             $this->transactionManager = $databaseClient;
@@ -29,6 +32,8 @@
             $this->rabbitMqVhost = $rabbitMqVhost;
             $this->rabbitMqUser = $rabbitMqUser;
             $this->rabbitMqPassword = $rabbitMqPassword;
+            $this->defaultUsername = $defaultUsername;
+            $this->defaultPassword = $defaultPassword;
         }
         
         public function getAllConfigurationEntries(bool $allowPrivate) : mixed {
@@ -45,7 +50,9 @@
                 "spring.rabbitmq.port" => $this->rabbitMqPort,
                 "spring.rabbitmq.virtual-host" => $this->rabbitMqVhost,
                 "spring.rabbitmq.username" => $this->rabbitMqUser,
-                "spring.rabbitmq.password" => $this->rabbitMqPassword
+                "spring.rabbitmq.password" => $this->rabbitMqPassword,
+                "agent.core.default.username" => $this->defaultUsername,
+                "agent.core.default.password" => $this->defaultPassword
             );
         }
 

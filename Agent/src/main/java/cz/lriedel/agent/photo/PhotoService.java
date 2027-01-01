@@ -519,8 +519,7 @@ public class PhotoService implements AgentContextDataProvider {
             String batchId = UUID.randomUUID().toString();
             boolean anyUploaded = uploadPhotos(placeId, albumId, batchId, paths.filter(pathFilter), albumMainPhotoPosition, replacedPhotoIds);
 
-            // TODO: When no photos are uploaded, the future always times out.
-            if (asyncUploadingEnabled) {
+            if (anyUploaded && asyncUploadingEnabled) {
                 log.info("Waiting for photos to be processed...");
 
                 CompletableFuture<Void> future = registerUpload(batchId);

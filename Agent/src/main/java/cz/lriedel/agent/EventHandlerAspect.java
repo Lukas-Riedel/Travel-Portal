@@ -31,16 +31,19 @@ class EventHandlerAspect {
     private final CoreClient coreClient;
     private final ObjectMapper objectMapper;
     private final LoggingContext loggingContext;
+    private final AgentApplicationMonitor agentApplicationMonitor;
 
-    EventHandlerAspect(CoreClient coreClient, ObjectMapper objectMapper, LoggingContext loggingContext) {
+    EventHandlerAspect(CoreClient coreClient, ObjectMapper objectMapper, LoggingContext loggingContext, AgentApplicationMonitor agentApplicationMonitor) {
         this.coreClient = coreClient;
         this.objectMapper = objectMapper;
         this.loggingContext = loggingContext;
+        this.agentApplicationMonitor = agentApplicationMonitor;
     }
 
     @Nullable
     @Around("@annotation(org.springframework.amqp.rabbit.annotation.RabbitHandler) && execution(* *(..))")
     public Object aroundRabbitHandler(ProceedingJoinPoint pjp) throws Throwable {
+        agentApplicationMonitor.onEventProcessingStarted();
         loggingContext.init();
 
         Object eventArgs = pjp.getArgs()[0];
@@ -68,6 +71,7 @@ class EventHandlerAspect {
         finally {
             loggingContext.clear();
             log.info("Processing of '{} ({})' ended in {} milliseconds.", eventName, eventArgs, System.currentTimeMillis() - start);
+            agentApplicationMonitor.onEventProcessingEnded();
         }
     }
 

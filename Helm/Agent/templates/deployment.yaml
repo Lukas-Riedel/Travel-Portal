@@ -111,7 +111,7 @@ spec:
                   key: password
             - name: JAVA_TOOL_OPTIONS
               value: "-Duser.home=/home/agentuser"
-            - name: APP_HOSTNAME
+            - name: AGENT_CORE_NAME
               valueFrom:
                 fieldRef:
                   fieldPath: spec.nodeName

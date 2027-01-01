@@ -1,15 +1,18 @@
 package cz.lriedel.agent.client;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import cz.lriedel.agent.LoggingContext;
 import cz.lriedel.agent.model.api.IamResponse;
 import cz.lriedel.agent.model.request.TokenPrototype;
 import lombok.SneakyThrows;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
 import static cz.lriedel.agent.AgentApplicationConfiguration.IAM_SERVICE_QUALIFIER;
+import static cz.lriedel.agent.LoggingContext.TRANSACTION_ID_HEADER;
 
 @Component
 public class IamClient {
@@ -20,10 +23,12 @@ public class IamClient {
 
     private final RestClient restClient;
     private final ObjectMapper objectMapper;
+    private final LoggingContext loggingContext;
 
-    public IamClient(@Qualifier(IAM_SERVICE_QUALIFIER) RestClient restClient, ObjectMapper objectMapper) {
+    public IamClient(@Qualifier(IAM_SERVICE_QUALIFIER) RestClient restClient, ObjectMapper objectMapper, LoggingContext loggingContext) {
         this.restClient = restClient;
         this.objectMapper = objectMapper;
+        this.loggingContext = loggingContext;
     }
 
     @SneakyThrows
@@ -49,8 +54,13 @@ public class IamClient {
 
     @SneakyThrows
     private IamResponse sendTokenRequest(TokenPrototype tokenPrototype) {
-        // TODO: Propagate Transaction-Id correctly (CoreClient does this thanks to HttpEntityProvider). Request-Origin is already included in the default headers.
-        HttpEntity<byte[]> request = new HttpEntity<>(objectMapper.writeValueAsBytes(tokenPrototype));
+        HttpHeaders httpHeaders = new HttpHeaders();
+        String transactionId = loggingContext.getTransactionId();
+        if (transactionId != null) {
+            httpHeaders.add(TRANSACTION_ID_HEADER, transactionId);
+        }
+
+        HttpEntity<byte[]> request = new HttpEntity<>(objectMapper.writeValueAsBytes(tokenPrototype), httpHeaders);
         return restClient.post().uri(CREATE_TOKEN_ENDPOINT_PATH)
                 .headers(headers -> headers.putAll(request.getHeaders())).body(request.getBody())
                 .retrieve().requiredBody(IamResponse.class);

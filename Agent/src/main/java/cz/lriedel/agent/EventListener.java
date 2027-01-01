@@ -18,9 +18,11 @@ import org.springframework.stereotype.Component;
 class EventListener {
 
     private final PhotoService photoService;
+    private final AgentApplicationMonitor agentApplicationMonitor;
 
-    EventListener(PhotoService photoService) {
+    EventListener(PhotoService photoService, AgentApplicationMonitor agentApplicationMonitor) {
         this.photoService = photoService;
+        this.agentApplicationMonitor = agentApplicationMonitor;
     }
 
     @RabbitHandler
@@ -56,7 +58,6 @@ class EventListener {
     @RabbitHandler
     public void onAgentShutdownRequested(AgentShutdownRequestedEventArgs args) {
         log.info("Received a request to shutdown the agent...");
-        // TODO: Kill the application only if there is no other event being processed.
-        System.exit(0);
+        agentApplicationMonitor.requestShutdown();
     }
 }

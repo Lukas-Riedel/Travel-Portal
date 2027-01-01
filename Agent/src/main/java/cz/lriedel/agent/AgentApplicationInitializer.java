@@ -39,13 +39,14 @@ class AgentApplicationInitializer implements ApplicationRunner {
     private final RetryTemplate retryTemplate;
     private final List<AgentContextDataProvider> agentContextDataProviders;
 
+    private final String agentName;
     private final String agentQueueName;
     private final Path dataDirectory;
     private final int applicationTimeoutSeconds;
 
     AgentApplicationInitializer(ConfigurationRepository configurationRepository,
             CoreClient coreClient, UserTokenSupplier userTokenSupplier, RetryTemplate retryTemplate,
-            List<AgentContextDataProvider> agentContextDataProviders, String agentQueueName,
+            List<AgentContextDataProvider> agentContextDataProviders, String agentName, String agentQueueName,
             @Value("${agent.core.data.directory}") Path dataDirectory,
             @Value("${agent.core.registration.interval}") int registrationIntervalSeconds) {
         this.configurationRepository = configurationRepository;
@@ -53,6 +54,7 @@ class AgentApplicationInitializer implements ApplicationRunner {
         this.userTokenSupplier = userTokenSupplier;
         this.retryTemplate = retryTemplate;
         this.agentContextDataProviders = agentContextDataProviders;
+        this.agentName = agentName;
         this.agentQueueName = agentQueueName;
         this.dataDirectory = dataDirectory;
         this.applicationTimeoutSeconds = 2 * registrationIntervalSeconds;
@@ -72,7 +74,7 @@ class AgentApplicationInitializer implements ApplicationRunner {
         }
 
         retryTemplate.execute(context -> {
-            coreClient.registerDevice(agentId, data);
+            coreClient.registerDevice(agentId, agentName, data);
             return null;
         });
 

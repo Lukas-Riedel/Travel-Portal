@@ -128,6 +128,10 @@
   value: "{{ join "," .Values.core.iam.client.allowed }}"
 - name: ALLOWED_REQUEST_ORIGINS
   value: "{{ join "," .Values.core.origin.whitelist }}"
+- name: DEFAULT_USERNAME
+  value: "{{ .Values.core.credentials.default.username }}"
+- name: DEFAULT_PASSWORD
+  value: "{{ .Values.core.credentials.default.password }}"
 - name: DEFAULT_LANGUAGE
   value: "{{ .Values.core.language.default }}"
 - name: SUPPORTED_LANGUAGES

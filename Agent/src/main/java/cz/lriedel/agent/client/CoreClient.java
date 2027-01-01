@@ -68,8 +68,8 @@ public class CoreClient {
     }
 
     @SneakyThrows
-    public void registerDevice(String id, Map<String, Object> data) {
-        DevicePrototype devicePrototype = DevicePrototype.builder().id(id).data(data).build();
+    public void registerDevice(String id, String name, Map<String, Object> data) {
+        DevicePrototype devicePrototype = DevicePrototype.builder().id(id).name(name).data(data).build();
 
         HttpEntity<String> request = httpEntityProvider.getHttpEntity(devicePrototype);
         restClient.post().uri(CREATE_DEVICE_ENDPOINT_PATH).headers(headers -> headers(request, headers))
