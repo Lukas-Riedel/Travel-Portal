@@ -12,6 +12,7 @@
     <string name="title_issues_detected">New problems have occurred</string>
     <string name="title_voucher_expiring">Voucher expiration is approaching</string>
     <string name="title_subscription_expiring">Subscription expiration is approaching</string>
+    <string name="title_expense_debt_created">A new debt was created</string>
     <string name="title_document_expiring">Document expiration is approaching</string>
     <string name="title_photos_backed_up">Photos were backed up</string>
     <string name="title_flight_landed">Flight landed</string>
@@ -29,6 +30,7 @@
     <string name="message_issues_detected">New problems reported: %1$d</string>
     <string name="message_voucher_expiring">The voucher from %1$s worth %2$s %3$s expires on %4$s</string>
     <string name="message_subscription_expiring">%1$s expires on %2$s</string>
+    <string name="message_expense_debt_created">A debt of %1$s %2$s was created for the expense %3$s</string>
     <string name="message_document_expiring">%1$s expires on %2$s</string>
     <string name="message_photos_backed_up">Totally %1$d photos were backed up</string>
     <string name="message_flight_landed">Flight %1$s landed at %2$s at %3$s local time</string>

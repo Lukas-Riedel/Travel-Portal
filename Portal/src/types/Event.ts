@@ -40,6 +40,11 @@ interface SubscriptionExpiringEvent extends EventBase {
     args: { description: string; expiration: number }
 }
 
+interface ExpenseDebtCreatedEvent extends EventBase {
+    name: EventType.ExpenseDebtCreated
+    args: { description: string; value: number; currency: string }
+}
+
 interface DocumentExpiringEvent extends EventBase {
     name: EventType.DocumentExpiring
     args: { name: string; expiration: number }
@@ -83,6 +88,7 @@ export type Event =
     | TaskDeadlineReachedEvent
     | VoucherExpiringEvent
     | SubscriptionExpiringEvent
+    | ExpenseDebtCreatedEvent
     | DocumentExpiringEvent
     | PhotosBackedUpEvent
     | FlightLoggedEvent

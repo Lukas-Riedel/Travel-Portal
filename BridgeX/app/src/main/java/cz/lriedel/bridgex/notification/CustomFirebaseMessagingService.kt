@@ -39,6 +39,7 @@ class CustomFirebaseMessagingService : FirebaseMessagingService() {
             TaskDeadlineReachedNotificationFactory(this),
             VoucherExpiringNotificationFactory(this),
             SubscriptionExpiringNotificationFactory(this),
+            ExpenseDebtCreatedNotificationFactory(this),
             DocumentExpiringNotificationFactory(this),
             PhotosBackedUpNotificationFactory(this),
             FlightLoggedNotificationFactory(this)

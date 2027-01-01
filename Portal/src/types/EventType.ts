@@ -11,6 +11,7 @@ export enum EventType {
     TaskDeadlineReached = "TaskDeadlineReached",
     VoucherExpiring = "VoucherExpiring",
     SubscriptionExpiring = "SubscriptionExpiring",
+    ExpenseDebtCreated = "ExpenseDebtCreated",
     DocumentExpiring = "DocumentExpiring",
     PhotosBackedUp = "PhotosBackedUp",
     FlightLogged = "FlightLogged",

@@ -97,6 +97,16 @@ onBackgroundMessage(messaging, payload => {
         })
     }
 
+    if (payload.data.event === "ExpenseDebtCreated") {
+        const args = JSON.parse(payload.data.args)
+
+        self.registration.showNotification(t("notification.expenseDebtCreated.title"), {
+            body: t("notification.expenseDebtCreated.message", { description: args.description, value: args.value, currency: args.currency }),
+            icon,
+            data: "/debt"
+        })
+    }
+
     if (payload.data.event === "DocumentExpiring") {
         const args = JSON.parse(payload.data.args)
 

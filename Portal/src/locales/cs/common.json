@@ -231,6 +231,10 @@
             "title": "Blíží se expirace předplatného",
             "message": "{{description}} expiruje dne {{formattedExpiration}}"
         },
+        "expenseDebtCreated": {
+            "title": "Vznikl nový dluh",
+            "message": "Vznikla dlužná částka ve výši {{value}} {{currency}} za výdaj {{description}}"
+        },
         "documentExpiring": {
             "title": "Blíží se expirace dokumentu",
             "message": "{{name}} expiruje dne {{formattedExpiration}}"

@@ -90,6 +90,7 @@
         case EventTaskDeadlineReachedRead = "event.taskdeadlinereached.read";
         case EventVoucherExpiringRead = "event.voucherexpiring.read";
         case EventSubscriptionExpiringRead = "event.subscriptionexpiring.read";
+        case EventExpenseDebtCreatedRead = "event.expensedebtcreated.read";
         case EventDocumentExpiringRead = "event.documentexpiring.read";
         case EventPhotosBackedUpRead = "event.photosbackedup.read";
         case PhotoReplacingTriggeredEventProcessingStartedRead = "event.processingstarted.photoreplacingtriggered.read";

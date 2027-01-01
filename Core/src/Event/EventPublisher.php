@@ -90,6 +90,10 @@
                         $devices = $this->deviceService->getDevices($deviceType, $requiredRole);
 
                         foreach ($devices as &$device) {
+                            if ($event->getUserId() !== null && $device->getUserId() !== $event->getUserId()) {
+                                continue;
+                            }
+
                             $data = $device->getData();
 
                             if ($data !== null && isset($data["fcmToken"]) && !in_array($data["fcmToken"], $deviceTokens)) {

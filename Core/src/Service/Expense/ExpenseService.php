@@ -61,18 +61,21 @@
                 throw new \InvalidArgumentException("The user '$userId' cannot be a debtor.");
             }
 
-            if ($this->expenseMapper->selectExpense($expenseId) === null) {
+            $expense = $this->getExpense($expenseId);
+            if ($expense === null) {
                 return null;
             }
 
-            $this->expenseMapper->insertDebtor($expenseId, $userId);
-            return $this->expenseMapper->selectExpense($expenseId);
+            $this->transactionManager->executeAtomically(function() use(&$expenseId, &$userId, &$expense) {
+                $this->expenseMapper->insertDebtor($expenseId, $userId);
+                $this->eventPublisher->publish(Event::ExpenseDebtCreated($userId, $expense->getDescription(), $expense->getValue(), $expense->getCurrency()->value));
+            });
+            return $this->getExpense($expenseId);
         }
 
         public function removeExpenseDebtor(string $expenseId, string $userId) : bool {
             return $this->expenseMapper->deleteDebtor($expenseId, $userId) > 0;
         }
-
 
         public function createVoucher(string $code, string $issuer, float $value, ExpenseCurrency $currency, ?int $expiration) : Voucher {
             $voucher = new Voucher(null, $code, $issuer, $value, $currency, $expiration);

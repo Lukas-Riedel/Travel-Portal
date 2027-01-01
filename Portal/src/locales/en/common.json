@@ -204,6 +204,10 @@
             "title": "Subscription expiration is approaching",
             "message": "{{description}} expires on {{formattedExpiration}}"
         },
+        "expenseDebtCreated": {
+            "title": "A new debt was created",
+            "message": "A debt of {{value}} {{currency}} was created for the expense {{description}}"
+        },
         "documentExpiring": {
             "title": "Document expiration is approaching",
             "message": "{{name}} expires on {{formattedExpiration}}"

@@ -319,6 +319,10 @@
             return new CloudMessagingEvent(Event::getEventName(), array(UserRole::EventSubscriptionExpiringRead), array(DeviceType::Portal, DeviceType::BridgeX), array("description" => $description, "expiration" => $expiration));
         }
 
+        public static function ExpenseDebtCreated(string $userId, string $description, float $value, string $currency) : Event {
+            return new CloudMessagingEvent(Event::getEventName(), array(UserRole::EventExpenseDebtCreatedRead), array(DeviceType::Portal, DeviceType::BridgeX), array("description" => $description, "value" => $value, "currency" => $currency), $userId);
+        }
+
         public static function DocumentExpiring(string $name, int $expiration) : Event {
             return new CloudMessagingEvent(Event::getEventName(), array(UserRole::EventDocumentExpiringRead), array(DeviceType::Portal, DeviceType::BridgeX), array("name" => $name, "expiration" => $expiration));
         }

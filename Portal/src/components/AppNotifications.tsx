@@ -47,6 +47,15 @@ export default function AppNotifications() {
         })
     }, [subscriptionExpiringEvents])
 
+    const { events: expenseDebtCreatedEvents } = useEvents(EventType.ExpenseDebtCreated)
+    useEffect(() => {
+        (expenseDebtCreatedEvents ?? []).forEach(event => {
+            event.markAsRead()
+
+            toast.success(t("notification.expenseDebtCreated.message", { description: event.args.description, value: event.args.value, currency: event.args.currency }))
+        })
+    }, [expenseDebtCreatedEvents])
+
     const { events: documentExpiringEvents } = useEvents(EventType.DocumentExpiring)
     useEffect(() => {
         (documentExpiringEvents ?? []).forEach(event => {
